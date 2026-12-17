@@ -42,10 +42,23 @@ function recover(source: ImageBitmap) {
 	const w = source.width,
 		h = source.height,
 		k = Math.min(1, 1500 / Math.max(w, h));
-	const boxes = [
-		[0.698 * w, 0.609 * h, 0.302 * w, 0.302 * h, 425, 425],
-		[0, 0, w, h, Math.round(k * w), Math.round(k * h)],
-	];
+	const boxes: number[][] = [];
+	const square = Math.abs(w - h) <= 1;
+	if (square) boxes.push([0.698 * w, 0.609 * h, 0.302 * w, 0.302 * h, 425, 425]);
+	boxes.push([0, 0, w, h, Math.round(k * w), Math.round(k * h)]);
+	if (!square) {
+		// A chat screenshot often centers the card between two captions.
+		// Keep the locator square and try above and below the center line
+		// when the heading and footer have different heights.
+		const side = Math.min(w, h);
+		const span = 0.38 * side;
+		// For a small thumbnail, retry at an integer multiple of the
+		// source resolution to avoid blurring two-pixel modules together.
+		const scales = span < 256 ? [425, Math.round(span) * 2] : [425];
+		for (const pixels of scales)
+			for (const offset of [0, 0.09, -0.09])
+				boxes.push([w / 2 + 0.12 * side, h / 2 + (0.05 + offset) * side, span, span, pixels, pixels]);
+	}
 	for (const [x, y, a, b, c, d] of boxes) {
 		if (Math.min(a, b, c, d) < 75) continue;
 		canvas.width = c;
@@ -56,7 +69,7 @@ function recover(source: ImageBitmap) {
 		try {
 			const value = decodeQR(g.getImageData(0, 0, c, d));
 			const result = parseLink(value);
-			if (result) return { message: result, card: x > 0 };
+			if (result) return { message: result, card: square && x > 0 };
 		} catch {
 			/* Most ordinary photos have no code. */
 		}

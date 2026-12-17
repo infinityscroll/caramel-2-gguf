@@ -205,6 +205,32 @@ async function run(name) {
 		assert.equal(decoded.profile.bytes.length, 88);
 		assert.equal(decoded.profile.token, codec.pocketDemo);
 		assert.equal(decoded.text, 'Give this picture a voice.');
+		// A messaging app may add a heading, margins and a bottom toolbar.
+		// Recover the actual voice, without importing the UI as a new photo.
+		for (const shift of [-0.09, 0, 0.09]) {
+			await page.evaluate(async (offset) => {
+				const c = document.createElement('canvas');
+				c.width = 540;
+				c.height = 960;
+				const g = c.getContext('2d');
+				g.fillStyle = '#f8f7ef';
+				g.fillRect(0, 0, 540, 960);
+				g.fillStyle = '#141319';
+				g.font = 'bold 46px sans-serif';
+				g.fillText('A voice in a picture', 33, 114);
+				g.fillText('Scan to play', 33, 879);
+				g.imageSmoothingQuality = 'high';
+				g.drawImage(document.querySelector('#poster'), 33, 243 + offset * 540, 474, 474);
+				const image = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.78));
+				const dt = new DataTransfer();
+				dt.items.add(new File([image], 'frame.jpg', { type: image.type }));
+				document.querySelector('#ada').click();
+				window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, cancelable: true }));
+			}, shift);
+			await wait('Recovered');
+			assert.equal(await page.inputValue('#message'), decoded.text);
+			assert.equal(await page.isVisible('#resetArt'), false);
+		}
 		await page.evaluate(async () => {
 			const c = document.createElement('canvas');
 			c.width = c.height = 960;

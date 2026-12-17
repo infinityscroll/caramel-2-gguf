@@ -47,6 +47,8 @@ The printable packet is the 88 quantized bytes followed by their big-endian CRC-
 
 The only shared weights come from the trusted application. A worker compiles the profile into a 745,776-byte voice. Instant and Pocket then use the same CPU decoder. Both expose phoneme-derived word times. The caption highlights those words during playback. Save SVG installs the compiled voice in the local player. Treat the code, link, postcard and SVG as reusable personal data.
 
+If a messaging app adds bars or captions around a card, the reader retries small squares near the expected QR position at different heights and scales. It recovers the words and voice without copying the surrounding interface into the new picture. Codes can still fail after blur, cropping or strong compression. Use the original file or tap the code to enlarge it.
+
 ## Speech paths
 
 **Instant** runs on CPU. Each of the two small [students](../lite/README.md) was trained on a different authorized synthetic Kokoro voice. The app fetches one card and the shared [decoder](../lite/decoder.js) on demand. Sliding a saved original postcard into the app supplies the network weights directly. The decoder generates 24 kHz mono PCM using the dictionary, acoustic prediction and a pulse/noise synthesizer. Nothing calls an operating-system TTS voice. It can sound electronic or misread names and numbers.
