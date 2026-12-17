@@ -2,6 +2,8 @@
 
 **Turn a few seconds of speech into a named voice inside a GGUF model.** Give the two files to stock `llama-tts` or `llama-server`. Type new text. Hear that voice at 48 kHz, offline. The original WAV can stay on the machine that made the model.
 
+[![Play the recording and the new line in the listening demo](docs/cover.png)](https://infinityscroll.github.io/caramel-2-gguf/)
+
 [**Hear the pilot experiment →**](https://infinityscroll.github.io/caramel-2-gguf/)  ·  [Download both GGUFs](https://github.com/infinityscroll/caramel-2-gguf/releases/latest)  ·  [Compare all 180 takes](https://infinityscroll.github.io/caramel-2-gguf/#bench)  ·  [How it works](docs/method.md)
 
 > **Input** · [A 5-second synthetic recording](voices/captain.wav) — “Good evening, this is your captain speaking. We've just reached cruising altitude.”
@@ -26,7 +28,7 @@ The editor and speech server run on your computer. Leave the terminal open and u
 
 ### Prefer a terminal?
 
-Using the downloaded script, in the same directory after setup:
+From the setup folder, run the downloaded script with any of these commands.
 
 ```sh
 python caramel.py --offline "The train leaves in ten minutes."

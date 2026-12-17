@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Caramel-2 GGUF · Give llama.cpp a voice</title>
+  <meta name="description" content="Turn a short recording into a voice preset for stock llama.cpp. Listen to a real comparison, run offline and inspect all 180 takes.">
+  <meta property="og:title" content="Give llama.cpp a voice · Caramel-2 GGUF">
+  <meta property="og:description" content="Two GGUF files. A five-second recording. Hear a new line from an unmodified llama.cpp binary.">
+  <meta property="og:image" content="https://infinityscroll.github.io/caramel-2-gguf/cover.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f6ef">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" as="font" href="fonts/geist.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="fonts/caveat.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="audio/waves.js" defer></script>
+  <script src="samples.js" defer></script>
+  <script src="listen.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.9a1.4 1.4 0 0 1 2.1-1.2l13.1 8a1.5 1.5 0 0 1 0 2.6l-13.1 8A1.4 1.4 0 0 1 6 20Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="5" d="M7 4v16M17 4v16"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-8-8 8 8 8-8"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7C5.6.7.5 5.9.5 12.3c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.1-1.2 3.1-1.2.7 1.6.3 2.8.2 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.1c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.8-10.9C23.5 5.9 18.4.7 12 .7Z"/></symbol>
+</svg>
+<a class="skip" href="#run">Skip to installation</a>
+<div class="page">
+<header class="top">
+  <a href="./" class="wordmark"><img src="mark.svg" alt="" width="37" height="37">Caramel-2 <span>GGUF</span></a>
+  <nav aria-label="Main">
+    <a class="quiet" href="#bench">Listening test</a>
+    <a class="quiet" href="https://github.com/infinityscroll/caramel-2-gguf/blob/main/docs/method.md">Method <svg><use href="#up"/></svg></a>
+    <a class="repo" href="https://github.com/infinityscroll/caramel-2-gguf"><svg><use href="#github"/></svg> GitHub</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" aria-label="Compare a recording to synthesized speech">
+    <div class="intro">
+      <div class="kicker"><i></i> Offline text to speech</div>
+      <h1>Give llama.cpp<br>a <em>voice.<svg viewBox="0 0 220 17" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12C49 4 129 1 215 7C147 6 62 7 4 15Z"/></svg></em></h1>
+      <p class="lead">Turn a five-second recording into a named voice. Two GGUF files let stock llama.cpp speak new lines without the original WAV.</p>
+      <div class="ctas">
+        <button id="hear" class="solid"><svg><use href="#play"/></svg><span>Play comparison</span></button>
+        <a class="outline" href="#run">Run locally <svg><use href="#down"/></svg></a>
+      </div>
+      <div class="platform">macOS <b>·</b> Windows <b>·</b> Linux <span></span> 957 MB</div>
+    </div>
+    <div class="deck" id="deck">
+      <div class="switcher" role="group" aria-label="Choose a sample voice">
+        <button data-voice="captain" aria-pressed="true">Captain</button>
+        <button data-voice="ada" aria-pressed="false">Ada</button>
+        <button data-voice="emil" aria-pressed="false">Emil</button>
+        <button data-voice="sage" aria-pressed="false">Sage</button>
+      </div>
+      <button type="button" id="tape" aria-label="Play the Captain comparison">
+        <span class="cassette" aria-hidden="true">
+          <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+          <span class="label">
+            <span class="rule"></span><span class="face">A</span>
+            <span id="writing">Captain</span>
+            <span class="spec">C–02<small>TYPE I</small></span>
+            <span class="colorfield"></span>
+            <span class="window">
+              <span class="track"><span></span></span>
+              <span class="wheel left"><i></i></span>
+              <span class="wheel right"><i></i></span>
+            </span>
+            <span class="sticker"><b>Caramel-2</b><span>MONO</span><span>GGUF&nbsp; / &nbsp;48 kHz</span></span>
+          </span>
+          <span class="bottom"><span class="holes"><i></i><i></i><i></i><i></i></span></span>
+          <span class="screw mid"></span>
+        </span>
+      </button>
+      <div class="transport">
+        <button id="toggle" aria-label="Play comparison"><svg><use href="#play"/></svg></button>
+        <div class="trackbar">
+          <div id="wave" aria-hidden="true"></div>
+          <input type="range" id="scrub" min="0" max="7.76" step="0.01" value="0" aria-label="Comparison playback position">
+        </div>
+        <time id="timer">0:00 / 0:08</time>
+      </div>
+      <div class="cuebar" role="group" aria-label="Play an individual clip">
+        <button data-part="0"><b>A</b> Recording <span>4.98 s</span></button>
+        <button data-part="1"><b>B</b> Generated <span>2.56 s</span></button>
+      </div>
+      <p id="caption" aria-live="polite">“Good evening, this is your captain speaking. We've just reached cruising altitude.”</p>
+      <audio id="audio" preload="metadata" src="audio/captain-both.wav"></audio>
+    </div>
+    <noscript><p>Listen to the <a href="audio/captain-both.wav">source recording and the result</a>. Enable JavaScript for interactive controls.</p></noscript>
+  </section>
+  <section id="run" class="install">
+    <div class="sectionTitle">
+      <h2>Run it locally.</h2>
+      <a class="link" href="https://github.com/infinityscroll/caramel-2-gguf/releases/tag/v0.1.0">All downloads <svg><use href="#up"/></svg></a>
+    </div>
+    <div class="terminal">
+      <div class="tabrow">
+        <div class="tabs" role="group" aria-label="Choose a command">
+          <button data-run="studio" aria-pressed="true">Local editor</button>
+          <button data-run="wav" aria-pressed="false">Make a WAV</button>
+          <button data-run="bake" aria-pressed="false">Bake a voice</button>
+          <button data-run="cpp" aria-pressed="false">llama.cpp</button>
+        </div>
+        <span class="badge">v0.1.0</span>
+      </div>
+      <div class="cmd">
+        <pre><code id="command">uv run https://raw.githubusercontent.com/infinityscroll/caramel-2-gguf/v0.1.0/caramel.py --studio</code></pre>
+        <button id="copy"><svg><use href="#copy"/></svg><span>Copy</span></button>
+      </div>
+    </div>
+    <p id="hint">Install <a href="https://docs.astral.sh/uv/">uv</a>, then run this in an empty folder. The first run downloads about 1 GB and opens the editor on your computer.</p>
+    <div class="direct">
+      <span>Both model files</span>
+      <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-2-Q4_0.gguf"><svg><use href="#down"/></svg> Backbone <small>317 MB</small></a>
+      <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/mmproj-caramel-2-Q4_0.gguf"><svg><use href="#down"/></svg> Audio <small>640 MB</small></a>
+    </div>
+  </section>
+  <section id="bench" class="experiment">
+    <div class="sectionTitle">
+      <h2>Hear all 180 takes.</h2>
+      <a class="link" href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/bench">Results and method <svg><use href="#up"/></svg></a>
+    </div>
+    <p>Pick a line and a speaker. Hear the original reference method, the compiled voice and its faster setting with the same seed. <button id="miss" class="textlink">Hear a stumble</button></p>
+    <div class="test">
+      <div class="controls">
+        <button id="back" class="icon" aria-label="Previous line"><svg><use href="#prev"/></svg></button>
+        <div class="lineField">
+          <select id="line" aria-label="Choose a line"></select>
+          <span id="counter">Line 02 / 20</span><svg><use href="#down"/></svg>
+        </div>
+        <button id="ahead" class="icon" aria-label="Next line"><svg><use href="#next"/></svg></button>
+        <div class="choose" role="group" aria-label="Benchmark speaker">
+          <button data-bench="ada" aria-pressed="true">Ada</button>
+          <button data-bench="emil" aria-pressed="false">Emil</button>
+          <button data-bench="sage" aria-pressed="false">Sage</button>
+        </div>
+      </div>
+      <p id="prompt" aria-live="polite"></p>
+      <div class="cols labels"><span>Play take</span><span>First PCM</span><span>Audio</span><span>Word edits</span></div>
+      <div id="takes"></div>
+      <p class="readback" aria-live="polite" id="readback">Play a take to see its automatic transcript.</p>
+      <audio id="trial" preload="none"></audio>
+    </div>
+    <p class="footnote">Recorded on one warmed Apple M5 using llama.cpp b13414 with Metal. First PCM measures the first 4 KiB received locally. Word edits compare Whisper’s transcript to the prompt. The recognizer can make mistakes too. <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-180.zip">Download the 180 WAVs</a></p>
+  </section>
+</main>
+<footer>
+  <div><a href="https://github.com/naklecha/caramel-2">Caramel-2</a> by <a href="https://cloudy.so">Cloudy</a> · Independent GGUF port</div>
+  <div><a href="https://github.com/infinityscroll/caramel-2-gguf/blob/main/CREDITS.md">Credits</a><a href="https://github.com/infinityscroll/caramel-2-gguf">Source <svg><use href="#up"/></svg></a></div>
+</footer>
+</div>
+</body>
+</html>
