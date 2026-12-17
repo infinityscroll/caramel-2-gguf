@@ -76,9 +76,9 @@
 						<div class="track"><span>01 &nbsp; TEXT IN</span><span id="received">EDITABLE</span></div>
 						<textarea id="script" spellcheck="false" maxlength="800" aria-label="Text to stream">
 Listen closely. I can start speaking before the last word arrives. Change this line, or interrupt me halfway through.</textarea>
-						<div class="transcript" hidden id="transcript">
-							<span id="ink"></span><span id="cursor"></span><span id="rest"></span>
-						</div>
+						<!-- The transcript preserves whitespace, including any indentation between spans. -->
+						<!-- prettier-ignore -->
+						<div class="transcript" hidden id="transcript"><span id="ink"></span><span id="cursor"></span><span id="rest"></span></div>
 						<div class="small">
 							<label for="speed" id="speedLabel">Input speed</label>
 							<select id="speed" aria-label="Characters per second">

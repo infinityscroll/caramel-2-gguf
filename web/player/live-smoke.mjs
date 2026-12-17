@@ -37,6 +37,7 @@ try {
 	const first = await page.evaluate(() => events[0]);
 	assert(first.length > 4800);
 	assert(first.received.length < (await page.inputValue('#script')).length);
+	assert.equal(await page.textContent('#transcript'), await page.inputValue('#script'));
 	await page.click('#stop');
 	assert.equal(await page.textContent('#state'), 'Interrupted');
 	assert(await page.evaluate(() => window.events.some((e) => e.key === 'stop')));
