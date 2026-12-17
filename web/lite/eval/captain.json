@@ -1,0 +1,376 @@
+{
+  "trials": [
+    {
+      "file": "0.wav",
+      "text": "We have a problem. The dog has figured out the doorbell.",
+      "elapsed": 111.94795899999998,
+      "seconds": 3.3125,
+      "words": 11,
+      "voice": "captain",
+      "heard": "We have a problem that Don has figured out the door now.",
+      "edits": 4,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4923,
+        "ada": -0.0248,
+        "emil": 0.0815,
+        "rory": 0.0396,
+        "sage": 0.0282
+      }
+    },
+    {
+      "file": "1.wav",
+      "text": "Would you like the directions on your phone?",
+      "elapsed": 60.93020899999999,
+      "seconds": 2.5625,
+      "words": 8,
+      "voice": "captain",
+      "heard": "Would you like the directions on your phone?",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.5424,
+        "ada": 0.0313,
+        "emil": 0.1072,
+        "rory": 0.0728,
+        "sage": 0.0568
+      }
+    },
+    {
+      "file": "2.wav",
+      "text": "The next train to Oxford leaves from platform four.",
+      "elapsed": 70.34104199999999,
+      "seconds": 3.3375,
+      "words": 9,
+      "voice": "captain",
+      "heard": "The next train to Oxford needs from platform 4.",
+      "edits": 1,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4616,
+        "ada": 0.0147,
+        "emil": 0.1036,
+        "rory": 0.0129,
+        "sage": 0.0424
+      }
+    },
+    {
+      "file": "3.wav",
+      "text": "A few stars were visible through a gap in the clouds.",
+      "elapsed": 68.82637500000004,
+      "seconds": 3.2125,
+      "words": 11,
+      "voice": "captain",
+      "heard": "A few stars were visible through adapting the clouds.",
+      "edits": 3,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4065,
+        "ada": 0.0288,
+        "emil": 0.0917,
+        "rory": 0.102,
+        "sage": 0.0451
+      }
+    },
+    {
+      "file": "4.wav",
+      "text": "I moved your reservation to Wednesday afternoon.",
+      "elapsed": 63.51066700000001,
+      "seconds": 2.9875,
+      "words": 7,
+      "voice": "captain",
+      "heard": "I moved your reservation to Wednesday afternoon.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4441,
+        "ada": -0.0147,
+        "emil": 0.0653,
+        "rory": 0.0691,
+        "sage": 0.0205
+      }
+    },
+    {
+      "file": "5.wav",
+      "text": "My brother keeps an old radio beside his bed.",
+      "elapsed": 59.29645800000003,
+      "seconds": 3.05,
+      "words": 9,
+      "voice": "captain",
+      "heard": "Why brother keeps an old radio beside his bed?",
+      "edits": 1,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.5764,
+        "ada": 0.0383,
+        "emil": 0.0556,
+        "rory": 0.0242,
+        "sage": 0.0686
+      }
+    },
+    {
+      "file": "6.wav",
+      "text": "Can we talk about this after dinner?",
+      "elapsed": 43.866625,
+      "seconds": 2.175,
+      "words": 7,
+      "voice": "captain",
+      "heard": "Can we talk about this after dinner?",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.5183,
+        "ada": 0.0825,
+        "emil": 0.1083,
+        "rory": 0.0824,
+        "sage": 0.1015
+      }
+    },
+    {
+      "file": "7.wav",
+      "text": "The new version fixes a crash when you open a large file.",
+      "elapsed": 68.09074999999996,
+      "seconds": 3.55,
+      "words": 12,
+      "voice": "captain",
+      "heard": "The new version fixes a crash when you open a large file.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.5104,
+        "ada": 0.0436,
+        "emil": 0.0874,
+        "rory": 0.0526,
+        "sage": 0.0732
+      }
+    },
+    {
+      "file": "8.wav",
+      "text": "Somewhere beyond the hills, a church bell rang twice.",
+      "elapsed": 58.772459000000026,
+      "seconds": 3.0625,
+      "words": 9,
+      "voice": "captain",
+      "heard": "So we're beyond the hills, the church bell rained twice.",
+      "edits": 4,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.476,
+        "ada": 0.0431,
+        "emil": 0.0928,
+        "rory": 0.0157,
+        "sage": 0.1299
+      }
+    },
+    {
+      "file": "9.wav",
+      "text": "Your coffee is getting cold.",
+      "elapsed": 38.37004200000001,
+      "seconds": 2,
+      "words": 5,
+      "voice": "captain",
+      "heard": "Your coffee is getting cold.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.5078,
+        "ada": 0.1089,
+        "emil": 0.1234,
+        "rory": 0.1388,
+        "sage": 0.0994
+      }
+    },
+    {
+      "file": "10.wav",
+      "text": "The bridge is closed, so take the road along the river.",
+      "elapsed": 63.526291000000015,
+      "seconds": 3.3,
+      "words": 11,
+      "voice": "captain",
+      "heard": "The bridge is closed so take the road along the river.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.5365,
+        "ada": -0.0036,
+        "emil": 0.1099,
+        "rory": 0.0148,
+        "sage": 0.0209
+      }
+    },
+    {
+      "file": "11.wav",
+      "text": "She paid for the ticket and slipped it into her pocket.",
+      "elapsed": 63.32212500000003,
+      "seconds": 3.2,
+      "words": 11,
+      "voice": "captain",
+      "heard": "She paid for the ticket and slipped it into her pocket.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4265,
+        "ada": 0.0469,
+        "emil": 0.1148,
+        "rory": 0.0571,
+        "sage": 0.0722
+      }
+    },
+    {
+      "file": "12.wav",
+      "text": "Who put the ice cream in the fridge?",
+      "elapsed": 42.04487500000005,
+      "seconds": 2.05,
+      "words": 8,
+      "voice": "captain",
+      "heard": "who put the ice cream in the fridge.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4495,
+        "ada": 0.0539,
+        "emil": 0.1227,
+        "rory": 0.0585,
+        "sage": 0.0982
+      }
+    },
+    {
+      "file": "13.wav",
+      "text": "The final score was seven to five.",
+      "elapsed": 47.38774999999998,
+      "seconds": 2.5,
+      "words": 7,
+      "voice": "captain",
+      "heard": "The final score was 7-5.",
+      "edits": 1,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4245,
+        "ada": 0.0015,
+        "emil": 0.0367,
+        "rory": 0.1285,
+        "sage": 0.0905
+      }
+    },
+    {
+      "file": "14.wav",
+      "text": "Tell me what happened.",
+      "elapsed": 28.299333000000047,
+      "seconds": 1.4,
+      "words": 4,
+      "voice": "captain",
+      "heard": "Tell me what happened.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.2842,
+        "ada": -0.0749,
+        "emil": 0.0011,
+        "rory": 0.0373,
+        "sage": 0.0727
+      }
+    },
+    {
+      "file": "15.wav",
+      "text": "I thought you were joking until I saw the pictures.",
+      "elapsed": 61.95074999999997,
+      "seconds": 3.2625,
+      "words": 10,
+      "voice": "captain",
+      "heard": "I thought you were joking until I saw the pictures.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.5267,
+        "ada": 0.0804,
+        "emil": 0.0859,
+        "rory": 0.0638,
+        "sage": 0.0895
+      }
+    },
+    {
+      "file": "16.wav",
+      "text": "Place the headphones on the desk and press the silver button.",
+      "elapsed": 67.70012499999996,
+      "seconds": 3.4625,
+      "words": 11,
+      "voice": "captain",
+      "heard": "Place the headphones on the desk and press the silver button.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4731,
+        "ada": -0.021,
+        "emil": -0.027,
+        "rory": -0.0015,
+        "sage": 0.0445
+      }
+    },
+    {
+      "file": "17.wav",
+      "text": "The package arrived just before noon. Nobody heard the truck.",
+      "elapsed": 72.10729200000014,
+      "seconds": 3.775,
+      "words": 10,
+      "voice": "captain",
+      "heard": "The package arrived just before noon nobody heard the truck.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4543,
+        "ada": 0.0001,
+        "emil": 0.1036,
+        "rory": -0.0194,
+        "sage": 0.0613
+      }
+    },
+    {
+      "file": "18.wav",
+      "text": "Let's meet at the corner of King Street and Park Road.",
+      "elapsed": 63.13804200000004,
+      "seconds": 3.25,
+      "words": 11,
+      "voice": "captain",
+      "heard": "Let's meet at the corner of King Street in Park Road.",
+      "edits": 1,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4385,
+        "ada": 0.0713,
+        "emil": 0.1636,
+        "rory": 0.1035,
+        "sage": 0.0012
+      }
+    },
+    {
+      "file": "19.wav",
+      "text": "Take a deep breath. We can start over whenever you like.",
+      "elapsed": 66.71758399999999,
+      "seconds": 3.4625,
+      "words": 11,
+      "voice": "captain",
+      "heard": "Take a deep breath, we can start over whenever you like.",
+      "edits": 0,
+      "closest": "captain",
+      "similarity": {
+        "captain": 0.4714,
+        "ada": 0.0185,
+        "emil": 0.0476,
+        "rory": -0.0166,
+        "sage": 0.046
+      }
+    }
+  ],
+  "elapsed_ms": 1220.1467530000002,
+  "generated_seconds": 58.9125,
+  "model_sha256": "dfafe98871097b3d10a5887d34fc87a87d7e178f8908802db7a9569aaca19cf9",
+  "readback": {
+    "words": 182,
+    "edits": 15,
+    "wer": 0.0824,
+    "lines_with_edits": 7,
+    "matched_reference": 20,
+    "compared": 20,
+    "median_cosine": 0.4723
+  }
+}

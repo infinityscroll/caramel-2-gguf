@@ -118,13 +118,79 @@ def transformer(model, x, *, local):
 
 
 class VoiceCard:
-    """Read original indexed PNGs from web/print.ts with a bounded decoder."""
+    """Read a legacy pixel print or a Voice.png poster, without running any image code."""
+
+    # Also embedded here so a single download of this script keeps working.
+    # The browser reader verifies the same two hashes in web/player/voices.json.
+    PRESETS = (
+        (
+            "captain",
+            "479d147b9921d13aaee5a798e41dc22e07d36d3735b49d1173a519c1f0686953",
+            "dfafe98871097b3d10a5887d34fc87a87d7e178f8908802db7a9569aaca19cf9",
+        ),
+        (
+            "ada_live",
+            "b6fa98fcb8fe561674fe5d8e6d76909b2662374b7f96f8b12b7af13480814780",
+            "1345b37fc5fdda8b22c48e8faf3b21d2e98b2453c138b3e0c1487fb1963df772",
+        ),
+    )
+
+    def _poster(self, data):
+        """The two posters carry both a CPU model and the original Q4_0 speaker rows."""
+        at, body, picture = 8, None, False
+        for index in range(8192):
+            if at + 12 > len(data):
+                raise ValueError("Truncated PNG.")
+            length, kind = struct.unpack_from(">I4s", data, at)
+            end = at + 8 + length
+            if end + 4 > len(data) or zlib.crc32(data[at + 4 : end]) != struct.unpack_from(">I", data, end)[0]:
+                raise ValueError("Corrupt picture or checksum.")
+            if index == 0:
+                if kind != b"IHDR" or length != 13:
+                    raise ValueError("Invalid poster dimensions.")
+            elif kind == b"caRM":
+                if body is not None or length < 8:
+                    raise ValueError("Invalid voice data.")
+                body = data[at + 8 : end]
+            elif kind == b"IDAT" and length:
+                picture = True
+            elif kind == b"IEND":
+                if length or end + 4 != len(data) or not body or not picture:
+                    raise ValueError("Use the original Voice.png file.")
+                break
+            at = end + 4
+        else:
+            raise ValueError("Too many PNG chunks.")
+        version, profile, cover, count, size, reserved = struct.unpack_from(">BBBBHH", body)
+        end = 8 + size + count * 1152
+        if (
+            version != 1
+            or profile >= len(self.PRESETS)
+            or cover > 1
+            or not 15 <= count <= 77
+            or not 1 <= size <= 720
+            or reserved
+            or len(body) != end + 745776
+        ):
+            raise ValueError("Unsupported Voice.png version or data layout.")
+        name, expected, model = self.PRESETS[profile]
+        rows = body[8 + size : end]
+        if hashlib.sha256(rows).hexdigest() != expected or hashlib.sha256(body[end:]).hexdigest() != model:
+            raise ValueError("Voice or model checksum mismatch.")
+        self.name = name
+        self.rows = np.frombuffer(rows, dtype=np.uint8).reshape(count, 1152)
 
     def __init__(self, path):
         with Path(path).open("rb") as src:
-            data = src.read(2 * 1024 * 1024 + 1)
-        if len(data) > 2 * 1024 * 1024 or data[:8] != b"\x89PNG\r\n\x1a\n":
+            header = src.read(24)
+            poster = header[16:24] == struct.pack(">II", 1200, 1200)
+            limit = (16 if poster else 2) * 1024 * 1024
+            data = header + src.read(limit - len(header) + 1)
+        if len(data) > limit or data[:8] != b"\x89PNG\r\n\x1a\n":
             raise ValueError("Expected a small PNG voice card.")
+        if poster:
+            self._poster(data)
+            return
         at = 8
         chunks = {}
         for expected in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
@@ -657,7 +723,7 @@ def main():
         action="append",
         required=True,
         metavar="NAME=CLIP",
-        help="An audio file or original Caramel PNG. First is default. Only use voices with permission.",
+        help="A recording, Caramel voice PNG or Voice.png poster. First is default. Use voices with permission.",
     )
     ap.add_argument("-o", "--output", type=Path, required=True)
     ap.add_argument(

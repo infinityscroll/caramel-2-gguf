@@ -12,6 +12,26 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "docs" / "Captain.png"
 
 
 class CardTests(unittest.TestCase):
+    def test_poster_rows(self):
+        captain = VoiceCard(EXAMPLE.parent / "cards/Captain.png")
+        self.assertEqual(captain.rows.tobytes(), VoiceCard(EXAMPLE).rows.tobytes())
+        ada = VoiceCard(EXAMPLE.parent / "cards/Ada.png")
+        self.assertEqual(ada.rows.shape, (35, 1152))
+        self.assertNotEqual(ada.name, captain.name)
+
+    def test_resealed_invalid_poster(self):
+        poster = bytearray((EXAMPLE.parent / "cards/Captain.png").read_bytes())
+        start = poster.index(b"caRM")
+        end = start + 4 + int.from_bytes(poster[start - 4 : start], "big")
+        poster[end - 32] ^= 1
+        poster[end : end + 4] = zlib.crc32(poster[start:end]).to_bytes(4, "big")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "card.png"
+            for bad in (poster, poster[:30], poster[:-1], poster + b"bad"):
+                path.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    VoiceCard(path)
+
     def test_browser_fixture(self):
         card = VoiceCard(EXAMPLE)
         self.assertEqual(card.name, "captain")

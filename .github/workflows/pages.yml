@@ -1,0 +1,74 @@
+name: Publish Voice.png
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "web/**"
+      - "builder/**"
+      - "voices/captain.wav"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'infinityscroll/caramel-2-gguf' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Verify the posters and their standalone SVG players
+        run: |
+          npm ci --prefix web --ignore-scripts --no-audit --no-fund
+          node --test web/player/test.mjs
+          node web/player/extract.mjs
+          node web/lite/test.cjs
+          python3 web/picture/make.py --voice all --check
+      - name: Recover pinned GGUF weights and build browser shards
+        run: |
+          mkdir -p build/originals
+          curl -fsSL --retry 4 https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip -o build/originals.zip
+          unzip -qj build/originals.zip 'Caramel-2/models/*.gguf' -d build/originals
+          node web/live/pack.mjs build/originals docs/model
+          web/node_modules/.bin/tsc -p web/player --noEmit
+          node web/player/build.mjs
+          test "$(du -sb docs | cut -f1)" -lt 1000000000
+      - name: Run the public app in a browser without a speech server
+        run: |
+          python3 -m http.server --directory docs --bind 127.0.0.1 8791 >build/http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:8791/ >/dev/null
+          BROWSERS=chrome node web/player/smoke.mjs http://127.0.0.1:8791/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the static app
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

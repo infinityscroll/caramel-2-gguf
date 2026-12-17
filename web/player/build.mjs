@@ -1,0 +1,105 @@
+import { build } from 'esbuild';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, resolve } from 'node:path';
+
+const base = fileURLToPath(new URL('../', import.meta.url));
+const target = resolve(process.argv[2] || join(base, '../docs'));
+const local = (path) => readFileSync(join(base, path), 'utf8');
+const wasm = local('../builder/inference.js');
+const fitting = 'const embeddings = encode(signal),\n        fusion = adapt(contexts(embeddings));';
+if (!wasm.includes(fitting) || !wasm.includes('return { embeddings, fusion };'))
+	throw Error('Review the speaker compiler before bundling.');
+// In WebGPU the generator uses audio rows directly. The desktop GGUF needs
+// fusion adaptation, while PNG creation can stop immediately after encoding.
+const encodeOnly = wasm
+	.replace(fitting, 'const embeddings = encode(signal);')
+	.replace('return { embeddings, fusion };', 'return { embeddings };');
+const mic = local('recorder.ts').replace(
+	'__CAPTAIN__',
+	readFileSync(join(base, '../voices/captain.wav'), 'base64'),
+);
+const variants = {
+	name: 'studio',
+	setup(b) {
+		b.onLoad({ filter: /\/picture\/prefill\.js$/ }, () => ({
+			contents: local('picture/prefill.js') + '\nexport {prefillSVG}',
+			loader: 'js',
+		}));
+		b.onLoad({ filter: /\/builder\/inference\.js$/ }, () => ({ contents: encodeOnly, loader: 'js' }));
+		b.onLoad({ filter: /\/web\/recorder\.ts$/ }, () => ({
+			contents: mic,
+			loader: 'ts',
+			resolveDir: base,
+		}));
+	},
+};
+mkdirSync(target, { recursive: true });
+const options = {
+	absWorkingDir: base,
+	bundle: true,
+	logLevel: 'info',
+	target: 'es2022',
+	minify: true,
+	legalComments: 'none',
+	charset: 'utf8',
+	plugins: [variants],
+	loader: { '.wasm': 'binary' },
+};
+const bundle = (path, file, config = {}) =>
+	build({ ...options, entryPoints: [path], outfile: join(target, file), ...config });
+const script = (source, file) =>
+	build({
+		...options,
+		stdin: { contents: source, loader: 'ts', resolveDir: join(base, 'player') },
+		outfile: join(target, file),
+	});
+await Promise.all([
+	bundle('player/app.ts', 'player.js', {
+		banner: { js: '/*! Includes qr by Paul Miller\n' + local('player/LICENSE.qr') + '*/' },
+		format: 'esm',
+	}),
+	bundle('live/worker.ts', 'caramel.js'),
+	bundle('player/encode.ts', 'encode.js'),
+	bundle('recorder.ts', 'recorder.js', { format: 'esm' }),
+	script(local('lite/decoder.js') + '\n' + local('player/instant.ts'), 'instant.js'),
+]);
+
+const template = local('player/offline.js');
+const licenses = [
+	'../NOTICE',
+	'../LICENSE',
+	'../LICENSE.ggml',
+	'CREDITS.txt',
+	'LICENSE.mlx',
+	'lite/NOTICE',
+	'lite/LICENSE.cmudict',
+	'picture/tiny/NOTICE',
+	'player/LICENSE.qr',
+	'../docs/fonts/OFL.txt',
+	'../docs/fonts/OFL-caveat.txt',
+];
+writeFileSync(
+	join(target, 'NOTICES.txt'),
+	'Voice.png and Voice.svg\nhttps://github.com/infinityscroll/caramel-2-gguf\n\n' +
+		licenses.map((file) => file + '\n\n' + local(file).trimEnd()).join('\n\n') +
+		'\n',
+);
+const hash = createHash('sha256').update(template);
+for (const filename of ['player.js', 'instant.js', 'recorder.js', 'encode.js', 'caramel.js'])
+	hash.update(readFileSync(join(target, filename)));
+for (const filename of [
+	'index.html',
+	'post.css',
+	'mark.svg',
+	'fonts/geist.woff2',
+	'Voice.svg',
+	'Captain.png',
+	'cards/Ada.png',
+	'cards/Captain.png',
+	'cards/Ada.svg',
+	'cards/Captain.svg',
+])
+	hash.update(readFileSync(join(base, '../docs', filename)));
+writeFileSync(join(target, 'sw.js'), template.replace('__VERSION__', hash.digest('hex').slice(0, 16)));

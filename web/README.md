@@ -1,6 +1,6 @@
 # How a voice fits in an image
 
-[Try the comparison](https://infinityscroll.github.io/caramel-2-gguf/) · [Download the studio](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html) · [Get the original PNG](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Captain.png) · [See 120 browser takes](../bench/html.md)
+[Try Voice.png](https://infinityscroll.github.io/caramel-2-gguf/) · [Compare recordings](https://infinityscroll.github.io/caramel-2-gguf/lab.html) · [Download the studio](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html) · [Get the original PNG](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Captain.png) · [See 120 browser takes](../bench/html.md)
 
 [![The synthetic Captain voice, encoded directly in the image](../docs/Captain.png)](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Captain.png)
 

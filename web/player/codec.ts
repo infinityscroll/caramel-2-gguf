@@ -1,0 +1,152 @@
+/** Voice.png v1. A normal PNG with one private, ancillary, unsafe-to-copy
+ * caRM chunk. It carries data only. The runtime is always site-owned code.
+ * PNG decoders can ignore caRM. The QR provides an independent recovery path. */
+import voices from './voices.json';
+import type { VoicePrint } from '../card';
+
+export const SIZE = 1200,
+	ART = 732,
+	LIMIT = 180;
+export const HOME = 'https://infinityscroll.github.io/caramel-2-gguf/';
+export const profiles = ['captain', 'ada'] as const;
+export type Profile = (typeof profiles)[number];
+export type Message = { profile: Profile; text: string };
+export type Card = Message & { weights: Uint8Array; voice: VoicePrint; cover: boolean };
+export const demo = (profile: Profile) => 'cards/' + (profile === 'captain' ? 'Captain' : 'Ada');
+const te = new TextEncoder(),
+	td = new TextDecoder('utf-8', { fatal: true });
+const TYPE = 0x6361524d,
+	END = 0x49454e44,
+	DATA = 0x49444154;
+const identity = 'This voice card is damaged or comes from an unsupported model. Try the original PNG.';
+function check(ok: unknown, message = identity): asserts ok {
+	if (!ok) throw Error(message);
+}
+export const clean = (value: string) =>
+	value
+		.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, ' ')
+		.trim()
+		.replace(/\s+/gu, ' ');
+const nameOf = (profile: Profile) => (profile === 'ada' ? 'ada_live' : 'captain');
+export async function sha256(bytes: Uint8Array) {
+	const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes));
+	return Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, '0')).join('');
+}
+export async function identify(rows: Uint8Array) {
+	const id = await sha256(rows);
+	return profiles.find((s) => voices[s].print === id);
+}
+export function checkedText(text: string) {
+	const value = clean(text);
+	check(value.length >= 1 && value.length <= LIMIT, 'Write a short line first.');
+	check(/[a-z0-9]/i.test(value), 'Use English words or numbers so the voice has something to say.');
+	return value;
+}
+export function link({ profile, text }: Message) {
+	const value = new URLSearchParams([[profile, checkedText(text)]]).toString();
+	return HOME + '#' + value;
+}
+// Parse only our own voice/text scheme. Never navigate to a decoded URL.
+export function parseLink(raw: string): Message | undefined {
+	if (!raw.startsWith(HOME + '#') || raw.length > 2200) return;
+	const q = new URLSearchParams(raw.slice(HOME.length + 1));
+	const profile = profiles.find((p) => q.has(p));
+	if (!profile || q.size !== 1) return;
+	try {
+		return { profile, text: checkedText(q.get(profile)!) };
+	} catch {
+		return;
+	}
+}
+
+const crc = Uint32Array.from({ length: 256 }, (_, n) => {
+	for (let i = 0; i < 8; i++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
+	return n;
+});
+function sum(data: Uint8Array) {
+	let n = -1;
+	for (let i = 0; i < data.length; i++) n = crc[(n ^ data[i]) & 255] ^ (n >>> 8);
+	return ~n >>> 0;
+}
+export function isPNG(v: DataView) {
+	return (
+		v.byteLength >= 33 &&
+		v.getUint32(0) === 0x89504e47 &&
+		v.getUint32(4) === 0x0d0a1a0a &&
+		v.getUint32(8) === 13 &&
+		v.getUint32(12) === 0x49484452
+	);
+}
+function view(bytes: Uint8Array) {
+	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+}
+function inspect(bytes: Uint8Array) {
+	const v = view(bytes);
+	check(isPNG(v) && v.getUint32(16) === SIZE && v.getUint32(20) === SIZE);
+	let start = 8,
+		count = 0,
+		data = false,
+		chunk: Uint8Array | undefined;
+	while (start + 12 <= bytes.length && ++count <= 8192) {
+		const n = v.getUint32(start),
+			type = v.getUint32(start + 4),
+			tail = start + 8 + n;
+		check(tail + 4 <= bytes.length);
+		if (type === TYPE) {
+			check(
+				!chunk && n >= 8 && n <= 2_500_000 && sum(bytes.subarray(start + 4, tail)) === v.getUint32(tail),
+			);
+			chunk = bytes.subarray(start + 8, tail);
+		}
+		if (type === DATA) data = true;
+		if (type === END) {
+			check(data && n === 0 && tail + 4 === bytes.length);
+			return { start, chunk };
+		}
+		start = tail + 4;
+	}
+	throw Error(identity);
+}
+export async function pack(picture: Uint8Array, card: Card) {
+	const { start, chunk } = inspect(picture);
+	check(!chunk);
+	const { profile, weights, voice, cover } = card,
+		preset = voices[profile];
+	const message = te.encode(checkedText(card.text));
+	check((await sha256(weights)) === preset.sha256 && (await identify(voice.embeddings)) === profile);
+	const n = 8 + message.length + weights.length + voice.embeddings.length;
+	const out = new Uint8Array(picture.length + n + 12);
+	out.set(picture.subarray(0, start));
+	const body = out.subarray(start),
+		v = view(body);
+	v.setUint32(0, n);
+	v.setUint32(4, TYPE);
+	body[8] = 1;
+	body[9] = profiles.indexOf(profile);
+	body[10] = Number(cover);
+	body[11] = voice.embeddings.length / 1152;
+	v.setUint16(12, message.length);
+	v.setUint16(14, 0);
+	body.set(message, 16);
+	body.set(voice.embeddings, 16 + message.length);
+	body.set(weights, 16 + message.length + voice.embeddings.length);
+	v.setUint32(8 + n, sum(body.subarray(4, 8 + n)));
+	body.set(picture.subarray(start), n + 12);
+	return out;
+}
+export async function unpack(bytes: Uint8Array): Promise<Card | undefined> {
+	const { chunk } = inspect(bytes);
+	if (!chunk) return;
+	check(chunk[0] === 1 && chunk[1] < profiles.length && chunk[2] <= 1 && view(chunk).getUint16(6) === 0);
+	const profile = profiles[chunk[1]],
+		preset = voices[profile];
+	const rows = chunk[3],
+		begin = 8 + view(chunk).getUint16(4),
+		end = begin + rows * 1152;
+	check(rows >= 15 && rows <= 77 && begin <= 8 + LIMIT * 4 && chunk.length === end + preset.size);
+	const embeddings = new Uint8Array(chunk.subarray(begin, end)),
+		weights = new Uint8Array(chunk.subarray(end));
+	check((await sha256(weights)) === preset.sha256 && (await identify(embeddings)) === profile);
+	const text = checkedText(td.decode(chunk.subarray(8, begin)));
+	return { profile, text, cover: !!chunk[2], weights, voice: { name: nameOf(profile), embeddings } };
+}

@@ -23,8 +23,16 @@ All reference clips were generated with [Kokoro-82M](https://huggingface.co/hexg
 | [Emil](voices/emil.wav) | 75% am_onyx + 25% am_adam | 0.98 | Preset |
 | [Sage](voices/sage.wav) | 63% bf_emma + 37% bf_isabella | 1.00 | Preset |
 | [Rory](voices/rory.wav) | 59% bm_george + 41% bm_lewis | 0.92 | Extra reference for scoring only |
-| [Captain](voices/captain.wav) | Separate synthetic Kokoro voice | — | Live input and one-voice bake demo |
+| [Captain](voices/captain.wav) | 68% am_fenrir + 32% am_puck | 1.03 | Live input and one-voice bake demo |
 
 The included reference WAVs are the inputs to [bake.py](bake.py). The playback examples are outputs of Caramel-2. On the website, the Captain comparison uses the [4.98-second source](voices/captain.wav) and a [new line](docs/audio/html-airport.wav) synthesized in Chrome after loading [the exported card](docs/Captain.png). The other three comparisons use prompt 02 of the [native preset run](bench/baked.json). The older Desktop demo uses the extracted native app. Both demo videos were recorded with a synthetic voice only. The speed labels apply to fitting the voice. The clips play in real time. The [complete listening set](https://infinityscroll.github.io/caramel-2-gguf/#bench) includes all failures.
 
 Original project code is provided under [Apache-2.0](LICENSE). No affiliation with or endorsement by the upstream projects is implied.
+
+## Voice.png and Voice.svg
+
+The new site runs two distinct speech paths. The [WebGPU worker](web/live/worker.ts) packages the original GGUF values into compressed, independently verified parts. It shares the underlying browser studio kernels and receives explicit speaker rows. The Caramel-2, VoxCPM2, AudioVAE, llama.cpp, WebGPU and MLX credits above apply.
+
+The Instant voices were separately trained for this project using synthetic speech from the two Kokoro blends in the table. They use a temporal convolution network, [WORLD speech analysis](https://github.com/mmorise/World) via [PyWORLD](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder) during training and a JavaScript waveform synthesizer at runtime. The code builds on [TinyVoice from Caramel Cast](https://github.com/infinityscroll/caramel-cast/tree/main/lab/voice/engine). The standalone turntable example uses an unmodified copy of TinyVoice. See the [student notice](web/lite/NOTICE), [TinyVoice notice](web/picture/tiny/NOTICE), [CMU dictionary license](web/lite/LICENSE.cmudict) and [training recipe](web/lite/training/README.md). The pronunciation data comes from Muhammed Nazeem's [tiny-voca](https://huggingface.co/n4ze3m/tiny-voca) and [Dizione](https://github.com/n4ze3m/dizione). Voice.svg uses a student of the F2 teacher.
+
+The player uses [qr by Paul Miller](https://github.com/paulmillr/qr) under its [MIT license](web/player/LICENSE.qr). The character art is drawn procedurally in [art.ts](web/player/art.ts). The short screen captures show Chrome using synthetic voices, with audio from the corresponding exported WAVs. The PNG demo adds a cursor and drag indicator. See [all notices shipped with the site](docs/NOTICES.txt).

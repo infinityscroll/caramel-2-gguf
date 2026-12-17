@@ -32,14 +32,24 @@ class Inventory(HTMLParser):
 
 class ListeningTests(unittest.TestCase):
     def test_ids_and_relative_links(self):
-        for source in ((DOCS / "index.html").read_text(encoding="utf-8"), caramel.STUDIO):
+        for source in (
+            (DOCS / "index.html").read_text(encoding="utf-8"),
+            (DOCS / "lab.html").read_text(encoding="utf-8"),
+            caramel.STUDIO,
+        ):
             html = Inventory()
             html.feed(source)
             self.assertEqual(len(html.ids), len(set(html.ids)), "HTML identifiers must be unique")
             for target in html.fragments:
                 self.assertIn(target, html.ids)
             for path in html.files:
-                self.assertTrue((DOCS / path).exists(), path)
+                destination = urlparse(path)
+                target = DOCS / destination.path
+                self.assertTrue(target.exists(), path)
+                if destination.fragment:
+                    linked = Inventory()
+                    linked.feed(target.read_text(encoding="utf-8"))
+                    self.assertIn(destination.fragment, linked.ids, path)
 
     def test_complete_gallery(self):
         raw = (DOCS / "samples.js").read_text(encoding="utf-8").strip()
