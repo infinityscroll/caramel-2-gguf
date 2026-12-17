@@ -1,5 +1,6 @@
 import { CACHE } from '../live/download';
 import groups from '../live/model.generated.json';
+import { loadAssets, type Assets, CACHE as naturalCache, namesFor, files } from '../natural/assets';
 import type { VoicePrint } from '../card';
 const shared = groups.shared.parts;
 const playback = shared.concat(groups.renderer.parts);
@@ -94,12 +95,70 @@ const gpu = new Client('caramel.js');
 const cpu = new Client('instant.js');
 const mic = new Client('encode.js');
 const compact = new Client('pocket.js');
+const studio = new Client('natural.js');
+const studioURL = new URL('./natural/', location.href).href;
+const present = new Set<string>();
+let current: { voice: string; assets: Assets } | undefined, prepared: string | undefined;
 export const engines = {
+	naturalCost(voice: string, image?: Assets) {
+		if (current?.voice === voice) return 0;
+		return namesFor(voice).reduce(
+			(sum, name) =>
+				sum +
+				((name !== 'runtime.bin' && image?.[name]) || present.has(studioURL + name)
+					? 0
+					: files[name].packed),
+			0,
+		);
+	},
+	async assets(voice: string, image: Assets | undefined, report: Report, signal: AbortSignal) {
+		if (current?.voice === voice) return current.assets;
+		const model = await loadAssets(
+			{ voice, image },
+			signal,
+			(done, total) => {
+				report(
+					'Preparing ' + voice + ' · ' + Math.round((done * 100) / total) + '%',
+					(done / total) * 0.8,
+				);
+			},
+			true,
+		);
+		signal.throwIfAborted();
+		current = { voice, assets: model.packed };
+		return current.assets;
+	},
+	async natural(
+		text: string,
+		voice: string,
+		image: Assets | undefined,
+		report: Report,
+		signal: AbortSignal,
+	) {
+		if (!studio.ready || prepared !== voice) {
+			const assets = await this.assets(voice, image, report, signal);
+			signal.throwIfAborted();
+			studio.close();
+			await studio.run('ready', { kind: 'load', voice, assets }, report);
+			signal.throwIfAborted();
+			prepared = voice;
+		}
+		report('Generating speech on the CPU…');
+		return studio.run('audio', { kind: 'speak', text, voice }, report);
+	},
 	remaining: { speak: size(playback), record: size(recording) },
 	get ready() {
 		return gpu.ready;
 	},
 	async check() {
+		try {
+			const cache = await caches.open(naturalCache);
+			const keys = await cache.keys();
+			present.clear();
+			for (const req of keys) present.add(req.url);
+		} catch {
+			present.clear();
+		}
 		try {
 			const cache = await caches.open(CACHE);
 			const keys = new Set((await cache.keys()).map((req) => req.url));
@@ -113,7 +172,10 @@ export const engines = {
 	async remove() {
 		gpu.close();
 		mic.close();
-		await caches.delete(CACHE);
+		studio.close();
+		current = undefined;
+		present.clear();
+		await Promise.all([caches.delete(CACHE), caches.delete(naturalCache)]);
 		await this.check();
 	},
 	async encode(pcm: Float32Array, name: string, report: Report) {
@@ -150,6 +212,7 @@ export const engines = {
 		return gpu.run('audio', { kind: 'speak', text, voice, steps: 'fast', seed: 13579 }, report, chunk);
 	},
 	cancel() {
+		studio.cancel();
 		compact.cancel();
 		mic.cancel();
 		cpu.cancel();

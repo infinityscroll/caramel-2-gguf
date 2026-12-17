@@ -80,7 +80,93 @@ function recoveredPhoto(source: ImageBitmap, message: Message) {
 	for (let i = 0; i < match.length; i++) error += Math.abs(match[i] - preview[i]);
 	if (error > match.length * 22) return crop(source, true);
 }
-export async function readImage(file: File): Promise<Scan> {
+// WebKit can report loadeddata one frame before the first pixels are
+// available. Clips re-sent through other apps may start with a fade, too.
+async function seekFrame(video: HTMLVideoElement, time: number, signal?: AbortSignal) {
+	return new Promise<boolean>((resolve) => {
+		const done = () => finish(true);
+		const fail = () => finish(false);
+		const finish = (ok: boolean) => {
+			clearTimeout(timer);
+			signal?.removeEventListener('abort', fail);
+			video.onseeked = video.onerror = null;
+			resolve(ok);
+		};
+		const timer = setTimeout(fail, 2500);
+		signal?.addEventListener('abort', fail, { once: true });
+		video.onseeked = done;
+		video.onerror = fail;
+		try {
+			video.currentTime = time;
+		} catch {
+			fail();
+		}
+	});
+}
+// Read local frames without playing the audio or following any URL
+// found in them. The only recognized data is an editable Voice.png QR.
+async function readMovie(file: File, signal?: AbortSignal): Promise<Scan> {
+	const video = document.createElement('video');
+	const url = URL.createObjectURL(file);
+	video.playsInline = true;
+	video.muted = true;
+	video.preload = 'auto';
+	try {
+		await new Promise<void>((resolve, reject) => {
+			const stop = () => {
+				clearTimeout(timeout);
+				signal?.removeEventListener('abort', fail);
+				video.onloadeddata = video.onerror = null;
+			};
+			const fail = () => {
+				stop();
+				reject(Error('This browser could not open the clip. Try a screenshot of the QR.'));
+			};
+			const timeout = setTimeout(fail, 12000);
+			signal?.addEventListener('abort', fail, { once: true });
+			video.onloadeddata = () => {
+				stop();
+				resolve();
+			};
+			video.onerror = fail;
+			video.src = url;
+			video.load();
+		});
+		signal?.throwIfAborted();
+		if (!video.videoWidth || video.videoWidth * video.videoHeight > 16e6)
+			throw Error('Use a smaller clip or a screenshot of the card.');
+		const duration = Number.isFinite(video.duration) ? video.duration : 2;
+		for (const time of [0, Math.min(0.4, duration / 4), duration / 2]) {
+			signal?.throwIfAborted();
+			if (time && !(await seekFrame(video, time, signal))) break;
+			const bitmap = await createImageBitmap(video).catch(() => undefined);
+			if (!bitmap) continue;
+			try {
+				const scan = recover(bitmap);
+				if (scan)
+					return {
+						message: scan.message,
+						art: scan.card ? recoveredPhoto(bitmap, scan.message) : undefined,
+					};
+			} finally {
+				bitmap.close();
+			}
+		}
+		signal?.throwIfAborted();
+		throw Error('No readable voice QR in this clip. Drop the original picture or a clear screenshot.');
+	} finally {
+		video.removeAttribute('src');
+		video.load();
+		URL.revokeObjectURL(url);
+	}
+}
+export async function readImage(file: File, signal?: AbortSignal): Promise<Scan> {
+	if (file.size >= 32 && file.size <= 64 * 1024 * 1024) {
+		const header = new DataView(await file.slice(0, 12).arrayBuffer());
+		signal?.throwIfAborted();
+		if (header.getUint32(4) === 0x66747970 || header.getUint32(0) === 0x1a45dfa3)
+			return readMovie(file, signal);
+	}
 	if (file.size > 16 * 1024 * 1024 || file.size < 32) throw Error('Choose a PNG or photo up to 16 MB.');
 	const v = new DataView(await file.slice(0, 33).arrayBuffer());
 	const png = isPNG(v);

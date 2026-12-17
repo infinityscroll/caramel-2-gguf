@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TINY_SHA = "fd9fc8130fe93291440e2f7d3ddd91a4cde7082d715ddc30dc6e68080a2a9be1"
-VOICES = ("TinyVoice", "Captain", "Ada", "Pocket")
+VOICES = ("TinyVoice", "Captain", "Ada", "Pocket", "Natural")
 
 
 def text(path):
@@ -26,6 +26,10 @@ def sha(data):
 
 
 def voice_model(voice, lite, weights):
+    if voice == "Natural":
+        worker = (ROOT / "docs/natural.js").read_bytes()
+        loader = text(HERE / "natural-loader.js").replace("@WORKER@", b64(worker))
+        return HERE.parent / "natural", loader, "NaturalVoice", [f"Worker SHA256 {sha(worker)}"]
     if voice == "TinyVoice":
         folder = HERE / "tiny"
         source = (folder / "tiny.js").read_bytes()
@@ -63,8 +67,11 @@ def voice_model(voice, lite, weights):
 def build(voice, lite, weights, fonts):
     folder, runtime, symbol, credits = voice_model(voice, lite, weights)
     pocket = voice == "Pocket"
+    natural = voice == "Natural"
     notice = HERE / "POCKET-NOTICE" if pocket else folder / "NOTICE"
     licenses = [notice, folder / "LICENSE", folder / "LICENSE.cmudict"]
+    if natural:
+        licenses = [ROOT / "docs/natural/NOTICES.txt"]
     for path in [*licenses, fonts / "OFL.txt"]:
         credits.append(f"{path.name}\n{text(path)}")
     font = b64((fonts / "geist.woff2").read_bytes())
@@ -90,6 +97,10 @@ def build(voice, lite, weights, fonts):
         "RUNTIME": runtime,
         "SCRIPT": script.replace("@ENGINE@", symbol).replace("@BRAND@", brand),
     }
+    if natural:
+        parts["MODEL"] = '<metadata id="natural-model"/>\n  '
+        parts["ENGINE"] = "KittenTTS 2 Nano"
+        parts["CAPTION"] = '<tspan id="voiceName">Natural · English · 24 kHz</tspan>'
     if any("]]>" in s for s in parts.values()):
         raise ValueError("Unexpected end of CDATA in source")
     xml = re.sub(r"@([A-Z]+)@", lambda m: parts[m[1]], text(HERE / "picture.svg.in"))
@@ -110,7 +121,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="Verify exact output without writing files")
     args = parser.parse_args()
     for voice in VOICES if args.voice == "all" else (args.voice,):
-        names = {"TinyVoice": "Voice.svg", "Pocket": "Pocket.txt"}
+        names = {"TinyVoice": "Voice.svg", "Pocket": "Pocket.txt", "Natural": "Natural.txt"}
         target = args.docs / names.get(voice, f"cards/{voice}.svg")
         data = build(voice, args.lite_dir, args.weights_dir, args.fonts)
         if args.check:

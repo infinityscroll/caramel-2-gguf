@@ -1,8 +1,8 @@
 {
   "name": "caramel-html",
   "private": true,
-  "version": "0.3.0",
-  "description": "Local, single-file Caramel-2 voice studio and GGUF player",
+  "version": "0.4.0",
+  "description": "Voice.png and the offline Caramel-2 voice studio",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {

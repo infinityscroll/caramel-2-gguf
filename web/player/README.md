@@ -7,13 +7,15 @@ Drop a saved picture, paste one from the clipboard or choose a file. Type a shor
 ## File types
 
 * **Voice.png** is a standard lossless PNG. Each sample carries a small trained neural speech model, plus the Q4_0 prompt for a second engine. The browser reads data and executes only its own decoder. Images contain no recorded speech. A JPEG, PNG or WebP photo can replace the art. Only the visible crop is exported in the picture.
+* **[Otis.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.png)** adds a natural English voice to a Captain card. It also carries the full KittenTTS English network and dictionary. Drop it into the player to use that voice. Choose Instant or Caramel-2 to hear the underlying Captain instead.
+* **[MP4 or WebM](MOVIE.md)** carries the spoken take and visible code. Where supported, choose **Video** after generating speech. Drop a public clip back onto the page to read the QR, recover a custom cover and edit the line. A private Caramel-2 clip omits the reusable prompt and QR.
 * **[Pocket.png](../../docs/cards/Pocket.png)** is a raster with a printable code. All voice data is in the QR. A screenshot or a JPEG works if the QR stays sharp. Tap it to enlarge, print or save a QR-only PNG. A [Pocket SVG](../picture/POCKET.md) includes a standalone decoder and a complete model for one robot voice.
 * **[Caramel voice PNG](../README.md)** is the older 1056 × 580 card. Its orange bars store a Q4_0 speaker prompt in pixels. The web player recognizes the original synthetic Captain by a SHA-256 digest of his speaker rows and offers the small model too. A display name alone cannot select a public voice. When creating a personal card, use a clear 2–12 second recording, with permission. The voice print is reusable, so keep the original PNG private.
 * **[Voice.svg](../picture/README.md)** is a standalone, scripted SVG document. The neural model, dictionary, synthesizer, font and interactive player travel together. It plays in its own tab, works with no network, and stays a still picture in a passive viewer. The web app downloads a trusted template from the same site, updates text nodes and optionally embeds a cropped raster label. Dropped SVGs are refused. Only open active documents you trust.
 
 ## The data in a postcard
 
-Each public sample is a 1200 × 1200 raster. The 1200 × 732 cover sits above the typeset message and a QR. The new format uses one private ancillary `caRM` chunk just before `IEND`. Its uppercase last letter tells PNG editors that discard unknown content to avoid retaining stale data after pixel edits. All multibyte header fields and PNG chunk fields are big endian. See the [browser reader and writer](codec.ts) and the [independent Python reader](../../bake.py).
+Each public sample is a 1200 × 1200 raster. The 1200 × 732 cover sits above the typeset message and a QR. Instant and Natural cards include a private ancillary `caRM` chunk. Its uppercase last letter tells PNG editors to discard unknown content after pixel edits. All multibyte header fields and PNG chunk fields are big endian. See the [browser reader and writer](codec.ts) and the [independent Python reader](../../bake.py).
 
 | Offset in chunk | Size in bytes | Meaning |
 | --- | ---: | --- |
@@ -31,6 +33,12 @@ The two [published hashes](voices.json) per public profile pin the Q4_0 bytes an
 
 The Captain and Ada QR codes and links contain the public voice ID and readable text after the hash mark. The app never sends that fragment to a speech service. Anyone you send it to can read it. QR recovery accepts only this app’s exact URL scheme and never follows an arbitrary scanned link. Image compression can destroy the embedded model. If the QR survives, the player recovers the words and looks up the matching public PNG. A QR never contains a private recording.
 
+### The Natural extension
+
+An optional `kiTT` chunk starts with version 1 and a zero-based speaker index, one byte each, followed by two reserved zero bytes. Three unsigned 32-bit lengths precede three consecutive gzip streams in the same order. They contain the English INT4 ONNX graph, the dictionary and that speaker’s style table. See the [voice order and validation](../natural/assets.ts) and [file manifest](../natural/manifest.json). The reader checks the PNG checksum, exact expanded lengths and SHA-256 hashes before use. An `iTXt` chunk carries notices.
+
+The trusted player supplies the JavaScript worker and the 3,836,894-byte compressed WebAssembly runtime. No dropped file selects executable code or defines a trusted hash. The separate [Otis.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.svg) includes the runtime for offline use. A QR like `#captain=Hello&voice=otis` restores the preset by name. The Python reader uses only the original Caramel-2 rows in `caRM`.
+
 ### A printable profile
 
 [Pocket](../pocket/README.md) accepts a local 2–12 second voice recording or [estimates the same acoustic features](../profile/README.md) from an original Caramel PNG. This path runs on a CPU. The synthesized voice sounds robotic. Voice identity can be lost even if pitch is close.
@@ -43,6 +51,8 @@ The only shared weights come from the trusted application. A worker compiles the
 
 **Instant** runs on CPU. Each of the two small [students](../lite/README.md) was trained on a different authorized synthetic Kokoro voice. The app fetches one card and the shared [decoder](../lite/decoder.js) on demand. Sliding a saved original postcard into the app supplies the network weights directly. The decoder generates 24 kHz mono PCM using the dictionary, acoustic prediction and a pulse/noise synthesizer. Nothing calls an operating-system TTS voice. It can sound electronic or misread names and numbers.
 
+**[Natural](../natural/README.md)** uses KittenTTS 2 Nano on one CPU thread. A cold visit needs about 13 MB for the first preset. A new voice adds one small table. Save a WAV to keep an exact reading. The neural decoder draws random noise, so samples can vary slightly between generations.
+
 **Caramel-2** reuses the [studio’s WebGPU kernels](../gpu/) and the original GGUF speaker prompt. The worker writes the acoustic rows directly into prefill and supplies the count between delimiters. This is the live-reference conditioning path. The [residual correction for llama.cpp](../../bench/control.md) solves a different problem, where references reach the generator as ordinary token IDs. Playback uses the original unfitted fusion and five flow steps. Text uses a fixed English-oriented subset of the tokenizer, with byte fallback. All users download the same parts regardless of the words they type.
 
 | Pack | Bytes | Purpose |
@@ -53,7 +63,7 @@ The only shared weights come from the trusted application. A worker compiles the
 
 A cold start for playback is 648,686,062 bytes. A recording-only session takes 275,171,192 bytes. Doing both once with storage available takes 810,466,055 bytes. The 37 files contain a byte shuffle of the original model blocks followed by lossless gzip. The [loader](../live/download.ts) verifies compressed SHA-256, checks decompressed lengths, restores the GGML order and retries stalled parts. The application does not request them on page load. Your browser can evict storage, especially in private browsing.
 
-The service worker caches the small app shell and requested public assets. Only model parts occupy the separate Caramel cache. Use **What gets shared? → Remove cached Caramel-2 models** to clear that cache. Browser site settings can remove everything. No private audio, prompts or images are written to those caches.
+The service worker caches the small app shell and requested public assets. Natural and Caramel use their own model caches. Use the cache control under **What gets shared?** to remove both model packs. Browser site settings can remove everything. No private audio, prompts or images are written to those caches.
 
 ## Build
 
@@ -87,6 +97,9 @@ Run the UI smoke test against your local server in another terminal. It exercise
 BROWSERS=chrome node web/player/smoke.mjs http://127.0.0.1:8000/
 # With Playwright’s other browser engines installed
 BROWSERS=chrome,firefox,webkit node web/player/smoke.mjs http://127.0.0.1:8000/
+BROWSERS=chrome,firefox,webkit node web/player/natural-smoke.mjs http://127.0.0.1:8000/
+BROWSERS=chrome,firefox,webkit node web/player/remix.mjs http://127.0.0.1:8000/
+BROWSERS=chrome,firefox,webkit node web/player/upgrade.mjs http://127.0.0.1:8000/
 ```
 
 To redraw both public posters from the extracted inputs, run `node web/player/make-cards.mjs build/lite`. Rasterization can vary between Chrome releases. Only run [seal.mjs](seal.mjs) when intentionally updating the trusted public voices. Keep the matching published digests in `bake.py` synchronized.

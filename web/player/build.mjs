@@ -66,10 +66,25 @@ const digest = (file) =>
 			.digest('hex'),
 	);
 await Promise.all([
+	bundle('natural/worker.ts', 'natural.js', { define: { 'import.meta.url': 'self.location.href' } }),
 	bundle('player/pocket.ts', 'pocket.js', {
 		define: { TRANSFER_SHA: digest('transfer.bin'), ROWS_SHA: digest('rows.bin') },
 	}),
 	bundle('player/app.ts', 'player.js', {
+		define: {
+			CARD_NOTICE: JSON.stringify(
+				[
+					'natural/NOTICE',
+					'natural/LICENSE.cmudict',
+					'../LICENSE',
+					'../NOTICE',
+					'lite/NOTICE',
+					'../docs/fonts/OFL.txt',
+				]
+					.map(local)
+					.join('\n\n'),
+			),
+		},
 		banner: { js: '/*! Includes qr by Paul Miller\n' + local('player/LICENSE.qr') + '*/' },
 		format: 'esm',
 	}),
@@ -81,6 +96,7 @@ await Promise.all([
 
 const template = local('player/offline.js');
 const licenses = [
+	'../docs/natural/NOTICES.txt',
 	'profile/LICENSE.world',
 	'profile/LICENSE.wasm',
 	'picture/POCKET-NOTICE',
@@ -103,7 +119,14 @@ writeFileSync(
 		'\n',
 );
 const hash = createHash('sha256').update(template);
+const revisions = {};
+function include(root, filename) {
+	const bytes = readFileSync(join(root, filename));
+	hash.update(filename).update(bytes);
+	revisions[filename] = createHash('sha256').update(bytes).digest('hex');
+}
 for (const filename of [
+	'natural.js',
 	'player.js',
 	'instant.js',
 	'recorder.js',
@@ -111,19 +134,27 @@ for (const filename of [
 	'caramel.js',
 	'pocket.js',
 ])
-	hash.update(readFileSync(join(target, filename)));
+	include(target, filename);
 for (const filename of [
 	'index.html',
 	'post.css',
 	'mark.svg',
 	'fonts/geist.woff2',
 	'Voice.svg',
+	'rows.bin',
+	'transfer.bin',
 	'Pocket.txt',
+	'Natural.txt',
 	'Captain.png',
 	'cards/Ada.png',
 	'cards/Captain.png',
 	'cards/Ada.svg',
 	'cards/Captain.svg',
 ])
-	hash.update(readFileSync(join(base, '../docs', filename)));
-writeFileSync(join(target, 'sw.js'), template.replace('__VERSION__', hash.digest('hex').slice(0, 16)));
+	include(join(base, '../docs'), filename);
+writeFileSync(
+	join(target, 'sw.js'),
+	template
+		.replace('__VERSION__', hash.digest('hex').slice(0, 16))
+		.replace("'__REVISIONS__'", JSON.stringify(revisions)),
+);

@@ -1,0 +1,23 @@
+Natural voices for Voice.png
+
+The English speech model, ten English style tables, CMU-to-Misaki dictionary
+and vocabulary are KittenML's KittenTTS 2 Nano, Apache 2.0. The upstream model
+card explicitly covers models, voice packs and G2P data. See KITTEN.md and
+LICENSE. The software packages the English INT4 graph and unmodified dictionary
+as gzip data and splits voices_en.npz into the original unmodified little-endian
+float32 tables, one per voice. No retraining or additional recordings.
+https://huggingface.co/KittenML/kitten-tts-2-nano/tree/0843ae614780b04e4260c91b601e374c4b81250d
+
+The text normalization and dictionary-only implementation here is independent.
+Chunk tokens, length-conditioned voice selection, waveform trimming and fades
+follow KittenML's Apache 2.0 reference implementation. For CMUdict, see
+LICENSE.cmudict, copyright Carnegie Mellon University, 1993-2015.
+https://github.com/KittenML/KittenTTS/tree/7dbd28f8d5183a2c1657675977813c91fb6d2c0c/kittenml/kittentts2_tiny
+https://github.com/cmusphinx/cmudict
+
+ONNX Runtime Web 1.31.1, Copyright Microsoft Corporation. All rights reserved.
+MIT license. The WebAssembly-only JavaScript distribution is bundled with the
+trusted worker. The matching WebAssembly module is stored as gzip data.
+See LICENSE.ort and the upstream ThirdPartyNotices.txt.
+https://www.npmjs.com/package/onnxruntime-web/v/1.31.1
+https://github.com/microsoft/onnxruntime/tree/v1.31.1

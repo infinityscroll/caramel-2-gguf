@@ -18,8 +18,10 @@
 <link rel="stylesheet" href="post.css">
 <script type="module" src="player.js"></script>
 </head>
-<body>
+<body id="natural">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></symbol>
+ <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
  <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h2v2h-2zm6 0v2m-6 4h2m4 0h.01"/></symbol>
  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></symbol>
  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.2a1.6 1.6 0 0 1 2.4-1.4L21 10.6a1.6 1.6 0 0 1 0 2.8L7.4 21.2A1.6 1.6 0 0 1 5 19.8z"/></symbol>
@@ -55,13 +57,13 @@
  <div class="exhibit">
   <div class="paper" id="paper">
    <canvas id="poster" width="1200" height="1200" role="img" aria-label="Captain, a talking pixel pilot"></canvas>
-   <button class="onart" id="facePlay" aria-label="Play or stop this card" title="Play or stop this card"></button>
+   <button class="onart" id="facePlay" aria-label="Play or stop this card" title="Play or stop this card"><span><svg><use href="#play"/></svg><span id="faceLabel">Play</span></span></button>
    <button class="onart" id="enlarge" aria-label="Enlarge the QR code" title="Enlarge QR code"></button>
    <img id="custom" alt="Caramel-2 voice card" hidden>
    <button id="resetArt" hidden><svg><use href="#close"/></svg> Remove photo</button>
   </div>
   <div class="below">
-   <input id="file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+   <input id="file" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,.png,.jpg,.jpeg,.webp,.mp4,.webm" hidden>
    <button id="open"><svg><use href="#upload"/></svg><span class="desktopOpen">Drop a PNG here <u>or open a photo</u></span><span class="touchOpen">Open PNG or photo</span></button>
    <button id="showCode" class="touchOpen"><svg><use href="#qr"/></svg>Show QR</button>
   </div>
@@ -84,16 +86,19 @@
   <div class="engine row strip">
    <div class="seg" id="models" role="group" aria-label="Speech model">
     <button aria-pressed="true" id="tiny">Instant</button>
+    <button aria-pressed="false" id="studio" title="Natural · 10 KittenTTS voices">Natural</button>
     <button aria-pressed="false" id="full">Caramel-2</button>
    </div>
    <span id="botInfo" hidden><svg><use href="#sound"/></svg>Pocket robot</span>
    <span id="engineInfo">Small model · CPU</span>
   </div>
+  <label id="speakerField" hidden>KittenTTS voice <select id="tone"></select></label>
   <p class="info" id="engineNote" hidden></p>
   <label id="permission" class="permission" hidden><input type="checkbox" id="allowed"> I have permission to use this voice.</label>
   <div class="transport">
    <button id="speak" class="primary" disabled><svg><use href="#play"/></svg><span>Speak</span></button>
    <a id="wav" class="action" hidden download><svg><use href="#down"/></svg> WAV</a>
+   <button id="movie" class="action" title="Make a video with sound" hidden><svg><use href="#camera"/></svg> Video</button>
   </div>
   <div class="load" id="loading" hidden><progress id="progress" max="1" aria-label="Loading model"></progress></div>
   <div class="report" id="report" aria-live="polite" role="status"></div>
@@ -115,7 +120,7 @@
  <div class="steps">
   <article>
    <h3>Share the PNG</h3>
-   <p>Drop it back here to recover the model and words. Scan its QR with a phone to open the line in a fresh player. It works even when the picture gets compressed, as long as the code is readable.</p>
+   <p>Drop a saved picture here or scan its QR with a phone. Want to send it in chat? Press Speak, then Video. A friend can watch the clip or drop it here to write a new line.</p>
    <div class="samplelinks"><a href="cards/Captain.png" download>Captain.png <svg><use href="#down"/></svg></a><a href="cards/Ada.png" download>Ada.png <svg><use href="#down"/></svg></a></div>
   </article>
   <article>
@@ -134,14 +139,16 @@
   <p>Instant reads a small neural model from the Captain or Ada PNG. Each learned from a synthetic Kokoro voice. These voices have a distinct electronic sound. The separate Voice.svg example runs TinyVoice. Both options work on a CPU.</p>
   <p>Pocket uses a shared model of about 1.5 MB to turn an 88-byte profile into a synthetic voice. Think of it as a robot with your pitch. It rarely captures a person’s exact sound. Original Caramel prints work in Pocket too.</p>
   <p>For a closer match, choose Caramel-2. It runs Cloudy’s larger network on WebGPU in desktop Chrome or Edge. The browser loads up to 649 MB for speech or 275 MB to create an original voice print. They share 113 MB. Your browser can reuse verified files until site data is cleared or evicted.</p>
-  <p>Short English lines work best. Check names and numbers by ear. Save the WAV for the exact take. The public demo PNG, QR, link and SVG start in the small voice when reopened.</p>
+  <p>Natural runs KittenTTS 2 Nano locally on your CPU. Pick one of ten English voices. The first loads about 13 MB. Each additional voice uses less than half a megabyte when cached. Its PNG contains the neural model and voice data. The standalone SVG includes the player too.</p>
+  <p>Use short English lines. Check names and numbers by ear. Save a WAV or video for the exact take. A new reading may sound slightly different. Links and pictures preserve your Natural voice selection. Caramel-2 shares open in Instant mode.</p>
+  <a href="#natural">Try a Natural voice</a><br>
   <button id="tryOld" class="text">Try the original 98 kB Caramel voice card</button>
  </details>
  <details>
   <summary>What gets shared?</summary>
   <p>This player processes your recording, photo and text in your browser. It loads static files from GitHub Pages. A link or QR carries readable words and either a preset name or a reusable Pocket voice profile after the #. The link leaves out your photo. Anyone with it can read the message and make new speech, including people who see it in your history.</p>
-  <p>Saving a photo postcard includes the visible crop and your words in the file. A private Caramel PNG carries reusable voice features. It leaves out your recording and typed text. Only use voices and images you have permission to share.</p>
-  <button id="clear">Remove cached Caramel-2 models</button><span id="cleared" role="status"></span>
+  <p>Saved photo postcards include the visible crop and your words. A private Caramel PNG carries reusable voice features. It leaves out your recording and typed text. Videos made in full Caramel-2 with a private voice print omit the code and print. Only use voices and images you have permission to share.</p>
+  <button id="clear">Remove cached Caramel-2 and Natural models</button><span id="cleared" role="status"></span>
  </details>
 </section>
 </main>
@@ -150,7 +157,7 @@
  <div class="row"><a href="lab.html#bench">Listening tests</a><a href="lab.html#html">Offline studio</a><a href="NOTICES.txt">Licenses</a><a href="https://github.com/infinityscroll/caramel-2-gguf/blob/main/CREDITS.md">Credits</a></div>
 </footer>
 </div>
-<div id="drop" hidden><div><svg><use href="#upload"/></svg>Drop your PNG or photo</div></div>
+<div id="drop" hidden><div><svg><use href="#upload"/></svg>Drop your picture or voice video</div></div>
 <dialog id="capture" aria-labelledby="createTitle">
  <div class="row strip"><span class="label">On this device · 2–12 seconds</span><button class="x" aria-label="Close recorder"><svg><use href="#close"/></svg></button></div>
  <h2 id="createTitle">Add a voice<span>.</span></h2>
@@ -173,6 +180,20 @@
  <div id="clipError" role="alert" class="error"></div>
  <p class="small" id="recordNote"></p>
  <button id="build" class="key primary wide" disabled><span id="buildLabel">Make voice QR</span> <svg><use href="#next"/></svg></button>
+</dialog>
+<dialog id="previewSheet" aria-labelledby="movieTitle">
+ <div class="row strip"><h2 id="movieTitle">Your video<span>.</span></h2><span id="movieSize"></span><button id="exitMovie" class="x" aria-label="Close video"><svg><use href="#close"/></svg></button></div>
+ <video id="player" playsinline preload="auto" aria-label="Talking picture preview"></video>
+ <div class="row" id="scrub">
+  <button id="previewPlay" aria-label="Play preview"><svg><use href="#play"/></svg></button>
+  <input id="playhead" type="range" aria-label="Seek video" min="0" max="1000" step="1" value="0">
+  <output id="seconds"></output>
+ </div>
+ <p id="movieInfo" class="small" role="status"></p>
+ <div class="row scanActions">
+  <a id="saveMovie" class="key primary" download><svg><use href="#down"/></svg><span>Save video</span></a>
+  <button class="key" id="sendMovie" hidden><svg><use href="#share"/></svg>Share</button>
+ </div>
 </dialog>
 <dialog id="scan" aria-labelledby="scanTitle">
  <div class="row strip"><h2 id="scanTitle">Scan to play.</h2><button id="exitScan" class="x" aria-label="Close QR code"><svg><use href="#close"/></svg></button></div>

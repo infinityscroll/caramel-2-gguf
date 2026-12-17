@@ -34,6 +34,11 @@ import { Player } from './sound';
 import { engines, mb } from './engines';
 import { prefillSVG } from '../picture/prefill.js';
 import { pocketPlayer } from '../picture/pocket.js';
+import { naturalPlayer } from '../picture/natural';
+import { movieSupport, renderMovie } from './movie';
+import { makePainter } from './frames';
+import { voices as studioVoices } from '../natural/assets';
+declare const CARD_NOTICE: string;
 
 const line = $<HTMLTextAreaElement>('message'),
 	print = $<HTMLCanvasElement>('poster'),
@@ -57,6 +62,12 @@ let profile: Profile = 'captain',
 	personal = false,
 	full = false;
 let cover: HTMLCanvasElement | undefined;
+let tone: string | undefined;
+const picker = $<HTMLSelectElement>('tone');
+for (const name of studioVoices) picker.add(new Option(label(name), name));
+function studioAssets() {
+	return originals.get(profile)?.natural?.assets;
+}
 type OwnVoice = { permitted: boolean; weights?: Uint8Array } & (
 	| { kind: 'print'; voice: VoicePrint; blob: Blob; url: string; code?: VoiceCode }
 	| { kind: 'qr'; code: VoiceCode }
@@ -64,7 +75,8 @@ type OwnVoice = { permitted: boolean; weights?: Uint8Array } & (
 let custom: OwnVoice | undefined;
 let captureFull = false;
 let active: AbortController | undefined,
-	task: 'generating' | 'recording' | 'opening' | 'playing' | undefined;
+	task: 'generating' | 'recording' | 'opening' | 'playing' | 'exporting' | undefined;
+let canExport = false;
 let take: { pcm: Float32Array; rate: number; description: string; words?: WordTime[] } | undefined;
 let highlight: Highlight | undefined;
 let overlay = 0;
@@ -81,6 +93,7 @@ function original() {
 const botName = (code: VoiceCode) => 'Bot ' + code.serial.slice(0, 4);
 const speaker = (): Speaker => (personal && !full && custom?.code ? custom.code : profile);
 const title = () => {
+	if (tone) return label(tone);
 	const who = speaker(),
 		card = original();
 	return card ? label(card.voice.name) : typeof who === 'string' ? label(who) : botName(who);
@@ -120,7 +133,7 @@ function redraw() {
 	const text = line.value;
 	print.setAttribute('aria-label', (cover ? 'Your photo' : title() + ' in pixel art') + '. ' + text);
 	renderArt(g, activeArt());
-	highlight = printCaption(g, speaker(), text);
+	highlight = printCaption(g, speaker(), text, tone);
 }
 function report(text = '', portion?: number, error = false) {
 	$('report').textContent = text;
@@ -136,8 +149,8 @@ function sync() {
 	const card = original();
 	const pocket = personal && !card;
 	const qrOnly = personal && custom?.kind === 'qr';
-	const cost = engines.remaining.speak;
-	const waiting = full && !engines.ready && cost > 0;
+	const cost = tone ? engines.naturalCost(tone, studioAssets()) : engines.remaining.speak;
+	const waiting = (tone || (full && !engines.ready)) && cost > 0;
 	const missing = personal && !custom?.permitted;
 	for (const p of profiles) pressed(p, !personal && profile === p);
 	pressed('mine', personal);
@@ -146,7 +159,11 @@ function sync() {
 		button('mine').querySelector('span')!.textContent =
 			custom.kind === 'print' ? label(custom.voice.name) : botName(custom.code);
 	$('permission').hidden = !personal || !!custom?.permitted;
-	pressed('tiny', !full);
+	pressed('tiny', !full && !tone);
+	pressed('studio', !!tone);
+	button('studio').hidden = personal;
+	$('speakerField').hidden = !tone;
+	if (tone) picker.value = tone;
 	pressed('full', full);
 	button('tiny').textContent = personal ? 'Pocket' : 'Instant';
 	$('models').hidden = qrOnly;
@@ -154,15 +171,19 @@ function sync() {
 	button('tiny').title = personal
 		? 'Approximate pitch and tone as a small robot voice'
 		: 'Use the small neural model in the PNG';
-	$('engineInfo').textContent = full
-		? engines.ready
-			? 'WebGPU · ready'
-			: cost
-				? 'WebGPU · ' + mb(cost)
-				: 'WebGPU · saved'
-		: personal
-			? '88 bytes · CPU'
-			: 'Small model · CPU';
+	$('engineInfo').textContent = tone
+		? cost
+			? mb(cost) + ' · CPU'
+			: 'Ready · CPU'
+		: full
+			? engines.ready
+				? 'WebGPU · ready'
+				: cost
+					? 'WebGPU · ' + mb(cost)
+					: 'WebGPU · saved'
+			: personal
+				? '88 bytes · CPU'
+				: 'Small model · CPU';
 	$('engineNote').hidden = !full;
 	if (full)
 		$('engineNote').textContent = !navigator.gpu
@@ -172,42 +193,60 @@ function sync() {
 				: 'Caramel-2 · GPU speech on this device.';
 	$('lead').textContent = pocket ? '88 bytes ' : 'This PNG ';
 	$('emphasis').textContent = pocket ? 'talk.' : 'talks.';
-	$('intro').textContent = pocket
-		? 'The QR holds a tiny voice profile. Give this robot a new line, or scan the code to take it with you.'
-		: card
-			? full
-				? 'Play this voice print with Caramel-2 on your GPU. Choose Pocket for a robot version.'
-				: 'Pocket estimates pitch and tone from your PNG. Press Speak to meet your robot, or choose Caramel-2 for the original voice.'
-			: cover
-				? 'Your photo is the cover. ' +
-					title() +
-					' supplies the voice. Write a line to make a talking postcard.'
-				: full
-					? 'Hear this card with full Caramel-2 on your GPU. Switch to Instant for the small voice in the picture.'
-					: 'Give the picture a line. A tiny speech model inside the PNG says it right here.';
-	$('hint').textContent = pocket
-		? 'Anyone with the code, link or file can reuse this robot voice. Share only with permission.'
-		: card
-			? 'Keep this PNG private. Anyone with a copy can reuse the voice.'
-			: full
-				? 'Save the WAV for this exact Caramel-2 take. Shared cards open in Instant mode.'
+	$('intro').textContent = tone
+		? 'Pick a voice and write a line. Save a PNG with the neural model inside, or an SVG that plays by itself.'
+		: pocket
+			? 'The QR holds a tiny voice profile. Give this robot a new line, or scan the code to take it with you.'
+			: card
+				? full
+					? 'Play this voice print with Caramel-2 on your GPU. Choose Pocket for a robot version.'
+					: 'Pocket estimates pitch and tone from your PNG. Press Speak to meet your robot, or choose Caramel-2 for the original voice.'
 				: cover
-					? 'The PNG includes the visible photo. The link and QR share only words and a public voice.'
-					: 'Share the link or tap the QR to show it full size.';
+					? 'Your photo is the cover. ' +
+						title() +
+						' supplies the voice. Write a line to make a talking postcard.'
+					: full
+						? 'Hear this card with full Caramel-2 on your GPU. Switch to Instant for the small voice in the picture.'
+						: 'Give the picture a line. A tiny speech model inside the PNG says it right here.';
+	$('hint').textContent = tone
+		? 'Natural uses KittenTTS. The PNG is about 10 MB and the offline SVG is about 18 MB. Links share the voice and text.'
+		: pocket
+			? 'Anyone with the code, link or file can reuse this robot voice. Share only with permission.'
+			: card
+				? 'Keep this PNG private. Anyone with a copy can reuse the voice.'
+				: full
+					? 'Save the WAV for this exact Caramel-2 take. Shared cards open in Instant mode.'
+					: cover
+						? 'The PNG includes the visible photo. The link and QR share only words and a public voice.'
+						: 'Press Speak to make a video. Tap the QR to share this line.';
 	button('save').querySelector('span')!.textContent = card ? 'Save private PNG' : 'Save PNG';
 	button('saveSVG').hidden = button('copyLink').hidden = !!card;
-	$('scanNote').textContent = pocket
-		? 'The code includes the words and a reusable voice profile. Your photo stays out of the code.'
-		: 'Opens the exact words and Instant voice on a phone. The link omits your photo.';
+	$('scanNote').textContent = tone
+		? 'Opens this KittenTTS voice and message. A new device loads about 13 MB on the first play. Photos stay out of the code.'
+		: pocket
+			? 'The code includes the words and a reusable voice profile. Your photo stays out of the code.'
+			: 'Opens the exact words and Instant voice on a phone. The link omits your photo.';
 	$('count').textContent = line.value.length + ' / ' + line.maxLength;
 	const busy = !!active,
 		playing = task === 'playing';
+	button('movie').hidden = !take || !canExport;
+	button('movie').disabled = busy && !playing;
 	button('speak').disabled =
 		!busy && (!line.value.trim() || missing || (full && !navigator.gpu && !take));
-	button('facePlay').disabled = waiting || button('speak').disabled;
-	button('facePlay').title = waiting
+	const needGPU = !!waiting && full && !busy;
+	button('facePlay').disabled = needGPU || button('speak').disabled;
+	icon('facePlay', busy ? 'stop' : 'play');
+	$('faceLabel').textContent = busy
+		? playing
+			? 'Stop'
+			: 'Cancel'
+		: waiting
+			? 'Play · ' + mb(cost)
+			: 'Play';
+	button('facePlay').title = needGPU
 		? 'Use the load button to start Caramel-2.'
-		: 'Play or stop this card';
+		: $('faceLabel').textContent! + ' this card';
+	button('facePlay').setAttribute('aria-label', button('facePlay').title);
 	button('speak').classList.toggle('running', busy);
 	icon('speak', busy ? 'stop' : take ? 'repeat' : 'play');
 	button('speak').querySelector('span')!.textContent = busy
@@ -284,11 +323,13 @@ function select(who: Profile | 'mine', refresh = true) {
 	stop();
 	personal = who === 'mine';
 	if (!personal) profile = who as Profile;
+	tone = tone && !personal ? (profile === 'captain' ? 'max' : 'iris') : undefined;
 	full = false;
 	sync();
 	if (refresh) redraw();
 }
 function setMessage(msg: Message, art?: HTMLCanvasElement) {
+	tone = msg.tone;
 	cover = art;
 	line.value = msg.text;
 	full = false;
@@ -301,20 +342,27 @@ function setMessage(msg: Message, art?: HTMLCanvasElement) {
 	}
 }
 function unlink() {
-	if (location.hash === '#pocket' || parseLink(HOME + location.hash))
+	if (location.hash === '#natural' || location.hash === '#pocket' || parseLink(HOME + location.hash))
 		history.replaceState(null, '', location.pathname + location.search);
 }
 function routed() {
-	const msg =
-		location.hash === '#pocket'
-			? { profile: decodeVoice(pocketDemo), text: 'I live in a QR code. Give me a new line.' }
-			: parseLink(HOME + location.hash);
+	const msg: Message | undefined =
+		location.hash === '#natural'
+			? {
+					profile: 'captain',
+					tone: 'otis',
+					text: 'We have a problem. The dog has figured out the doorbell.',
+				}
+			: location.hash === '#pocket'
+				? { profile: decodeVoice(pocketDemo), text: 'I live in a QR code. Give me a new line.' }
+				: parseLink(HOME + location.hash);
 	if (msg) {
 		stop();
 		setMessage(msg);
 		sync();
 		redraw();
-		if (location.hash === '#pocket') window.scrollTo({ top: 0, behavior: 'instant' });
+		if (location.hash === '#pocket' || location.hash === '#natural')
+			window.scrollTo({ top: 0, behavior: 'instant' });
 		report('Shared line · press Speak or write your own.');
 	} else if (location.hash.startsWith('#v1=')) {
 		report('This link is damaged. Ask for the original voice QR.', undefined, true);
@@ -333,7 +381,7 @@ function recordTake(pcm: Float32Array, rate: number, ms: number, words?: WordTim
 		' · ' +
 		seconds +
 		' s · ' +
-		(full ? 'Caramel-2' : personal ? 'Pocket' : 'Instant') +
+		(tone ? 'Natural' : full ? 'Caramel-2' : personal ? 'Pocket' : 'Instant') +
 		' · ' +
 		(ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms') +
 		' to generate';
@@ -378,7 +426,9 @@ async function speak() {
 		if (!take) {
 			report(personal && !full ? 'Opening the small voice engine…' : 'Opening ' + title() + '.png…');
 			let result;
-			if (full) {
+			if (tone) {
+				result = await engines.natural(text, tone, studioAssets(), report, signal);
+			} else if (full) {
 				const voice = personal ? original()!.voice : (await cardData(profile, signal)).voice;
 				signal.throwIfAborted();
 				result = await engines.speak(
@@ -413,7 +463,7 @@ async function speak() {
 		sync();
 		report('Playing · ' + title() + ' · ' + (pcm.length / rate).toFixed(1) + ' s');
 		sound.play(pcm, rate, () => finish(signal, description));
-		if (full) void storage();
+		if (full || tone) void storage();
 	} catch (e) {
 		failed(signal, e);
 	}
@@ -424,6 +474,7 @@ async function install(voice: VoicePrint, permitted: boolean, signal: AbortSigna
 	remember({ kind: 'print', voice, permitted, blob, url: URL.createObjectURL(blob) });
 	personal = true;
 	full = permitted;
+	tone = undefined;
 	cover = undefined;
 	redraw();
 	sync();
@@ -433,13 +484,14 @@ async function read(file: File) {
 	const signal = begin('opening');
 	report('Reading the picture…');
 	try {
-		const found = await readImage(file);
+		const found = await readImage(file, signal);
 		signal.throwIfAborted();
 		unlink();
 		const { card, voice, message, art } = found;
 		let note = '';
 		if (card) {
 			originals.set(card.profile, card);
+			tone = card.natural?.tone;
 			profile = card.profile;
 			personal = full = false;
 			cover = art;
@@ -447,6 +499,7 @@ async function read(file: File) {
 			note = 'Opened ' + title() + '.png · edit the line and press Speak.';
 		} else if (voice) {
 			if (found.profile) {
+				tone = undefined;
 				profile = found.profile;
 				personal = full = false;
 				cover = undefined;
@@ -493,6 +546,7 @@ async function encode(name: string, pcm: Float32Array) {
 			const result = await engines.pocket({ pcm }, report);
 			signal.throwIfAborted();
 			remember({ kind: 'qr', code: voiceCode(result.code), permitted: true, weights: result.weights });
+			tone = undefined;
 			personal = true;
 			full = false;
 			if (line.value === starter || !line.value.trim())
@@ -567,16 +621,32 @@ button('mine').onclick = () => {
 	}
 };
 button('tiny').onclick = () => {
-	if (full) {
+	if (full || tone) {
+		unlink();
 		stop();
+		tone = undefined;
 		full = false;
 		sync();
 		redraw();
 	}
 };
+function naturalVoice(voice: string) {
+	if (personal || !studioVoices.includes(voice)) return;
+	unlink();
+	stop();
+	full = false;
+	tone = voice;
+	sync();
+	redraw();
+	void storage();
+}
+button('studio').onclick = () => naturalVoice(tone ?? (profile === 'captain' ? 'max' : 'iris'));
+picker.onchange = () => naturalVoice(picker.value);
 button('full').onclick = () => {
 	if (!full && (!personal || custom?.kind === 'print')) {
+		unlink();
 		stop();
+		tone = undefined;
 		full = true;
 		sync();
 		redraw();
@@ -584,6 +654,109 @@ button('full').onclick = () => {
 	}
 };
 button('speak').onclick = speak;
+const preview = dialog('previewSheet'),
+	video = $<HTMLVideoElement>('player'),
+	saveMovie = $<HTMLAnchorElement>('saveMovie');
+let movieFile: File | undefined;
+let duration = 0;
+const scrub = input('playhead');
+function syncVideo() {
+	const t = video.currentTime,
+		d = video.duration || duration;
+	scrub.value = String(Math.round((t / d) * 1000));
+	$('seconds').textContent = (video.paused && t < 0.01 ? d : t).toFixed(1) + ' s';
+	icon('previewPlay', video.paused ? 'play' : 'pause');
+	button('previewPlay').setAttribute('aria-label', video.paused ? 'Play preview' : 'Pause preview');
+}
+async function playVideo() {
+	if (!video.paused) {
+		video.pause();
+		return;
+	}
+	try {
+		await video.play();
+	} catch {
+		$('movieInfo').textContent = 'Download the clip to play it in a video app.';
+	}
+}
+button('previewPlay').onclick = playVideo;
+video.onclick = playVideo;
+video.onplay =
+	video.onpause =
+	video.ontimeupdate =
+		() => {
+			if (movieFile) syncVideo();
+		};
+scrub.oninput = () => {
+	if (Number.isFinite(video.duration)) video.currentTime = (video.duration * Number(scrub.value)) / 1000;
+};
+function releaseVideo() {
+	video.pause();
+	if (video.hasAttribute('src')) URL.revokeObjectURL(video.src);
+	video.removeAttribute('src');
+	video.load();
+	saveMovie.removeAttribute('href');
+	movieFile = undefined;
+}
+preview.addEventListener('close', releaseVideo);
+button('exitMovie').onclick = () => preview.close();
+button('sendMovie').onclick = async () => {
+	if (!movieFile) return;
+	try {
+		await navigator.share({ files: [movieFile] });
+	} catch (e) {
+		if (!(e instanceof DOMException && e.name === 'AbortError'))
+			$('movieInfo').textContent = 'Could not share this video. Use the download button to keep a copy.';
+	}
+};
+button('movie').onclick = async () => {
+	if (!take || !canExport || task === 'exporting') return;
+	const signal = begin('exporting');
+	try {
+		report('Preparing your video…', 0);
+		await document.fonts.ready;
+		signal.throwIfAborted();
+		const { pcm, rate, words } = take,
+			privateTake = !!original();
+		const paint = makePainter({
+			text: checkedText(line.value),
+			profile: speaker(),
+			tone,
+			cover,
+			pcm,
+			rate,
+			words,
+			privateTake,
+		});
+		const movie = await renderMovie({ pcm, rate, side: 1080, paint }, report, signal);
+		signal.throwIfAborted();
+		const extension = movie.type === 'video/mp4' ? 'mp4' : 'webm';
+		const name = (privateTake ? 'Voice' : title()) + '.' + extension;
+		movieFile = new File([movie], name, { type: movie.type });
+		duration = pcm.length / rate;
+		saveMovie.href = video.src = URL.createObjectURL(movieFile);
+		saveMovie.download = name;
+		saveMovie.querySelector('span')!.textContent = 'Save ' + (extension === 'mp4' ? 'MP4' : 'WebM');
+		$('movieSize').textContent = (movie.size / 1e6).toFixed(2) + ' MB';
+		syncVideo();
+		button('sendMovie').hidden = !navigator.share || !navigator.canShare?.({ files: [movieFile] });
+		$('movieInfo').textContent = privateTake
+			? 'The movie carries the spoken take. Your Caramel voice print stays private.'
+			: personal
+				? 'Anyone can scan this code to reuse the robot voice. Share only with permission.'
+				: 'Scan the QR or drop this video back on the page to change the words.';
+		preview.showModal();
+		finish(signal, take.description);
+	} catch (e) {
+		failed(signal, e);
+	}
+};
+void movieSupport()
+	.then((result) => {
+		canExport = result.available;
+		sync();
+	})
+	.catch(() => {});
 button('facePlay').onclick = () => button('speak').click();
 button('showCode').onclick = () => button('enlarge').click();
 button('saveQR').onclick = async () => {
@@ -601,7 +774,10 @@ button('printCard').onclick = () => {
 };
 button('shareQR').onclick = async () => {
 	try {
-		await navigator.share({ title: 'Voice.png', url: link({ profile: speaker(), text: line.value }) });
+		await navigator.share({
+			title: 'Voice.png',
+			url: link({ profile: speaker(), text: line.value, tone }),
+		});
 	} catch (e) {
 		if (!(e instanceof DOMException && e.name === 'AbortError'))
 			$('scanError').textContent = 'Could not share. Close this panel and use Copy link.';
@@ -610,7 +786,7 @@ button('shareQR').onclick = async () => {
 button('enlarge').onclick = () => {
 	try {
 		const text = checkedText(line.value);
-		showQR($<HTMLCanvasElement>('code'), speaker(), text);
+		showQR($<HTMLCanvasElement>('code'), speaker(), text, tone);
 		$('summary').textContent = title() + ' · ' + text;
 		$('scanError').textContent = '';
 		button('shareQR').hidden = typeof navigator.share !== 'function';
@@ -631,7 +807,7 @@ button('resetArt').onclick = () => {
 };
 line.oninput = edit;
 window.addEventListener('keydown', (e) => {
-	if (dialog('capture').open || dialog('scan').open) return;
+	if (dialog('capture').open || dialog('scan').open || preview.open) return;
 	if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.repeat) {
 		e.preventDefault();
 		button('speak').click();
@@ -645,7 +821,7 @@ input('file').onchange = () => {
 	if (f) void read(f);
 };
 window.addEventListener('paste', (e) => {
-	if (dialog('capture').open || dialog('scan').open) return;
+	if (dialog('capture').open || dialog('scan').open || preview.open) return;
 	const file = e.clipboardData?.files[0];
 	if (file?.type.startsWith('image/')) {
 		e.preventDefault();
@@ -668,7 +844,7 @@ window.addEventListener('drop', (e) => {
 	e.preventDefault();
 	$('drop').hidden = true;
 	const f = e.dataTransfer.files[0];
-	if (f && !dialog('capture').open && !dialog('scan').open) void read(f);
+	if (f && !dialog('capture').open && !dialog('scan').open && !preview.open) void read(f);
 });
 button('tryOld').onclick = async () => {
 	try {
@@ -693,14 +869,30 @@ async function save(kind: 'save' | 'saveSVG') {
 		const who = speaker(),
 			name = title(),
 			text = checkedText(line.value),
-			art = cover;
+			art = cover,
+			selected = tone;
+		let natural;
+		if (selected) {
+			if (active && task !== 'playing') throw Error('Finish preparing the voice before saving.');
+			pending = begin('generating');
+			const assets = await engines.assets(selected, studioAssets(), report, pending);
+			pending.throwIfAborted();
+			natural = { tone: selected, assets };
+			report('Packing the model into your picture…');
+		}
 		if (kind === 'save') {
 			await document.fonts.ready;
-			const picture = await raster(cardFace(who, text, art));
+			const picture = await raster(cardFace(who, text, art, selected));
 			const data =
 				typeof who === 'string'
-					? await pack(picture, { ...(await cardData(who)), text, cover: !!art })
+					? await pack(
+							picture,
+							{ ...(await cardData(who, pending)), text, cover: !!art, natural },
+							natural ? CARD_NOTICE : undefined,
+						)
 					: picture;
+			pending?.throwIfAborted();
+			if (pending) finish(pending, '');
 			download(new Blob([data], { type: 'image/png' }), name + '.png');
 			report('PNG saved · drop the original back here to edit it.');
 		} else {
@@ -715,15 +907,19 @@ async function save(kind: 'save' | 'saveSVG') {
 					pending.throwIfAborted();
 				}
 			}
-			const response = await fetch(typeof who === 'string' ? demo(who) + '.svg' : 'Pocket.txt', {
-				signal: pending,
-			});
+			const response = await fetch(
+				selected ? 'Natural.txt' : typeof who === 'string' ? demo(who) + '.svg' : 'Pocket.txt',
+				{
+					signal: pending,
+				},
+			);
 			if (!response.ok) throw Error('Reconnect to get the standalone player.');
 			const template = await response.text();
 			pending?.throwIfAborted();
-			const out = prefillSVG(weights ? pocketPlayer(template, weights) : template, text);
+			const filled = prefillSVG(weights ? pocketPlayer(template, weights) : template, text);
+			const out = art ? albumCover(filled, art) : filled;
 			download(
-				new Blob([art ? albumCover(out, art) : out], { type: 'image/svg+xml;charset=utf-8' }),
+				new Blob([natural ? naturalPlayer(out, natural) : out], { type: 'image/svg+xml;charset=utf-8' }),
 				name + '.svg',
 			);
 			if (pending) finish(pending, '');
@@ -746,7 +942,7 @@ button('copyLink').onclick = async () => {
 	if (original()) return;
 	let url;
 	try {
-		url = link({ profile: speaker(), text: line.value });
+		url = link({ profile: speaker(), text: line.value, tone });
 	} catch (e) {
 		report(describe(e), undefined, true);
 		return;
@@ -772,12 +968,15 @@ button('clear').onclick = async () => {
 	try {
 		await engines.remove();
 		sync();
-		$('cleared').textContent = 'Stored Caramel-2 model files removed.';
+		$('cleared').textContent = 'Stored Caramel-2 and Natural files removed.';
 	} catch {
 		$('cleared').textContent = 'Storage is unavailable in this browser.';
 	}
 };
-window.addEventListener('pagehide', () => stop());
+window.addEventListener('pagehide', () => {
+	if (preview.open) preview.close();
+	stop();
+});
 window.addEventListener('hashchange', routed);
 routed();
 sync();

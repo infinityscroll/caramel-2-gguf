@@ -142,3 +142,50 @@ test('unrelated files and private identifiers cannot be treated as public voices
 	assert.equal(await codec.identify(spoof), undefined);
 	assert.equal(await codec.identify(known.voice.embeddings), 'captain');
 });
+test('Natural links select a pinned preset and preserve text only in a fragment', () => {
+	const msg = { profile: 'captain', tone: 'otis', text: 'Hello + iris & Max!' };
+	const raw = link(msg);
+	assert.deepEqual(parseLink(raw), msg);
+	assert.equal(new URL(raw).search, '');
+	assert.throws(() => link({ ...msg, tone: '../../evil' }));
+	assert.throws(() => link({ ...msg, profile: codec.decodeVoice(codec.pocketDemo) }));
+	assert.equal(parseLink(raw + '&voice=iris'), undefined);
+	assert.equal(parseLink(raw.replace('otis', '__proto__')), undefined);
+});
+test('an optional kiTT chunk authenticates the graph, dictionary and one voice table', async () => {
+	const original = png('captain'),
+		pixels = bare(original);
+	const card = await unpack(original);
+	const assets = {};
+	for (const key of ['english', 'dictionary', 'otis']) {
+		const data = readFileSync(new URL('../../docs/natural/' + key + '.bin', import.meta.url));
+		assets[key + '.bin'] = Uint8Array.from(data).buffer;
+	}
+	// Data only. A program supplied by the caller cannot become part of a PNG.
+	const packed = Buffer.from(
+		await pack(pixels, {
+			...card,
+			natural: { tone: 'otis', assets: { ...assets, 'runtime.bin': new ArrayBuffer(9) } },
+		}),
+	);
+	const restored = await unpack(packed);
+	assert.deepEqual(restored.natural, { tone: 'otis', assets });
+	assert.deepEqual(restored.voice, card.voice);
+	assert.equal(restored.text, card.text);
+	const at = packed.indexOf('kiTT') - 4;
+	assert.ok(at > 0);
+	const end = at + 8 + packed.readUInt32BE(at);
+	for (const pos of [at + 8, at + 9, at + 11, at + 13, at + 16, at + 23, end - 101]) {
+		const bad = Buffer.from(packed);
+		bad[pos] ^= 1;
+		bad.writeUInt32BE(crc32(bad.subarray(at + 4, end)), end);
+		await assert.rejects(unpack(bad));
+	}
+	assert.throws(() => codec.decodeVoice('bad'));
+	await assert.rejects(
+		pack(pixels, {
+			...card,
+			natural: { tone: 'iris', assets: { ...assets, 'iris.bin': assets['otis.bin'] } },
+		}),
+	);
+});

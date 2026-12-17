@@ -53,6 +53,7 @@
     if (id!==key) {
       cached=engine.speak(line.value,params);
       key=id;
+      if (cached?.then) cached.catch(()=>{ if(key===id)key=null; });
     }
     return cached;
   }
@@ -124,7 +125,8 @@
       status("Making speech…");
       await ctx.resume();
       if (ticket!==job) return;
-      const u=render();
+      const u=await render();
+      if (ticket!==job) return;
       const buf=ctx.createBuffer(1,u.pcm.length,u.sampleRate);
       const out=buf.getChannelData(0);
       for(let i=0;i<u.pcm.length;i++) out[i]=u.pcm[i]/32768;
@@ -156,9 +158,9 @@
     return bytes;
   }
 
-  function save(svg) {
+  async function save(svg) {
     try {
-      const data=svg ? prefillSVG(blank,line.value,options()) : wav(render());
+      const data=svg ? prefillSVG(blank,line.value,options()) : wav(await render());
       const a=html("a");
       const blob=new Blob([data],{type:svg?"image/svg+xml;charset=utf-8":"audio/wav"});
       a.download=svg?"My-@BRAND@.svg":"@BRAND@.wav";

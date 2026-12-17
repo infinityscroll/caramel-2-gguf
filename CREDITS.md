@@ -40,3 +40,7 @@ The player uses [qr by Paul Miller](https://github.com/paulmillr/qr) under its [
 ## Pocket
 
 [Pocket](web/pocket/NOTICE) uses a shared speech model trained on synthetic speech from 44 Kokoro presets, 200 blends and the two anchor voices above. A [speaker profile](web/profile/) contains 88 acoustic measurements. The microphone path uses a [WORLD](https://github.com/mmorise/World) analyzer compiled to WebAssembly. See [WORLD licensing](web/profile/LICENSE.world) and [compiler notices](web/profile/LICENSE.wasm). The alternative input path estimates the measurements from Caramel-2 Q4_0 speaker prompts using a separate predictor trained on synthetic Kokoro speech. [Pocket.png](docs/cards/Pocket.png) uses a profile of the synthetic Captain recording. [The animated robot](web/player/robot.ts) is drawn from the checksum.
+
+## Natural
+
+The optional [Natural voices](web/natural/) use the English INT4 model, pronunciation data and ten speaker tables from [KittenML's KittenTTS 2 Nano](https://huggingface.co/KittenML/kitten-tts-2-nano). The browser executes the graph with [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) on CPU. The [source and packaging notes](web/natural/NOTICE) identify the original model, CMUdict, runtime, licenses and processing steps. Distributed Natural PNGs and standalone SVGs include notices. Otis.mp4 is an export from this engine. Pocket.mp4 uses the synthetic Pocket example.

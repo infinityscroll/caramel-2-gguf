@@ -16,6 +16,8 @@ The editor accepts 240 UTF-16 code units. Long or unusually dense text may excee
 | --- | --- |
 | `docs/Voice.svg` | TinyVoice, the 179,545-parameter English student from [Caramel Cast](https://github.com/infinityscroll/caramel-cast/tree/main/lab/voice/engine). Its pinned runtime and notices are in [tiny](tiny/). |
 | `docs/cards/Captain.svg` and `docs/cards/Ada.svg` | Small student voices trained on synthetic Kokoro speech. Each uses the shared [decoder](../lite/decoder.js) with its own weights. |
+| [Otis.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.svg) | [KittenTTS 2 Nano](../natural/) with an English dictionary, one speaker, WebAssembly and an embedded ONNX Runtime worker. This SVG is about 18 MB. |
+| [Pocket](POCKET.md) | The shared model compiles one personal robot voice into a self-contained 2.2 MB picture. |
 
 These portable models are separate from Caramel-2. Every SVG contains the corresponding runtime and model notices, Apache license, dictionary license and Geist font license in its `metadata` element.
 
@@ -28,7 +30,7 @@ python3 web/picture/make.py
 python3 web/picture/make.py --check
 ```
 
-The default build writes `docs/Voice.svg` and checks the SHA-256 of TinyVoice. For the other pictures, first extract the project’s two sample voice cards to `build/lite/captain.bin` and `build/lite/ada.bin`. Point `--weights-dir` to another directory if needed.
+The default build writes `docs/Voice.svg` and checks the SHA-256 of TinyVoice. For the other pictures, first extract the project’s two sample voice cards to `build/lite/captain.bin` and `build/lite/ada.bin`. Point `--weights-dir` to another directory if needed. The Natural template includes the built `docs/natural.js` worker. If its source changed, run `npm run site --prefix web` before building the template and again afterwards to refresh its digest. The [Pages workflow](../../.github/workflows/pages.yml) exports the complete Otis files through the browser.
 
 ```sh
 node web/player/extract.mjs

@@ -1,16 +1,16 @@
 # Voice.png
 
-**A picture with a speech model inside.** Drop the PNG, type something it has never said and press **Speak**. Send a picture your friend can rewrite.
+**Send a picture your friend can make say anything.** Drop the PNG in a browser, write a line in English and press **Speak**. The speech model is inside the picture.
 
-[**Make a PNG talk →**](https://infinityscroll.github.io/caramel-2-gguf/) · [**Try an 88-byte voice →**](https://infinityscroll.github.io/caramel-2-gguf/#pocket) · [**Run Voice.svg →**](https://infinityscroll.github.io/caramel-2-gguf/Voice.svg) · [17 seconds with sound](https://infinityscroll.github.io/caramel-2-gguf/Voice-png.mp4)
+[**Try a natural voice →**](https://infinityscroll.github.io/caramel-2-gguf/#natural) · [**Drop a PNG →**](https://infinityscroll.github.io/caramel-2-gguf/) · [**Run Voice.svg →**](https://infinityscroll.github.io/caramel-2-gguf/Voice.svg) · [17 seconds with sound](https://infinityscroll.github.io/caramel-2-gguf/Voice-png.mp4)
 
 <a href="https://infinityscroll.github.io/caramel-2-gguf/"><img src="docs/player.webp" alt="The Captain speaks. Ada.png is dropped on the page and given a new line. The exported SVG repeats it in a separate browser tab." width="880"></a>
 
-[Captain.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Captain.png) and [Ada.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Ada.png) each carry a **745,776-byte neural voice**, a message and a Caramel-2 speaker prompt. The browser synthesizes the samples on your device. No API key, account or audio upload.
+Start with the live demo. [Give Otis a line](https://infinityscroll.github.io/caramel-2-gguf/#natural) and hit **Speak**. The browser loads about 13 MB the first time and generates speech on your CPU. No installer, account, API key or audio upload.
 
-- **Try it now.** The Captain is loaded for you. Switch to Ada, paste a photo for the cover, type a message and save a PNG or WAV.
-- **Send it.** A friend can scan the QR, open a link or drop the saved picture into the [player](https://infinityscroll.github.io/caramel-2-gguf/). Links include your words and voice choice. The photo stays in the file.
-- **Take the whole player with you.** Choose **Save SVG**. Open the file directly in a browser tab. The picture runs the model, speaks new lines, changes speed and pitch and exports WAVs with networking off. Normal image previews stay still. Only open scripted files you trust.
+- **Give someone the model.** Save a PNG, then drop it onto the [player](https://infinityscroll.github.io/caramel-2-gguf/) in a fresh tab. Try [Otis.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.png) for natural speech or [Ada.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Ada.png) for a tiny electronic voice. Drop an ordinary photo to change the cover.
+- **Give them the whole player.** Choose **Save SVG**. Open the file in its own browser tab. Go offline, change the sentence and press **Play**. [Otis.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.svg) even includes the inference runtime. Normal image previews stay still. Only open scripted files you trust.
+- **Send a clip they can rewrite.** After playback, press **Video** in a supported browser. A friend can watch it, scan the code or drop the video back on the site to give it a new line. Try the [four-second sample](https://infinityscroll.github.io/caramel-2-gguf/Otis.mp4). A link or QR includes the voice choice and words. Photos travel in the actual file.
 
 ## The voice that survives a screenshot
 
@@ -22,12 +22,16 @@
 2. Type the message. Tap the code to save the QR alone or print the whole card.
 3. Scan the print with a phone or drop a screenshot back on the page. Keep the QR sharp. If a thumbnail looks too small, tap the code to enlarge it.
 
+[Play with the 88-byte voice](https://infinityscroll.github.io/caramel-2-gguf/#pocket) · [Hear it on video](https://infinityscroll.github.io/caramel-2-gguf/Pocket.mp4)
+
 [Pocket](web/pocket/) makes a personal **robot voice**. It captures pitch and some tone. A speaker matcher picked the intended preset for 14 of 40 synthetic readings among ten candidates. [See all 40 test results](web/pocket/eval/). For a closer match, make a private Caramel-2 PNG.
 
 ## What's inside?
 
 | What you open | Where the voice lives | What you need |
 | --- | --- | --- |
+| [Otis.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.png) · 10 MB | KittenTTS 2 Nano, English dictionary, one voice and an Instant fallback | A fresh player fetches the 3.84 MB WASM runtime for speech |
+| [Otis.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.svg) · 18 MB | The natural voice, runtime and editor inside one picture | Open as a browser document, even offline |
 | [Captain.png](docs/cards/Captain.png) · 875 kB or [Ada.png](docs/cards/Ada.png) · 872 kB | A learned single-speaker model and Q4_0 prompt in a data chunk | [Voice.png](https://infinityscroll.github.io/caramel-2-gguf/) supplies the dictionary and CPU decoder |
 | [Voice.svg](https://infinityscroll.github.io/caramel-2-gguf/Voice.svg) · 1.50 MB | TinyVoice model, dictionary, synthesizer, turntable and editor inside one image | Open as a browser document, even offline |
 | [Captain.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Captain.svg) or [Ada.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Ada.svg) · 2.22 MB | Everything needed to play and edit the corresponding small voice | Same as above |
@@ -35,7 +39,9 @@
 | [Pocket.png](docs/cards/Pocket.png) · 82 kB | 88-byte voice profile in its QR | The player’s 1.51 MB Pocket model and shared decoder on CPU |
 | Your private Caramel PNG | A reusable speaker prompt in the colored pixels | Choose Pocket for a robot version on CPU or Caramel-2 for full synthesis |
 
-**Instant** is a pair of small English models trained on synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. Expect an electronic sound and occasional pronunciation errors. The [voice training recipe](web/lite/training/README.md), [decoder](web/lite/README.md) and [actual per-line scores](web/lite/eval) are public. The self-contained [Voice.svg demo](https://infinityscroll.github.io/caramel-2-gguf/Voice.mp4) uses the separate 179,545-parameter TinyVoice.
+**Natural** offers ten English presets from [KittenTTS 2 Nano](https://huggingface.co/KittenML/kitten-tts-2-nano). Each additional voice needs less than 0.5 MB after the shared files are cached. [How the browser runs it](web/natural/).
+
+**Instant** is a pair of small English models trained on synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. Each PNG stores 745,776 bytes of model parameters. Expect an electronic sound and occasional pronunciation errors. The [voice training recipe](web/lite/training/README.md), [decoder](web/lite/README.md) and [actual per-line scores](web/lite/eval) are public. The self-contained [Voice.svg demo](https://infinityscroll.github.io/caramel-2-gguf/Voice.mp4) uses the separate 179,545-parameter TinyVoice.
 
 **Caramel-2** runs [Cloudy’s model](https://github.com/naklecha/caramel-2) in a WebGPU worker. Pick it for higher fidelity or a personal Caramel card. Playback loads up to 649 MB. **Make voice QR → Caramel-2 PNG** encodes 2–12 seconds of speech with a 275 MB CPU model. Both paths share 113 MB of files. The site checks every part and caches it when browser storage permits. Desktop Chrome or Edge with WebGPU is recommended for this path. Try **Instant** or **Pocket** on phones.
 

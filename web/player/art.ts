@@ -458,16 +458,24 @@ function drawLine(g: Ctx, text: string, width = 788): Highlight {
 // Percent encoding triples non-ASCII byte counts in URLSearchParams.
 // A QR has a UTF-8 byte mode. Preserve the escapes on ASCII delimiters so
 // a question, a plus sign and an ampersand still round-trip as text.
-function matrixFor(profile: Speaker, text: string) {
-	const url = link({ profile, text }).replace(/(?:%[89A-F][0-9A-F])+/g, (s) => decodeURIComponent(s));
+function matrixFor(profile: Speaker, text: string, tone?: string) {
+	const url = link({ profile, text, tone }).replace(/(?:%[89A-F][0-9A-F])+/g, (s) =>
+		decodeURIComponent(s),
+	);
 	return encodeQR(url, 'raw', { ecc: 'medium', border: 4 });
 }
-export function printCaption(g: Ctx, profile: Speaker, text: string) {
+export function printCaption(
+	g: Ctx,
+	profile: Speaker,
+	text: string,
+	tone?: string,
+	privateTake = false,
+) {
 	g.save();
 	g.fillStyle = paper;
 	g.fillRect(0, ART, SIZE, SIZE - ART);
 	g.fillStyle = ink;
-	const highlight = drawLine(g, text);
+	const highlight = drawLine(g, text, privateTake ? 1104 : 788);
 	g.letterSpacing = '0px';
 	g.fillRect(48, ART + 345, SIZE - 96, 3);
 	const x = 48,
@@ -480,14 +488,23 @@ export function printCaption(g: Ctx, profile: Speaker, text: string) {
 	g.letterSpacing = '3px';
 	g.font = '650 25px ' + family;
 	g.fillText(
-		typeof profile !== 'string'
-			? 'BOT ' + profile.serial.slice(0, 4) + '  /  88 B'
-			: profile === 'captain'
-				? 'CAPTAIN'
-				: 'ADA',
+		privateTake
+			? 'CARAMEL-2'
+			: tone
+				? 'NATURAL  /  ' + tone.toUpperCase()
+				: typeof profile !== 'string'
+					? 'BOT ' + profile.serial.slice(0, 4) + '  /  88 B'
+					: profile === 'captain'
+						? 'CAPTAIN'
+						: 'ADA',
 		350,
 		y + 10,
 	);
+	if (privateTake) {
+		g.fillText('VOICE TAKE', 930, y + 10);
+		g.restore();
+		return highlight;
+	}
 	g.fillText('SCAN TO PLAY', 875, y + 10);
 	g.letterSpacing = '0px';
 	g.beginPath();
@@ -500,7 +517,7 @@ export function printCaption(g: Ctx, profile: Speaker, text: string) {
 	g.lineWidth = 4;
 	g.stroke();
 	if (/[a-z0-9]/i.test(text)) {
-		const matrix = matrixFor(profile, text);
+		const matrix = matrixFor(profile, text, tone);
 		// Pixel-aligned edges, 4-module quiet zone, never smoothed or stretched.
 		const step = Math.floor(345 / matrix.length);
 		const x = Math.floor(1008 - (step * matrix.length) / 2),
@@ -513,12 +530,12 @@ export function printCaption(g: Ctx, profile: Speaker, text: string) {
 	return highlight;
 }
 
-export function cardFace(profile: Speaker, text: string, art?: CanvasImageSource) {
+export function cardFace(profile: Speaker, text: string, art?: CanvasImageSource, tone?: string) {
 	const canvas = document.createElement('canvas');
 	canvas.width = canvas.height = SIZE;
 	const g = canvas.getContext('2d')!;
 	renderArt(g, art ?? portrait(profile));
-	printCaption(g, profile, text);
+	printCaption(g, profile, text, tone);
 	return canvas;
 }
 export async function raster(canvas: HTMLCanvasElement) {
@@ -527,8 +544,8 @@ export async function raster(canvas: HTMLCanvasElement) {
 	);
 	return new Uint8Array(await png.arrayBuffer());
 }
-export function showQR(canvas: HTMLCanvasElement, profile: Speaker, text: string) {
-	const matrix = matrixFor(profile, text);
+export function showQR(canvas: HTMLCanvasElement, profile: Speaker, text: string, tone?: string) {
+	const matrix = matrixFor(profile, text, tone);
 	const step = Math.max(3, Math.floor(1024 / matrix.length));
 	canvas.width = canvas.height = matrix.length * step;
 	const ctx = canvas.getContext('2d')!;

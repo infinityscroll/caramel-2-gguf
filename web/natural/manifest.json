@@ -1,0 +1,81 @@
+{
+	"voices": [
+		"eleanor",
+		"martha",
+		"serena",
+		"iris",
+		"grace",
+		"edith",
+		"otis",
+		"vincent",
+		"max",
+		"danny"
+	],
+	"files": {
+		"english.bin": {
+			"size": 8832023,
+			"hash": "f6a5c905c0cdc079c224dd569e934dd7aa1a3fd10b045624b34d3128779c21c2",
+			"packed": 7893340
+		},
+		"runtime.bin": {
+			"size": 14848852,
+			"hash": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+			"packed": 3836894
+		},
+		"dictionary.bin": {
+			"size": 3418388,
+			"hash": "ae564e1a76df3501058a5ec99d135d016759c9475042fb6c3811374daee1ef04",
+			"packed": 842067
+		},
+		"eleanor.bin": {
+			"size": 522240,
+			"hash": "cca177d4d7bef09533f45fe64c9fbc3f1a0e071bd64095fec4d0dec07111427e",
+			"packed": 426815
+		},
+		"martha.bin": {
+			"size": 522240,
+			"hash": "3ed20aa04ca7c9f0dd4607caafc23af64bfb50570355207d10aef1875fe5bfb8",
+			"packed": 422003
+		},
+		"serena.bin": {
+			"size": 522240,
+			"hash": "d4d68aeecbd9d126cd9b426e1f5bdf72cba00b5e6671568c0a7f1f20ce3e488d",
+			"packed": 442630
+		},
+		"iris.bin": {
+			"size": 522240,
+			"hash": "f50e7fd4853dc02f67540d87dbdabf9944d77e2dac79504e6a12ca68b36abb0b",
+			"packed": 421741
+		},
+		"grace.bin": {
+			"size": 522240,
+			"hash": "950f0cc64b01c1bd39272cd427aca951fae643d72b833c7f58fa1b6afd9325f3",
+			"packed": 446116
+		},
+		"edith.bin": {
+			"size": 522240,
+			"hash": "367c6f617a69793eeddf2ef0e3d005573d9385f0a368ab85e63f7fcca20bad68",
+			"packed": 423212
+		},
+		"otis.bin": {
+			"size": 522240,
+			"hash": "cc6d20b8cf3c3c8098237600f64ad496361557ab4e19e0c9a4d6bad7d6943e52",
+			"packed": 399331
+		},
+		"vincent.bin": {
+			"size": 522240,
+			"hash": "888b7de4d8a3dae9e18769e07e7ef6538744d15357b8354d93c75ec9e5c3deb0",
+			"packed": 425720
+		},
+		"max.bin": {
+			"size": 522240,
+			"hash": "bc735873cbb9eacd8d32bedf639c2839077470a4dc2e6398f961c39c901249d2",
+			"packed": 447427
+		},
+		"danny.bin": {
+			"size": 522240,
+			"hash": "4ec3c5860bf04c2e690797fe1b93e8a483c791d9577d6de9fcffb7d17f094da8",
+			"packed": 444631
+		}
+	}
+}

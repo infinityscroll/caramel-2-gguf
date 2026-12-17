@@ -2,6 +2,7 @@
  * caRM chunk. It carries data only. The runtime is always site-owned code.
  * PNG decoders can ignore caRM. The QR provides an independent recovery path. */
 import voices from './voices.json';
+import { voices as naturalVoices, type Assets, verify } from '../natural/assets';
 import type { VoicePrint } from '../card';
 
 export const SIZE = 1200,
@@ -16,7 +17,8 @@ export interface VoiceCode {
 	readonly serial: string;
 }
 export type Speaker = Profile | VoiceCode;
-export type Message = { profile: Speaker; text: string };
+export type Message = { profile: Speaker; text: string; tone?: string };
+export type VoiceModel = { tone: string; assets: Assets };
 // Generated from voices/captain.wav with the same mic path as the recorder.
 export const pocketDemo =
 	'XbOGqVdXfJtZhHpKt0urmIajbZV-jmNok1tZR1NdVot_ZYaiomqQp4Oic32KTYFhmIFkS51zS3Jtk4J8bKWAW3BqbkujO19XoVF6mIifjpizfYJtpVaIqBuUb2g';
@@ -26,6 +28,7 @@ export type Card = {
 	weights: Uint8Array;
 	voice: VoicePrint;
 	cover: boolean;
+	natural?: VoiceModel;
 };
 export const demo = (profile: Profile) => 'cards/' + (profile === 'captain' ? 'Captain' : 'Ada');
 const te = new TextEncoder(),
@@ -57,16 +60,21 @@ export function checkedText(text: string) {
 	check(/[a-z0-9]/i.test(value), 'Use English words or numbers so the voice has something to say.');
 	return value;
 }
-export function link({ profile, text }: Message) {
+export function link({ profile, text, tone }: Message) {
 	if (typeof profile !== 'string') {
+		check(tone === undefined);
 		const q = new URLSearchParams([
 			['v1', profile.token],
 			['say', checkedText(text)],
 		]);
 		return HOME + '#' + q.toString();
 	}
-	const value = new URLSearchParams([[profile, checkedText(text)]]).toString();
-	return HOME + '#' + value;
+	const value = new URLSearchParams([[profile, checkedText(text)]]);
+	if (tone !== undefined) {
+		check(naturalVoices.includes(tone));
+		value.append('voice', tone);
+	}
+	return HOME + '#' + value.toString();
 }
 // Parse only our own voice/text scheme. Never navigate to a decoded URL.
 export function parseLink(raw: string): Message | undefined {
@@ -80,9 +88,11 @@ export function parseLink(raw: string): Message | undefined {
 		}
 	}
 	const profile = profiles.find((p) => q.has(p));
-	if (!profile || q.size !== 1) return;
+	const tone = q.get('voice');
+	if (!profile || q.size !== (tone === null ? 1 : 2) || (tone !== null && !naturalVoices.includes(tone)))
+		return;
 	try {
-		return { profile, text: checkedText(q.get(profile)!) };
+		return { profile, text: checkedText(q.get(profile)!), ...(tone ? { tone } : {}) };
 	} catch {
 		return;
 	}
@@ -139,13 +149,60 @@ export function decodeVoice(token: string): VoiceCode {
 function view(bytes: Uint8Array) {
 	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
+// Optional kiTT v1 chunk after caRM. Fixed order, unsigned big-endian
+// lengths and bounded gzip members. Only the three pinned data files are
+// accepted. WASM, JavaScript and URL strings never come from an image.
+const KIT = 0x6b695454;
+function kitNames(tone: string) {
+	check(naturalVoices.includes(tone));
+	return ['english.bin', 'dictionary.bin', tone + '.bin'];
+}
+async function readKit(chunk: Uint8Array) {
+	const v = view(chunk);
+	check(chunk.length >= 16 && chunk[0] === 1 && chunk[1] < naturalVoices.length && v.getUint16(2) === 0);
+	const tone = naturalVoices[chunk[1]],
+		assets: Assets = {};
+	let at = 16;
+	const { signal } = new AbortController();
+	for (const [i, name] of kitNames(tone).entries()) {
+		const n = v.getUint32(4 + i * 4);
+		check(n > 0 && n <= chunk.length - at);
+		const packed = Uint8Array.from(chunk.subarray(at, at + n));
+		await verify(name, packed, signal);
+		assets[name] = packed.buffer;
+		at += n;
+	}
+	check(at === chunk.length);
+	return { tone, assets };
+}
+async function writeKit({ tone, assets }: VoiceModel) {
+	const parts = kitNames(tone).map((n) => new Uint8Array(assets[n]));
+	const size = 16 + parts.reduce((n, b) => n + b.length, 0);
+	check(size <= 12_000_000);
+	const out = new Uint8Array(size + 12),
+		v = view(out);
+	v.setUint32(0, size);
+	v.setUint32(4, KIT);
+	out[8] = 1;
+	out[9] = naturalVoices.indexOf(tone);
+	let at = 24;
+	for (const [i, b] of parts.entries()) {
+		v.setUint32(12 + i * 4, b.length);
+		out.set(b, at);
+		at += b.length;
+	}
+	await readKit(out.subarray(8, at));
+	v.setUint32(at, sum(out.subarray(4, at)));
+	return out;
+}
 function inspect(bytes: Uint8Array) {
 	const v = view(bytes);
 	check(isPNG(v) && v.getUint32(16) === SIZE && v.getUint32(20) === SIZE);
 	let start = 8,
 		count = 0,
 		data = false,
-		chunk: Uint8Array | undefined;
+		chunk: Uint8Array | undefined,
+		kit: Uint8Array | undefined;
 	while (start + 12 <= bytes.length && ++count <= 8192) {
 		const n = v.getUint32(start),
 			type = v.getUint32(start + 4),
@@ -157,24 +214,32 @@ function inspect(bytes: Uint8Array) {
 			);
 			chunk = bytes.subarray(start + 8, tail);
 		}
+		if (type === KIT) {
+			check(
+				!kit && n >= 16 && n <= 12_000_000 && sum(bytes.subarray(start + 4, tail)) === v.getUint32(tail),
+			);
+			kit = bytes.subarray(start + 8, tail);
+		}
 		if (type === DATA) data = true;
 		if (type === END) {
 			check(data && n === 0 && tail + 4 === bytes.length);
-			return { start, chunk };
+			return { start, chunk, kit };
 		}
 		start = tail + 4;
 	}
 	throw Error(identity);
 }
-export async function pack(picture: Uint8Array, card: Card) {
-	const { start, chunk } = inspect(picture);
-	check(!chunk);
+export async function pack(picture: Uint8Array, card: Card, notice?: string) {
+	const { start, chunk, kit } = inspect(picture);
+	check(!chunk && !kit);
+	const extras = card.natural ? await writeKit(card.natural) : new Uint8Array(0);
+	const credits = notice ? makeNotice(notice) : new Uint8Array(0);
 	const { profile, weights, voice, cover } = card,
 		preset = voices[profile];
 	const message = te.encode(checkedText(card.text));
 	check((await sha256(weights)) === preset.sha256 && (await identify(voice.embeddings)) === profile);
 	const n = 8 + message.length + weights.length + voice.embeddings.length;
-	const out = new Uint8Array(picture.length + n + 12);
+	const out = new Uint8Array(picture.length + n + 12 + extras.length + credits.length);
 	out.set(picture.subarray(0, start));
 	const body = out.subarray(start),
 		v = view(body);
@@ -190,11 +255,23 @@ export async function pack(picture: Uint8Array, card: Card) {
 	body.set(voice.embeddings, 16 + message.length);
 	body.set(weights, 16 + message.length + voice.embeddings.length);
 	v.setUint32(8 + n, sum(body.subarray(4, 8 + n)));
-	body.set(picture.subarray(start), n + 12);
+	body.set(extras, n + 12);
+	body.set(credits, n + 12 + extras.length);
+	body.set(picture.subarray(start), n + 12 + extras.length + credits.length);
+	return out;
+}
+function makeNotice(text: string) {
+	const b = te.encode('Copyright\0\0\0\0\0' + text);
+	const out = new Uint8Array(12 + b.length),
+		v = view(out);
+	v.setUint32(0, b.length);
+	v.setUint32(4, 0x69545874);
+	out.set(b, 8);
+	v.setUint32(out.length - 4, sum(out.subarray(4, out.length - 4)));
 	return out;
 }
 export async function unpack(bytes: Uint8Array): Promise<Card | undefined> {
-	const { chunk } = inspect(bytes);
+	const { chunk, kit } = inspect(bytes);
 	if (!chunk) return;
 	check(chunk[0] === 1 && chunk[1] < profiles.length && chunk[2] <= 1 && view(chunk).getUint16(6) === 0);
 	const profile = profiles[chunk[1]],
@@ -207,5 +284,12 @@ export async function unpack(bytes: Uint8Array): Promise<Card | undefined> {
 		weights = new Uint8Array(chunk.subarray(end));
 	check((await sha256(weights)) === preset.sha256 && (await identify(embeddings)) === profile);
 	const text = checkedText(td.decode(chunk.subarray(8, begin)));
-	return { profile, text, cover: !!chunk[2], weights, voice: { name: nameOf(profile), embeddings } };
+	return {
+		profile,
+		text,
+		cover: !!chunk[2],
+		weights,
+		voice: { name: nameOf(profile), embeddings },
+		...(kit ? { natural: await readKit(kit) } : {}),
+	};
 }

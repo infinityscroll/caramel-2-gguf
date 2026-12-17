@@ -4,30 +4,34 @@
 const prefix = 'caramel-voice-png-static-';
 const name = prefix + '__VERSION__';
 const core = ['index.html', 'player.js', 'post.css', 'mark.svg', 'fonts/geist.woff2'];
-const optional = [
-	'pocket.js',
-	'rows.bin',
-	'transfer.bin',
-	'Pocket.txt',
-	'instant.js',
-	'caramel.js',
-	'encode.js',
-	'recorder.js',
-	'Captain.png',
-	'cards/Ada.png',
-	'cards/Captain.png',
-	'cards/Ada.svg',
-	'cards/Captain.svg',
-	'Voice.svg',
-];
+const revisions = '__REVISIONS__';
 const base = self.registration.scope;
-const allowed = new Set([...core, ...optional].map((file) => new URL(file, base).href));
+const allowed = new Set(Object.keys(revisions).map((file) => new URL(file, base).href));
+
+// An update to the interface shouldn't strand an offline user with a
+// cached neural model but no decoder. Migrate only byte-identical files.
+async function keepUsedFiles(cache) {
+	const before = (await caches.keys()).filter((id) => id.startsWith(prefix) && id !== name);
+	for (const id of before) {
+		const old = await caches.open(id);
+		for (const [file, expected] of Object.entries(revisions)) {
+			if (core.includes(file)) continue;
+			const url = new URL(file, base).href;
+			const saved = await old.match(url);
+			if (!saved || saved.status !== 200) continue;
+			const hash = await crypto.subtle.digest('SHA-256', await saved.clone().arrayBuffer());
+			const hex = Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, '0')).join('');
+			if (hex === expected) await cache.put(url, saved);
+		}
+	}
+}
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(
 		(async () => {
 			const cache = await caches.open(name);
 			await cache.addAll(core.map((path) => new Request(new URL(path, base), { cache: 'reload' })));
+			await keepUsedFiles(cache).catch(() => {});
 			await self.skipWaiting();
 		})(),
 	);
