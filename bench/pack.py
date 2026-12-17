@@ -18,9 +18,13 @@ def main():
     parser.add_argument("root", type=Path, help="Directory containing baked/, reference/ and fast/.")
     parser.add_argument("--site", type=Path, help="Write compressed listening previews into this directory.")
     parser.add_argument("--zip", type=Path, help="Write a new archive of raw audio and scores.")
-    parser.add_argument("--all", action="store_true", help="Also include personal/ and rows-only/ (300 clips)")
+    parser.add_argument("--all", action="store_true", help="Include all desktop and web groups (420 clips).")
+    parser.add_argument("--html-only", action="store_true", help="Package only the two browser groups.")
     args = parser.parse_args()
-    modes = (*MODES, "personal", "rows-only") if args.all else MODES
+    web = ("html-fast", "html-detail")
+    if args.html_only and args.all:
+        parser.error("Choose one of --html-only or --all.")
+    modes = (*MODES, "personal", "rows-only", *web) if args.all else web if args.html_only else MODES
     if not args.zip and not args.site:
         parser.error("Specify --zip, --site or both.")
     items = {}

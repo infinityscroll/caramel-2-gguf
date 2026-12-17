@@ -14,6 +14,20 @@ window.caramelSamples = {
       "first": 177,
       "heard": "We have a problem. The dog has figured out the doorbell."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 4.32,
+      "edits": 0,
+      "first": 207,
+      "heard": "We have a problem. The dog has figured out the doorbell."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 4.32,
+      "edits": 0,
+      "first": 141,
+      "heard": "We have a problem. The dog has figured out the doorbell."
+    },
     "personal": {
       "closest": "ada",
       "duration": 3.36,
@@ -53,6 +67,20 @@ window.caramelSamples = {
       "first": 176,
       "heard": "What? We have a problem. The dog has figured out the doorbell."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 154,
+      "heard": "We have a problem, the dog has figured out the doorbell."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.36,
+      "edits": 0,
+      "first": 126,
+      "heard": "We have a problem, the dog has figured out the doorbell."
+    },
     "personal": {
       "closest": "emil",
       "duration": 3.36,
@@ -90,6 +118,20 @@ window.caramelSamples = {
       "duration": 3.52,
       "edits": 0,
       "first": 174,
+      "heard": "We have a problem. The dog has figured out the doorbell."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 5.92,
+      "edits": 3,
+      "first": 152,
+      "heard": "We have a problem. The dog has figured out the door. I'm Dao."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 4.64,
+      "edits": 0,
+      "first": 202,
       "heard": "We have a problem. The dog has figured out the doorbell."
     },
     "personal": {
@@ -131,6 +173,20 @@ window.caramelSamples = {
       "first": 174,
       "heard": "Would you like the directions on your phone?"
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 176,
+      "heard": "Would you like the directions on your phone?"
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.08,
+      "edits": 0,
+      "first": 120,
+      "heard": "Would you like the directions on your phone?"
+    },
     "personal": {
       "closest": "ada",
       "duration": 2.24,
@@ -168,6 +224,20 @@ window.caramelSamples = {
       "duration": 2.08,
       "edits": 0,
       "first": 175,
+      "heard": "Would you like the directions on your phone?"
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.08,
+      "edits": 0,
+      "first": 301,
+      "heard": "Would you like the directions on your phone?"
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 2.24,
+      "edits": 0,
+      "first": 185,
       "heard": "Would you like the directions on your phone?"
     },
     "personal": {
@@ -209,6 +279,20 @@ window.caramelSamples = {
       "first": 174,
       "heard": "What do you like the directions on your phone?"
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 262,
+      "heard": "Would you like the directions on your phone?"
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 191,
+      "heard": "Would you like the directions on your phone?"
+    },
     "personal": {
       "closest": "sage",
       "duration": 1.6,
@@ -247,6 +331,20 @@ window.caramelSamples = {
       "edits": 0,
       "first": 174,
       "heard": "The next train to Oxford leaves from Platform 4."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 4.96,
+      "edits": 1,
+      "first": 184,
+      "heard": "and the next train to Oxford Leaves from Platform 4."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 4.8,
+      "edits": 0,
+      "first": 186,
+      "heard": "the next train to Oxford Leaves from Platform 4."
     },
     "personal": {
       "closest": "ada",
@@ -287,6 +385,20 @@ window.caramelSamples = {
       "first": 174,
       "heard": "The next train, Oxford Leaves from Platform 4."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 149,
+      "heard": "The next train to Oxford leaves from Platform 4."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 190,
+      "heard": "The next train to Oxford leaves from Platform 4."
+    },
     "personal": {
       "closest": "emil",
       "duration": 3.68,
@@ -325,6 +437,20 @@ window.caramelSamples = {
       "edits": 0,
       "first": 175,
       "heard": "The next train to Oxford leaves from platform 4."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 3.36,
+      "edits": 2,
+      "first": 254,
+      "heard": "and the next train that Oxford leaves from platform 4."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.88,
+      "edits": 1,
+      "first": 188,
+      "heard": "The next train at Oxford leaves from Platform 4."
     },
     "personal": {
       "closest": "sage",
@@ -365,6 +491,20 @@ window.caramelSamples = {
       "first": 190,
       "heard": "Few of the stars were visible through a gap in the clouds."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 4,
+      "edits": 0,
+      "first": 270,
+      "heard": "A few stars were visible through a gap in the clouds."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.36,
+      "edits": 0,
+      "first": 186,
+      "heard": "A few stars were visible through a gap in the clouds."
+    },
     "personal": {
       "closest": "ada",
       "duration": 3.04,
@@ -402,6 +542,20 @@ window.caramelSamples = {
       "duration": 3.52,
       "edits": 0,
       "first": 193,
+      "heard": "A few stars were visible through a gap in the clouds."
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.52,
+      "edits": 0,
+      "first": 151,
+      "heard": "A few stars were visible through a gap in the clouds."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.52,
+      "edits": 0,
+      "first": 206,
       "heard": "A few stars were visible through a gap in the clouds."
     },
     "personal": {
@@ -443,6 +597,20 @@ window.caramelSamples = {
       "first": 239,
       "heard": "A few stars were visible through a gap in the clouds."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 3.52,
+      "edits": 0,
+      "first": 155,
+      "heard": "A few stars were visible through a gap in the clouds."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 3.84,
+      "edits": 0,
+      "first": 183,
+      "heard": "A few stars were visible through a gap in the clouds."
+    },
     "personal": {
       "closest": "sage",
       "duration": 3.04,
@@ -480,6 +648,20 @@ window.caramelSamples = {
       "duration": 3.04,
       "edits": 0,
       "first": 255,
+      "heard": "I moved your reservation to Wednesday afternoon."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 3.04,
+      "edits": 3,
+      "first": 233,
+      "heard": "I'm Udd your reservation Wednesday afternoon."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.04,
+      "edits": 0,
+      "first": 205,
       "heard": "I moved your reservation to Wednesday afternoon."
     },
     "personal": {
@@ -521,6 +703,20 @@ window.caramelSamples = {
       "first": 243,
       "heard": "I moved your reservation to Wednesday afternoon."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 256,
+      "heard": "I moved your reservation to Wednesday afternoon."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 194,
+      "heard": "I moved your reservation to Wednesday afternoon."
+    },
     "personal": {
       "closest": "emil",
       "duration": 2.72,
@@ -558,6 +754,20 @@ window.caramelSamples = {
       "duration": 2.72,
       "edits": 0,
       "first": 190,
+      "heard": "I moved your reservation to Wednesday afternoon."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.4,
+      "edits": 0,
+      "first": 188,
+      "heard": "I moved your reservation to Wednesday afternoon."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.4,
+      "edits": 0,
+      "first": 207,
       "heard": "I moved your reservation to Wednesday afternoon."
     },
     "personal": {
@@ -599,6 +809,20 @@ window.caramelSamples = {
       "first": 189,
       "heard": "My brother keeps an old radio beside his bed."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 2.56,
+      "edits": 0,
+      "first": 152,
+      "heard": "My brother keeps an old radio beside his bed."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.56,
+      "edits": 0,
+      "first": 176,
+      "heard": "My brother keeps an old radio beside his bed."
+    },
     "personal": {
       "closest": "ada",
       "duration": 3.04,
@@ -636,6 +860,20 @@ window.caramelSamples = {
       "duration": 2.24,
       "edits": 0,
       "first": 200,
+      "heard": "My brother keeps an old radio beside his bed."
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 249,
+      "heard": "My brother keeps an old radio beside his bed."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.04,
+      "edits": 0,
+      "first": 190,
       "heard": "My brother keeps an old radio beside his bed."
     },
     "personal": {
@@ -677,6 +915,20 @@ window.caramelSamples = {
       "first": 189,
       "heard": "My brother keeps an old radio, beside his bed."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 247,
+      "heard": "My brother keeps an old radio beside his bed."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 134,
+      "heard": "My brother keeps an old radio beside his bed."
+    },
     "personal": {
       "closest": "sage",
       "duration": 2.72,
@@ -714,6 +966,20 @@ window.caramelSamples = {
       "duration": 1.6,
       "edits": 0,
       "first": 197,
+      "heard": "Can we talk about this after dinner?"
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 223,
+      "heard": "Can we talk about this after dinner?"
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.24,
+      "edits": 0,
+      "first": 131,
       "heard": "Can we talk about this after dinner?"
     },
     "personal": {
@@ -755,6 +1021,20 @@ window.caramelSamples = {
       "first": 218,
       "heard": "Can we talk about this after dinner?"
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 225,
+      "heard": "Can we talk about this after dinner?"
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 2.56,
+      "edits": 0,
+      "first": 202,
+      "heard": "Can we talk about this after dinner?"
+    },
     "personal": {
       "closest": "emil",
       "duration": 1.76,
@@ -792,6 +1072,20 @@ window.caramelSamples = {
       "duration": 1.92,
       "edits": 0,
       "first": 194,
+      "heard": "Can we talk about this after dinner?"
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 2.4,
+      "edits": 0,
+      "first": 224,
+      "heard": "Can we talk about this after dinner?"
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.24,
+      "edits": 0,
+      "first": 126,
       "heard": "Can we talk about this after dinner?"
     },
     "personal": {
@@ -833,6 +1127,20 @@ window.caramelSamples = {
       "first": 281,
       "heard": "the new version fixes a crash when you open a large file."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 4,
+      "edits": 0,
+      "first": 226,
+      "heard": "The new version fixes a crash when you open a large file."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.84,
+      "edits": 0,
+      "first": 124,
+      "heard": "The new version fixes a crash when you open a large file."
+    },
     "personal": {
       "closest": "ada",
       "duration": 3.2,
@@ -870,6 +1178,20 @@ window.caramelSamples = {
       "duration": 3.04,
       "edits": 0,
       "first": 178,
+      "heard": "The new version fixes a crash when you open a large file."
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.68,
+      "edits": 0,
+      "first": 178,
+      "heard": "The new version fixes a crash when you open a large file."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.36,
+      "edits": 0,
+      "first": 191,
       "heard": "The new version fixes a crash when you open a large file."
     },
     "personal": {
@@ -911,6 +1233,20 @@ window.caramelSamples = {
       "first": 182,
       "heard": "To do version, fix is a crash when you open a large file."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 189,
+      "heard": "The new version fixes a crash when you open a large file."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.36,
+      "edits": 0,
+      "first": 124,
+      "heard": "The new version fixes a crash when you open a large file."
+    },
     "personal": {
       "closest": "sage",
       "duration": 3.36,
@@ -949,6 +1285,20 @@ window.caramelSamples = {
       "edits": 1,
       "first": 194,
       "heard": "I'ma somewhere beyond the hills, a church bell rang twice."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 299,
+      "heard": "Somewhere beyond the hills, a church bell rang twice."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 124,
+      "heard": "Somewhere beyond the hills, a church bell rang twice."
     },
     "personal": {
       "closest": "ada",
@@ -989,6 +1339,20 @@ window.caramelSamples = {
       "first": 256,
       "heard": "Somewhere Beyond the Hills, a church bell rang twice."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.36,
+      "edits": 0,
+      "first": 177,
+      "heard": "somewhere beyond the hills, a church bell rang twice."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 142,
+      "heard": "somewhere beyond the hills, a church bell rang twice."
+    },
     "personal": {
       "closest": "emil",
       "duration": 3.36,
@@ -1028,6 +1392,20 @@ window.caramelSamples = {
       "first": 245,
       "heard": "I must wear beyond the hills, a church bell rang twice."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.72,
+      "edits": 4,
+      "first": 153,
+      "heard": "Some may be on the hills, a church bell rang twice."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 122,
+      "heard": "somewhere beyond the hills, a church bell rang twice."
+    },
     "personal": {
       "closest": "sage",
       "duration": 3.68,
@@ -1065,6 +1443,20 @@ window.caramelSamples = {
       "duration": 1.6,
       "edits": 0,
       "first": 225,
+      "heard": "Your coffee is getting cold."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 219,
+      "heard": "Your coffee is getting cold."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 147,
       "heard": "Your coffee is getting cold."
     },
     "personal": {
@@ -1106,6 +1498,20 @@ window.caramelSamples = {
       "first": 184,
       "heard": "So, your coffee is getting cold."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 156,
+      "heard": "Your coffee is getting cold."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 135,
+      "heard": "Your coffee is getting cold."
+    },
     "personal": {
       "closest": "emil",
       "duration": 2.08,
@@ -1145,6 +1551,20 @@ window.caramelSamples = {
       "first": 192,
       "heard": "your coffee is getting cold."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 1.76,
+      "edits": 4,
+      "first": 168,
+      "heard": "You can have ears getting cold."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 1.76,
+      "edits": 1,
+      "first": 199,
+      "heard": "The coffee is getting cold."
+    },
     "personal": {
       "closest": "sage",
       "duration": 1.6,
@@ -1182,6 +1602,20 @@ window.caramelSamples = {
       "duration": 3.2,
       "edits": 0,
       "first": 191,
+      "heard": "The bridge is closed, so take the road along the river."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 3.52,
+      "edits": 0,
+      "first": 184,
+      "heard": "The bridge is closed, so take the road along the river."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.52,
+      "edits": 0,
+      "first": 164,
       "heard": "The bridge is closed, so take the road along the river."
     },
     "personal": {
@@ -1223,6 +1657,20 @@ window.caramelSamples = {
       "first": 218,
       "heard": "the bridge is closed, so take the road along the river."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.36,
+      "edits": 0,
+      "first": 243,
+      "heard": "The bridge is closed. So take the road along the river."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.52,
+      "edits": 0,
+      "first": 125,
+      "heard": "The bridge is closed, so take the road along the river."
+    },
     "personal": {
       "closest": "emil",
       "duration": 3.2,
@@ -1260,6 +1708,20 @@ window.caramelSamples = {
       "duration": 2.88,
       "edits": 0,
       "first": 204,
+      "heard": "The bridge is closed, so take the road along the river."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.72,
+      "edits": 1,
+      "first": 153,
+      "heard": "The bridge is closed to take the road along the river."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 3.68,
+      "edits": 0,
+      "first": 123,
       "heard": "The bridge is closed, so take the road along the river."
     },
     "personal": {
@@ -1301,6 +1763,20 @@ window.caramelSamples = {
       "first": 194,
       "heard": "She paid for the ticket and slipped it into her pocket."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 2.72,
+      "edits": 2,
+      "first": 175,
+      "heard": "She paid for a ticket and slipped it in her pocket."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.4,
+      "edits": 0,
+      "first": 140,
+      "heard": "She paid for the ticket and slipped it into her pocket."
+    },
     "personal": {
       "closest": "ada",
       "duration": 3.2,
@@ -1340,6 +1816,20 @@ window.caramelSamples = {
       "first": 256,
       "heard": "She paid for the ticket and slipped it into her pocket."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.4,
+      "edits": 2,
+      "first": 161,
+      "heard": "if you paid for the ticket and slipped it into her pocket."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.04,
+      "edits": 0,
+      "first": 139,
+      "heard": "she paid for the ticket and slipped it into her pocket."
+    },
     "personal": {
       "closest": "emil",
       "duration": 2.56,
@@ -1377,6 +1867,20 @@ window.caramelSamples = {
       "duration": 3.52,
       "edits": 0,
       "first": 224,
+      "heard": "She paid for the ticket and slipped it into her pocket."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 150,
+      "heard": "She paid for the ticket and slipped it into her pocket."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 209,
       "heard": "She paid for the ticket and slipped it into her pocket."
     },
     "personal": {
@@ -1418,6 +1922,20 @@ window.caramelSamples = {
       "first": 196,
       "heard": "who put the ice cream in the fridge."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.08,
+      "edits": 0,
+      "first": 152,
+      "heard": "who put the ice cream in the fridge."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 1.92,
+      "edits": 0,
+      "first": 134,
+      "heard": "who put the ice cream in the fridge."
+    },
     "personal": {
       "closest": "ada",
       "duration": 1.92,
@@ -1455,6 +1973,20 @@ window.caramelSamples = {
       "duration": 2.4,
       "edits": 0,
       "first": 206,
+      "heard": "who put the ice cream in the fridge."
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.24,
+      "edits": 0,
+      "first": 153,
+      "heard": "who put the ice cream in the fridge."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 2.24,
+      "edits": 0,
+      "first": 123,
       "heard": "who put the ice cream in the fridge."
     },
     "personal": {
@@ -1496,6 +2028,20 @@ window.caramelSamples = {
       "first": 192,
       "heard": "who put the ice cream in the fridge."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.08,
+      "edits": 0,
+      "first": 192,
+      "heard": "who put the ice cream in the fridge."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.08,
+      "edits": 0,
+      "first": 122,
+      "heard": "who put the ice cream in the fridge."
+    },
     "personal": {
       "closest": "sage",
       "duration": 1.92,
@@ -1533,6 +2079,20 @@ window.caramelSamples = {
       "duration": 2.56,
       "edits": 1,
       "first": 187,
+      "heard": "The final score was 7-5."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 2.08,
+      "edits": 1,
+      "first": 273,
+      "heard": "The final score was 7-5."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.24,
+      "edits": 1,
+      "first": 159,
       "heard": "The final score was 7-5."
     },
     "personal": {
@@ -1574,6 +2134,20 @@ window.caramelSamples = {
       "first": 191,
       "heard": "The final score was 7-5."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.24,
+      "edits": 1,
+      "first": 206,
+      "heard": "The final score was 7-5."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 2.24,
+      "edits": 1,
+      "first": 124,
+      "heard": "The final score was 7-5."
+    },
     "personal": {
       "closest": "emil",
       "duration": 2.24,
@@ -1613,6 +2187,20 @@ window.caramelSamples = {
       "first": 179,
       "heard": "The final score was 7-5."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 3.04,
+      "edits": 1,
+      "first": 154,
+      "heard": "The final score was 7-5."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.2,
+      "edits": 2,
+      "first": 123,
+      "heard": "The final score is 7-5."
+    },
     "personal": {
       "closest": "sage",
       "duration": 2.08,
@@ -1650,6 +2238,20 @@ window.caramelSamples = {
       "duration": 1.44,
       "edits": 0,
       "first": 189,
+      "heard": "Tell me what happened."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 1.44,
+      "edits": 0,
+      "first": 157,
+      "heard": "Tell me what happened."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 1.44,
+      "edits": 0,
+      "first": 132,
       "heard": "Tell me what happened."
     },
     "personal": {
@@ -1691,6 +2293,20 @@ window.caramelSamples = {
       "first": 180,
       "heard": "Tell me what happened."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.24,
+      "edits": 0,
+      "first": 180,
+      "heard": "Tell me what happened."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 1.12,
+      "edits": 0,
+      "first": 209,
+      "heard": "Tell me what happened."
+    },
     "personal": {
       "closest": "emil",
       "duration": 1.44,
@@ -1728,6 +2344,20 @@ window.caramelSamples = {
       "duration": 1.44,
       "edits": 0,
       "first": 177,
+      "heard": "Tell me what happened."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 1.44,
+      "edits": 0,
+      "first": 222,
+      "heard": "Tell me what happened."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 1.44,
+      "edits": 0,
+      "first": 180,
       "heard": "Tell me what happened."
     },
     "personal": {
@@ -1769,6 +2399,20 @@ window.caramelSamples = {
       "first": 178,
       "heard": "I thought you were joking until I saw the pictures."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 161,
+      "heard": "I thought you were joking until I saw the pictures."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 125,
+      "heard": "I thought you were joking until I saw the pictures."
+    },
     "personal": {
       "closest": "ada",
       "duration": 2.56,
@@ -1806,6 +2450,20 @@ window.caramelSamples = {
       "duration": 2.56,
       "edits": 0,
       "first": 177,
+      "heard": "I thought you were joking until I saw the pictures."
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.4,
+      "edits": 0,
+      "first": 150,
+      "heard": "I thought you were joking until I saw the pictures."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 120,
       "heard": "I thought you were joking until I saw the pictures."
     },
     "personal": {
@@ -1847,6 +2505,20 @@ window.caramelSamples = {
       "first": 177,
       "heard": "I thought you were joking until I saw the pictures."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 154,
+      "heard": "I thought you were joking until I saw the pictures."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.4,
+      "edits": 0,
+      "first": 121,
+      "heard": "I thought you were joking until I saw the pictures."
+    },
     "personal": {
       "closest": "sage",
       "duration": 2.56,
@@ -1886,6 +2558,20 @@ window.caramelSamples = {
       "first": 185,
       "heard": "placed headphones on the desk and had pressed the silver button."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 250,
+      "heard": "Place the headphones on the desk and press the silver button."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 124,
+      "heard": "Place the headphones on the desk and press the silver button."
+    },
     "personal": {
       "closest": "ada",
       "duration": 2.88,
@@ -1923,6 +2609,20 @@ window.caramelSamples = {
       "duration": 2.72,
       "edits": 0,
       "first": 178,
+      "heard": "Place the headphones on the desk and press the silver button."
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 153,
+      "heard": "Place the headphones on the desk and press the silver button."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 157,
       "heard": "Place the headphones on the desk and press the silver button."
     },
     "personal": {
@@ -1964,6 +2664,20 @@ window.caramelSamples = {
       "first": 177,
       "heard": "The headphones on the desk and press the silver button."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 162,
+      "heard": "Place the headphones on the desk and press the silver button."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.56,
+      "edits": 0,
+      "first": 198,
+      "heard": "Place the headphones on the desk and press the silver button."
+    },
     "personal": {
       "closest": "sage",
       "duration": 3.36,
@@ -2001,6 +2715,20 @@ window.caramelSamples = {
       "duration": 3.68,
       "edits": 0,
       "first": 175,
+      "heard": "The package arrived just before noon. Nobody heard the truck."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 3.68,
+      "edits": 0,
+      "first": 311,
+      "heard": "The package arrived just before noon. Nobody heard the truck. . . . . . ."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 4.16,
+      "edits": 0,
+      "first": 199,
       "heard": "The package arrived just before noon. Nobody heard the truck."
     },
     "personal": {
@@ -2042,6 +2770,20 @@ window.caramelSamples = {
       "first": 182,
       "heard": "The package arrived just before noon. Nobody heard the truck."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 4.16,
+      "edits": 0,
+      "first": 151,
+      "heard": "The package arrived just before noon. Nobody heard the truck."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 4.32,
+      "edits": 1,
+      "first": 122,
+      "heard": "The package arrives just before noon. Nobody heard the truck."
+    },
     "personal": {
       "closest": "emil",
       "duration": 3.84,
@@ -2080,6 +2822,20 @@ window.caramelSamples = {
       "edits": 1,
       "first": 175,
       "heard": "The package arrived just before noon and nobody heard the truck."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 4.16,
+      "edits": 0,
+      "first": 158,
+      "heard": "The package arrived just before noon. Nobody heard the truck."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 4.16,
+      "edits": 0,
+      "first": 121,
+      "heard": "The package arrived just before noon. Nobody heard the truck."
     },
     "personal": {
       "closest": "sage",
@@ -2120,6 +2876,20 @@ window.caramelSamples = {
       "first": 234,
       "heard": "Let's meet at the corner of King Street and Park Road."
     },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 3.2,
+      "edits": 3,
+      "first": 273,
+      "heard": "That's me to the corner of King Street and Park Road."
+    },
+    "html-fast": {
+      "closest": "ada",
+      "duration": 2.88,
+      "edits": 4,
+      "first": 126,
+      "heard": "That's me to the corner of King Street at Park Road."
+    },
     "personal": {
       "closest": "ada",
       "duration": 2.56,
@@ -2157,6 +2927,20 @@ window.caramelSamples = {
       "duration": 2.72,
       "edits": 0,
       "first": 197,
+      "heard": "Let's meet at the corner of King Street and Park Road."
+    },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 1,
+      "first": 154,
+      "heard": "Let's meet at the corner of King Street in Park Road."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 152,
       "heard": "Let's meet at the corner of King Street and Park Road."
     },
     "personal": {
@@ -2198,6 +2982,20 @@ window.caramelSamples = {
       "first": 202,
       "heard": "Let's meet at the corner of King Street and Park Road."
     },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 3.36,
+      "edits": 0,
+      "first": 183,
+      "heard": "Let's meet at the corner of King Street and Park Road."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 182,
+      "heard": "Let's meet at the corner of King Street and Park Road."
+    },
     "personal": {
       "closest": "sage",
       "duration": 3.04,
@@ -2236,6 +3034,20 @@ window.caramelSamples = {
       "edits": 0,
       "first": 186,
       "heard": "Take a deep breath. We can start over whenever you like."
+    },
+    "html-detail": {
+      "closest": "ada",
+      "duration": 3.2,
+      "edits": 0,
+      "first": 175,
+      "heard": "Take a deep breath we can start over whenever you like."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.72,
+      "edits": 0,
+      "first": 145,
+      "heard": "take a deep breath, we can start over whenever you like."
     },
     "personal": {
       "closest": "ada",
@@ -2276,6 +3088,20 @@ window.caramelSamples = {
       "first": 218,
       "heard": "Take a deep breath, we can start over whenever you like."
     },
+    "html-detail": {
+      "closest": "emil",
+      "duration": 2.56,
+      "edits": 0,
+      "first": 148,
+      "heard": "Take a deep breath, we can start over whenever you like."
+    },
+    "html-fast": {
+      "closest": "emil",
+      "duration": 2.88,
+      "edits": 0,
+      "first": 125,
+      "heard": "Take a deep breath, we can start over whenever you like."
+    },
     "personal": {
       "closest": "emil",
       "duration": 3.36,
@@ -2314,6 +3140,20 @@ window.caramelSamples = {
       "edits": 0,
       "first": 212,
       "heard": "Take a deep breath, we can start over whenever you like."
+    },
+    "html-detail": {
+      "closest": "sage",
+      "duration": 2.56,
+      "edits": 0,
+      "first": 247,
+      "heard": "Take a deep breath, we can start over whenever you like."
+    },
+    "html-fast": {
+      "closest": "sage",
+      "duration": 2.56,
+      "edits": 0,
+      "first": 121,
+      "heard": "take a deep breath we can start over whenever you like."
     },
     "personal": {
       "closest": "sage",

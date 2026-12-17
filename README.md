@@ -1,20 +1,47 @@
-# Caramel-2 for llama.cpp
+# A voice in a PNG
 
-**Five seconds of speech in. An offline voice app out.** Record a line in your browser. It builds a private copy of Caramel-2 Desktop that speaks in that voice. Take just the two GGUF files and stock `llama-tts` or `llama-server` can use it too.
+**That orange pattern is the Captain’s voice.** Drop the original image into Caramel.html and write a sentence he’s never said. Your computer generates the speech, even offline.
 
-[**Build a voice →**](https://infinityscroll.github.io/caramel-2-gguf/make.html) · [Watch the 26-second demo](https://infinityscroll.github.io/caramel-2-gguf/#demo) · [Download Desktop](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip) · [Compare 300 clips](https://infinityscroll.github.io/caramel-2-gguf/#bench)
+[**Hear it in 8 seconds →**](https://infinityscroll.github.io/caramel-2-gguf/audio/captain-html.wav) · [Watch the 30-second demo](https://infinityscroll.github.io/caramel-2-gguf/#html) · [Get Caramel.html · 1.28 GB](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html) · [Get Captain.png · 98 kB](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Captain.png)
 
-[![Listen to the Captain recording and a new line spoken by stock llama.cpp](docs/cover.png)](https://infinityscroll.github.io/caramel-2-gguf/)
+<a href="https://infinityscroll.github.io/caramel-2-gguf/#html"><img src="docs/Captain.png" alt="Captain voice card. Its colored pixels hold 34 quantized speaker rows. Click for the demo." width="528"></a>
 
-> **[Hear the recording and the exported app →](https://infinityscroll.github.io/caramel-2-gguf/audio/browser-before-after.wav)**<br>
-> **In** · “Good evening, this is your captain speaking. We've just reached cruising altitude.”<br>
-> **Out** · “We will be landing in San Francisco in about ten minutes.”
+> **Recording** · “Good evening, this is your captain speaking. We’ve just reached cruising altitude.”<br>
+> **From the PNG** · “We will be landing in San Francisco in about ten minutes.”
 
-The [synthetic recording](voices/captain.wav) is 4.98 seconds long. Chrome ran the compiler offline. The [new line](docs/audio/browser-airport.wav) came from the extracted app with no WAV or reference encoder in its folder. [See how it works](builder/README.md).
+[Caramel-2 by Cloudy](https://github.com/naklecha/caramel-2) runs inside one HTML file. **The PNG stores the voice. The HTML contains the model.** Both work with the internet disconnected. This independent port also exports two GGUFs for stock [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/b13414/docs/multimodal/tts.md#voxcpm2).
 
-This independent port of [Caramel-2 by Cloudy](https://github.com/naklecha/caramel-2) uses the VoxCPM2 speech path in [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/b13414/docs/multimodal/tts.md#voxcpm2). It supports English speech, three starter voices, 48 kHz streaming and a local OpenAI-compatible speech API. The full pair is **957 MB**. The one-voice pair is **756 MB**.
+## Try it
 
-## Start talking
+1. Download [Caramel.html](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html) once. Open it in **desktop Chrome** with WebGPU and several GB of available memory. Press **Speak** for a first take. Three English voices are included.
+2. Save [Captain.png](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Captain.png) as a file. Drop it into the open studio or choose **Open voice PNG**. Confirm permission to use this synthetic example, click **Load voice** and give him a new line.
+3. For your own card, choose **New voice**, record 2–12 seconds or open an audio clip, then select **Build voice → Save PNG**. The built-in Captain sample lets you try this without a microphone.
+
+Only use voices with permission. Anyone with the PNG or the exported model can synthesize new speech in that voice. Keep it private. Avoid resizing or converting the image. If you already have the [Desktop ZIP](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip), [open it in the browser](https://infinityscroll.github.io/caramel-2-gguf/studio.html) to skip the large HTML download.
+
+| Keep | What it does |
+| --- | --- |
+| **Captain.png** · 98 kB for this sample | Moves a voice between studios. A normal image viewer will show the card. Caramel reads the pixels. |
+| **Captain.html** · 1.01 GB | Opens by itself and speaks new lines in one voice. Includes both models, omits the source audio and recorder. |
+| **Model files** · 756 MB for this voice | Gives `llama-tts` or `llama-server` a named speaker without the recording. |
+| **Save WAV** | Exports the take as 48 kHz mono PCM. |
+
+### Does the image really carry the voice?
+
+The 4.98-second [synthetic clip](voices/captain.wav) became 39,168 bytes of speaker data. A second offline Chrome process received the PNG and rebuilt the single-voice GGUFs byte for byte. A third opened the personal HTML. On the test Mac, the same line and seed produced **identical WAV files** in all three. Different GPUs can produce different audio.
+
+[Read the pixel format and repeat the test](web/README.md) · [Verify the release checksum](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html.sha256) · [Listen to all 420 takes](https://infinityscroll.github.io/caramel-2-gguf/#bench)
+
+### Go from PNG to llama.cpp
+
+The browser’s **Model files** button exports both GGUFs. Or, with [uv](https://docs.astral.sh/uv/) and [llama.cpp b13414](https://github.com/ggml-org/llama.cpp/releases/tag/b13414), run these commands beside the downloaded card. The first command fetches the two original GGUFs once, verifies them and fits the speaker on CPU.
+
+```sh
+uv run https://raw.githubusercontent.com/infinityscroll/caramel-2-gguf/v0.3.0/bake.py --voice captain=Captain.png --slim -o mine
+llama-tts -m mine/caramel-2-Q4_0.gguf -mm mine/mmproj-caramel-2-Q4_0.gguf --tts-voice captain -p "We have a seat by the window." --seed 42 -o seat.wav
+```
+
+## Run on CPU with Caramel Desktop
 
 **[Download Caramel-2 Desktop · 989 MB](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip)** · [SHA-256](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip.sha256) · [Platform test audio](bench/platforms.md)
 
@@ -50,7 +77,7 @@ Or [download caramel.py](https://github.com/infinityscroll/caramel-2-gguf/releas
 
 [![Local Caramel-2 editor after generating a line of speech](docs/studio.png)](https://infinityscroll.github.io/caramel-2-gguf/#run)
 
-The editor and speech server run on your computer. Leave the terminal open and use Ctrl+C to stop. The [listening page](https://infinityscroll.github.io/caramel-2-gguf/) plays published examples. The separate browser tool compiles a voice locally. The native app generates the audio.
+The editor and speech server run on your computer. Leave the terminal open and use Ctrl+C to stop. The [listening page](https://infinityscroll.github.io/caramel-2-gguf/) plays published examples. The separate [Desktop builder](builder/README.md) compiles a voice for native playback. Caramel.html can both compile and play the voice in your browser.
 
 ### Prefer a terminal?
 
@@ -83,12 +110,12 @@ In PowerShell, use `.\llama-tts.exe` if you run from the extracted folder. In a 
 
 ## Put your own voice inside the model
 
-The command-line compiler can package up to four speakers in the same model and optionally retain live reference support.
+The command-line compiler can package up to four speakers in the same model and optionally retain live reference support. Version 0.3 accepts original PNG voice cards alongside authorized audio recordings.
 
 Use 2–12 seconds of clean speech from **one consenting speaker**. The compiler runs locally on CPU. No transcript or training dataset is required. This example makes a smaller, fixed-voice model.
 
 ```sh
-uv run https://raw.githubusercontent.com/infinityscroll/caramel-2-gguf/v0.1.0/bake.py --voice pilot=pilot.wav --slim -o mine
+uv run https://raw.githubusercontent.com/infinityscroll/caramel-2-gguf/v0.3.0/bake.py --voice pilot=pilot.wav --slim -o mine
 ```
 
 In the same folder, run the editor against the new model.
@@ -131,7 +158,9 @@ For live audio use `"response_format":"pcm","stream_format":"audio"`. Read signe
 
 ## What does it cost?
 
-One warmed Apple M5 running the released GGUFs with llama.cpp b13414 and Metal. Each row is the same 20 short English prompts × 3 synthetic voices, one take each.
+**[Browser test](bench/html.md)** · Fast produced 173 seconds of speech in 112 seconds on one Apple M5. The median time to the first 160 ms of PCM inside the worker was 142 ms after warmup. Audio playback starts later. Whisper reported 11 word edits across 546 words. [Hear a miss](docs/samples/html-fast/19-ada.mp3).
+
+**Desktop test** · One warmed Apple M5 running the released GGUFs with llama.cpp b13414 and Metal. Each row is the same 20 short English prompts × 3 synthetic voices, one take each.
 
 | Conditioning | Flow steps | Median first 4 KiB of PCM | Audio / wall time | Whisper edits / 546 words |
 | --- | ---: | ---: | ---: | ---: |
@@ -147,7 +176,7 @@ A regular Caramel-2 conversion expects reference audio. `bake.py` encodes a reco
 
 **[Hear what the compiler changes](https://infinityscroll.github.io/caramel-2-gguf/#control)**. With only the voice embeddings, a speaker model picked the intended reference on 15/60 clips. With the correction, it picked 55/60. Whisper counted 12 versus 18 word edits. These are comparisons among four synthetic references. [Control experiment and raw audio](bench/control.md).
 
-The [browser experiment](bench/personal.md) used a separate one-voice export for each speaker. WeSpeaker chose the intended voice on 60/60 clips and Whisper counted seven edits in 546 words. These are machine scores on three synthetic voices. Try your own voice and listen for changes in tone or pronunciation.
+The [Desktop export experiment](bench/personal.md) used a separate one-voice export for each speaker. WeSpeaker chose the intended voice on 60/60 clips and Whisper counted seven edits in 546 words. These are machine scores on three synthetic voices. Try your own voice and listen for changes in tone or pronunciation.
 
 ### Things worth knowing
 

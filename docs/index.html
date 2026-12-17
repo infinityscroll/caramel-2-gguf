@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Caramel-2 GGUF · Give llama.cpp a voice</title>
-  <meta name="description" content="Compile five seconds of speech into an offline voice app in your browser. Run Caramel-2 in stock llama.cpp and compare 300 real takes.">
-  <meta property="og:title" content="Give llama.cpp a voice · Caramel-2 GGUF">
-  <meta property="og:description" content="Two GGUF files. A five-second recording. Hear a new line from an unmodified llama.cpp binary.">
+  <title>Caramel.html · Save a voice as a PNG</title>
+  <meta name="description" content="Drop a 98 kB PNG into one offline HTML file and make it speak. Caramel-2 runs locally in WebGPU and exports GGUFs for stock llama.cpp.">
+  <meta property="og:title" content="This PNG has a voice · Caramel.html">
+  <meta property="og:description" content="Five seconds of speech become a 98 kB image. Open the studio in desktop Chrome, drop the image in and write a new line.">
   <meta property="og:image" content="https://infinityscroll.github.io/caramel-2-gguf/cover.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
@@ -32,12 +32,13 @@
   <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7C5.6.7.5 5.9.5 12.3c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.1-1.2 3.1-1.2.7 1.6.3 2.8.2 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.1c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.8-10.9C23.5 5.9 18.4.7 12 .7Z"/></symbol>
 </svg>
-<a class="skip" href="#run">Skip to installation</a>
+<a class="skip" href="#html">Skip to the demo and download</a>
 <div class="page">
 <header class="top">
-  <a href="./" class="wordmark"><img src="mark.svg" alt="" width="37" height="37">Caramel-2 <span>GGUF</span></a>
+  <a href="./" class="wordmark"><img src="mark.svg" alt="" width="37" height="37">Caramel.html <span>v0.3</span></a>
   <nav aria-label="Main">
-    <a class="quiet" href="#run">Download</a>
+    <a class="quiet" href="#html">Demo</a>
+    <a class="quiet" href="#run">Desktop</a>
     <a class="quiet" href="#bench">Listening test</a>
     <a class="quiet" href="https://github.com/infinityscroll/caramel-2-gguf/blob/main/docs/method.md">Method <svg><use href="#up"/></svg></a>
     <a class="repo" href="https://github.com/infinityscroll/caramel-2-gguf"><svg><use href="#github"/></svg> GitHub</a>
@@ -46,16 +47,16 @@
 <main>
   <section class="hero" aria-label="Compare a recording to synthesized speech">
     <div class="intro">
-      <div class="kicker"><i></i> Offline text to speech</div>
-      <h1>Give llama.cpp<br>a <em>voice.<svg viewBox="0 0 220 17" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12C49 4 129 1 215 7C147 6 62 7 4 15Z"/></svg></em></h1>
-      <p class="lead">Turn five seconds of speech into an offline voice app. Your browser builds two GGUF files that let stock llama.cpp speak without the original recording.</p>
+      <div class="kicker"><i></i> Caramel-2 · Offline speech</div>
+      <h1>This PNG<br>has a <em>voice.<svg viewBox="0 0 220 17" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12C49 4 129 1 215 7C147 6 62 7 4 15Z"/></svg></em></h1>
+      <p class="lead">The Captain’s voice fits in a <a href="Captain.png" download>98 kB image</a>. Drop it into Caramel.html, type a new line and press Speak. The entire speech model runs on your computer.</p>
       <div class="ctas">
         <button id="hear" class="solid"><svg><use href="#play"/></svg><span>Play comparison</span></button>
-        <a class="outline" href="make.html">Build a voice <svg><use href="#up"/></svg></a>
+        <a class="outline" href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html">Get Caramel.html <svg><use href="#down"/></svg></a>
       </div>
-      <div class="platform">macOS <b>·</b> Windows <b>·</b> Linux <span></span> <a href="#run">Get the ZIP ↓</a></div>
+      <div class="platform">1.28 GB <b>·</b> Desktop Chrome <b>·</b> WebGPU <span></span> <a href="#html">30s demo ↓</a></div>
     </div>
-    <div class="deck" id="deck">
+    <div class="deck captain" id="deck">
       <div class="switcher" role="group" aria-label="Choose a sample voice">
         <button data-voice="captain" aria-pressed="true">Captain</button>
         <button data-voice="ada" aria-pressed="false">Ada</button>
@@ -63,6 +64,7 @@
         <button data-voice="sage" aria-pressed="false">Sage</button>
       </div>
       <button type="button" id="tape" aria-label="Play the Captain comparison">
+        <img id="voiceCard" src="Captain.png" alt="" width="1056" height="580">
         <span class="cassette" aria-hidden="true">
           <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
           <span class="label">
@@ -85,23 +87,49 @@
         <button id="toggle" aria-label="Play comparison"><svg><use href="#play"/></svg></button>
         <div class="trackbar">
           <div id="wave" aria-hidden="true"></div>
-          <input type="range" id="scrub" min="0" max="7.76" step="0.01" value="0" aria-label="Comparison playback position">
+          <input type="range" id="scrub" min="0" max="8.09" step="0.01" value="0" aria-label="Comparison playback position">
         </div>
         <time id="timer">0:00 / 0:08</time>
       </div>
       <div class="cuebar" role="group" aria-label="Play an individual clip">
         <button data-part="0"><b>A</b> Recording <span>4.98 s</span></button>
-        <button data-part="1"><b>B</b> Generated <span>2.56 s</span></button>
+        <button data-part="1"><b>B</b> Generated <span>2.88 s</span></button>
       </div>
       <p id="caption" aria-live="polite">“Good evening, this is your captain speaking. We've just reached cruising altitude.”</p>
-      <audio id="audio" preload="metadata" src="audio/captain-both.wav"></audio>
+      <audio id="audio" preload="metadata" src="audio/captain-html.wav"></audio>
     </div>
-    <noscript><p>Listen to the <a href="audio/captain-both.wav">source recording and the result</a>. Enable JavaScript for interactive controls.</p></noscript>
+    <noscript><p>Listen to the <a href="audio/captain-html.wav">source recording and the result</a>. Enable JavaScript for interactive controls.</p></noscript>
+  </section>
+  <section id="html" class="workshop">
+    <div>
+      <div class="kicker"><i></i> 30-second demo · No account</div>
+      <h2>Five seconds in.<br>One PNG out.</h2>
+      <p>Open <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html">Caramel.html</a> in desktop Chrome with WebGPU. Pick <strong>New voice</strong> and try the Captain sample or record 2–12 seconds with permission. Choose <strong>Build voice</strong> and <strong>Save PNG</strong>.</p>
+      <p>Drop that PNG into any copy of the studio. The colored bars hold the speaker data. The HTML holds the model. You can also save the two together as a standalone HTML file.</p>
+      <a class="outline" href="Captain.png" download>Save Captain.png <svg><use href="#down"/></svg></a>
+      <p class="note">The video speeds up both waits 6×. The speech plays at its original speed. <a href="audio/captain-html.wav">Hear both clips</a> · <a href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/web">How it works</a></p>
+    </div>
+    <video controls playsinline preload="none" width="1440" height="1330" aria-label="Turn the Captain recording into an image and hear a new line from a fresh browser" poster="card-demo.webp">
+      <source src="Caramel-html.mp4" type="video/mp4">
+      <track kind="captions" src="Caramel-html.vtt" srclang="en" label="English">
+      <a href="Caramel-html.mp4">Play the demo</a>
+    </video>
+  </section>
+  <section class="studioDownload">
+    <div>
+      <h3>One file. Works offline.</h3>
+      <p>English · Three starter voices · 48 kHz WAV · GGUF export</p>
+      <p>Allow several GB of free memory. Anyone with the PNG or personal HTML can reproduce that voice. Keep your files private.</p>
+    </div>
+    <div>
+      <a class="solid" href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html"><svg><use href="#down"/></svg> Caramel.html <small>1.28 GB</small></a>
+      <p><a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html.sha256">SHA-256</a> · <a href="studio.html">Use an existing Desktop ZIP</a></p>
+    </div>
   </section>
   <section id="demo" class="workshop">
     <div>
       <div class="kicker"><i></i> 26-second demo</div>
-      <h2>Your voice, built in.</h2>
+      <h2>Prefer a CPU?</h2>
       <p>Record a line, or try the Captain sample. Give the <a href="make.html">voice builder</a> the <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip">original Desktop ZIP</a>. It compiles a personal copy in this tab. You can disconnect before you record.</p>
       <p>Open the new app and type something you never recorded. Your voice is now a preset in the model. Anyone with the ZIP can use it, so keep it private.</p>
       <a class="outline" href="make.html">Open voice builder <svg><use href="#up"/></svg></a>
@@ -115,7 +143,7 @@
   </section>
   <section id="run" class="install">
     <div class="sectionTitle">
-      <h2>Run it locally.</h2>
+      <h2>Caramel Desktop.</h2>
       <a class="solid download" href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip"><svg><use href="#down"/></svg> Download ZIP <small>989 MB</small></a>
     </div>
     <p class="package">Extract the ZIP and open <code>Caramel.cmd</code> on Windows or <code>Caramel.command</code> on Apple Silicon. On Linux, run <code>sh Caramel.command</code>. The models, editor and offline voice builder are included. Keep the ZIP if you plan to build a voice. <a href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/desktop">Setup and checksum</a></p>
@@ -144,10 +172,10 @@
   </section>
   <section id="bench" class="experiment">
     <div class="sectionTitle">
-      <h2>Hear all 300 takes.</h2>
+      <h2>Hear all 420 takes.</h2>
       <a class="link" href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/bench">Results and method <svg><use href="#up"/></svg></a>
     </div>
-    <p>Pick a line and a speaker. Compare the original WAV method, the desktop presets, a personal ZIP and the control without speaker correction. Each uses the same seed. <button id="miss" class="textlink">Hear a stumble</button></p>
+    <p>Pick a line and a speaker. Compare two browser modes, the original WAV method, the desktop presets, a personal ZIP and the control without speaker correction. Each uses the same seed. <button id="miss" class="textlink">Hear a stumble</button></p>
     <div class="test">
       <div class="controls">
         <button id="back" class="icon" aria-label="Previous line"><svg><use href="#prev"/></svg></button>
@@ -168,7 +196,7 @@
       <p class="readback" aria-live="polite" id="readback">Play a take to see its automatic transcript.</p>
       <audio id="trial" preload="none"></audio>
     </div>
-    <p class="footnote">Recorded on one warmed Apple M5 using llama.cpp b13414 with Metal. First PCM measures the first 4 KiB received locally. Word edits compare Whisper’s transcript to the prompt. The recognizer can make mistakes too. Personal ZIP and control were recorded in separate sessions, so their timing is omitted. <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-300.zip">Download all 300 WAVs</a></p>
+    <p class="footnote">One Apple M5. First PCM measures the first 160 ms of audio ready inside the browser worker, or the first 4 KiB received from llama.cpp over localhost. These timings have different endpoints and exclude startup. ZIP and control timings are omitted. Whisper can mishear words. <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-300.zip">300 native WAVs</a> · <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel-120.zip">120 browser WAVs</a></p>
   </section>
   <section id="control" class="experiment">
     <div class="sectionTitle">

@@ -8,7 +8,7 @@ const titleCase = s => s[0].toUpperCase() + s.slice(1);
 const clock = sec => '0:' + String(Math.round(sec)).padStart(2,'0');
 const pairs = {
   captain: ['Good evening, this is your captain speaking. We’ve just reached cruising altitude.',
-            'Please look out the window. We are flying over the mountains.'],
+            'We will be landing in San Francisco in about ten minutes.'],
   preset: ['It was almost dark when we made it back to the house. The lights were still on upstairs.',
            'Would you like the directions on your phone?']
 };
@@ -71,7 +71,8 @@ function selectTape(name) {
   const data = window.tapes[name];
   audio.pause();
   trial.pause();
-  audio.src = 'audio/'+name+'-both.wav';
+  el('deck').classList.toggle('captain',name === 'captain');
+  audio.src = name === 'captain' ? 'audio/captain-html.wav' : 'audio/'+name+'-both.wav';
   el('writing').textContent = titleCase(name);
   tapeColours[name].forEach((c,i)=>el('deck').style.setProperty('--c'+(i+1),c));
   el('scrub').max = String(data.duration);
@@ -164,6 +165,8 @@ el('copy').addEventListener('click',async ()=>{
 });
 
 const modes = {
+  'html-fast':['HTML · Fast','WebGPU'],
+  'html-detail':['HTML · 10 steps','WebGPU'],
   reference:['Live WAV','10 steps'],
   baked:['Compiled','10 steps'],
   fast:['Fast','5 steps'],

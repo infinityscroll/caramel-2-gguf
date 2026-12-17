@@ -17,7 +17,9 @@ import json
 import math
 import os
 import re
+import struct
 import tempfile
+import zlib
 from pathlib import Path
 
 # Avoid oversubscribing CPUs with dozens of threads on the small matrix multiplies.
@@ -113,6 +115,73 @@ def transformer(model, x, *, local):
             gate = gate / (1 + np.exp(-gate))
         x = x + (gate * (h @ weight("ffn_up").T)) @ weight("ffn_down").T
     return rms(x, model("a.gen.enc.post_ln.weight" if local else "output_norm.weight"))
+
+
+class VoiceCard:
+    """Read original indexed PNGs from web/print.ts with a bounded decoder."""
+
+    def __init__(self, path):
+        with Path(path).open("rb") as src:
+            data = src.read(2 * 1024 * 1024 + 1)
+        if len(data) > 2 * 1024 * 1024 or data[:8] != b"\x89PNG\r\n\x1a\n":
+            raise ValueError("Expected a small PNG voice card.")
+        at = 8
+        chunks = {}
+        for expected in (b"IHDR", b"PLTE", b"IDAT", b"IEND"):
+            length = int.from_bytes(data[at : at + 4], "big")
+            end = at + 8 + length
+            if (
+                end + 4 > len(data)
+                or data[at + 4 : at + 8] != expected
+                or zlib.crc32(data[at + 4 : end]) != int.from_bytes(data[end : end + 4], "big")
+            ):
+                raise ValueError("Use an unmodified PNG exported by Caramel.html.")
+            chunks[expected] = data[at + 8 : end]
+            at = end + 4
+        if (
+            at != len(data)
+            or chunks[b"IEND"]
+            or chunks[b"IHDR"] != struct.pack(">IIBBBBB", 1056, 580, 8, 3, 0, 0, 0)
+        ):
+            raise ValueError("Invalid card dimensions or format.")
+        ink = bytes([v for i in range(16) for v in (8 + 4 * i, 12 + 3 * i, 13 + 2 * i)])
+        orange = bytes([v for i in range(16) for v in (192 + 4 * i, 38 + 9 * i, 4 + 6 * i)])
+        if not chunks[b"PLTE"].startswith(ink + orange) or len(chunks[b"PLTE"]) != 480:
+            raise ValueError("Invalid card colors.")
+        size = 1057 * 580
+        inflater = zlib.decompressobj()
+        try:
+            raw = inflater.decompress(chunks[b"IDAT"], size + 1)
+        except zlib.error as e:
+            raise ValueError("Damaged PNG stream.") from e
+        if len(raw) != size or not inflater.eof or inflater.unused_data:
+            raise ValueError("Invalid card data length.")
+        image = np.frombuffer(raw, dtype=np.uint8).reshape(580, 1057)
+        stripe = image[233:425, 49:1009]
+        if image[:, 0].any() or stripe.max() >= 32:
+            raise ValueError("Unsupported PNG filter or invalid color.")
+        pixels = stripe.reshape(192, 80, 12).transpose(1, 0, 2).reshape(80, 2304) & 15
+        packed = pixels[:, ::2] | (pixels[:, 1::2] << 4)
+        header = packed[0].tobytes()
+        n, k = header[24:26]
+        if header[:24] != b"CARAMEL136404103ff96fcec" or not 15 <= n <= 77 or not 1 <= k <= 24:
+            raise ValueError("Invalid speaker card header.")
+        name = header[26 : 26 + k]
+        if not re.fullmatch(rb"[a-z][a-z0-9_-]{0,23}", name) or name in (
+            b"reference",
+            b"ada",
+            b"emil",
+            b"sage",
+        ):
+            raise ValueError("Invalid speaker card name.")
+        rows = packed[1 + (np.arange(n) * 79 + n - 1) // n]
+        if hashlib.sha256(header[:50] + rows.tobytes()).digest() != header[50:82]:
+            raise ValueError("Voice card checksum mismatch.")
+        scale = rows.view("<u2")[:, ::9] & 0x7FFF
+        if (scale > 0x5000).any():
+            raise ValueError("Voice card exceeds the supported scale range.")
+        self.rows = rows
+        self.name = name.decode("ascii")
 
 
 def read_clip(path):
@@ -340,13 +409,19 @@ def assemble(backbone, projector, voices, epsilon, ridge):
     lengths = {}
     packed, rows = [], []
     for name, wav in voices.items():
-        print(f"Encoding {name}", flush=True)
-        states = encode(projector, wav)
-        prefix = np.vstack([boundaries[:1], states, boundaries[1:]])
-        data = g.quants.quantize(prefix, emb_type)
+        if isinstance(wav, VoiceCard):
+            if emb_type != Q.Q4_0 or backbone.value("caramel.pair_id") != "36404103ff96fcec":
+                raise ValueError("PNG imports require the original Q4_0 model pair.")
+            print(f"Using the encoded rows of {wav.name} as {name}", flush=True)
+            data = wav.rows
+        else:
+            print(f"Encoding {name}", flush=True)
+            states = encode(projector, wav)
+            prefix = np.vstack([boundaries[:1], states, boundaries[1:]])
+            data = g.quants.quantize(prefix, emb_type)
         packed.append(data)
         rows.append(g.quants.dequantize(data, emb_type).astype("f4"))
-        lengths[name] = len(prefix)
+        lengths[name] = len(data)
     print("Fitting the speaker rows and protecting text and generated audio", flush=True)
     h, text = contexts(backbone, rows, CALIBRATION)
     x = np.vstack([prefix[1:-1] for prefix in rows])
@@ -535,7 +610,7 @@ def run(args):
             raise ValueError("Use a unique lowercase name like --voice ada=ada.wav. 'reference' is reserved.")
         voices[name] = Path(file)
         if not voices[name].is_file():
-            raise ValueError(f"Missing audio file {file}")
+            raise ValueError(f"Missing recording or voice card {file}")
     if not 1 <= len(voices) <= 4:
         raise ValueError("Choose one to four voices.")
     if args.output.exists():
@@ -544,7 +619,10 @@ def run(args):
         raise ValueError("Supply both -m and -mm or neither.")
     if not (0 < args.epsilon <= 100 and 0 < args.ridge <= 100):
         raise ValueError("Both regularizers must be positive and no larger than 100.")
-    audio = {name: read_clip(path) for name, path in voices.items()}
+    audio = {
+        name: VoiceCard(path) if path.suffix.lower() == ".png" else read_clip(path)
+        for name, path in voices.items()
+    }
     if not args.model:
         args.model, args.mmproj = [download(args.cache, item, args.offline) for item in WEIGHTS]
     m = Model(args.model, "minicpm")
@@ -579,7 +657,7 @@ def main():
         action="append",
         required=True,
         metavar="NAME=CLIP",
-        help="Repeat for each voice. First is default. Use only audio you have permission to use.",
+        help="An audio file or original Caramel PNG. First is default. Only use voices with permission.",
     )
     ap.add_argument("-o", "--output", type=Path, required=True)
     ap.add_argument(

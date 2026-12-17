@@ -241,3 +241,22 @@ footer svg{width:13px}
 @media(max-width:900px){.workshop{grid-template-columns:1fr;gap:24px}.workshop p{max-width:670px}.workshop video{max-width:640px;justify-self:center}}
 @media(max-width:725px){.workshop{padding:37px 0}.workshop p{font-size:15px}.workshop h2{margin:12px 0 18px}.workshop a.outline{margin-top:3px}}
 @media(max-width:365px){.ctas{gap:7px}.ctas .solid,.ctas .outline{padding:0 9px;min-width:0;gap:6px}.platform{gap:5px}.take small{font-size:10px}}
+.lead a,.studioDownload p a{color:var(--ink);text-underline-offset:3px;text-decoration-color:#8a8677}
+#tape{perspective:1150px}
+#voiceCard{width:100%;height:auto;position:absolute;top:6%;left:0;background:#f6f3e6;border-radius:2cqw;border:1px solid #c5bfb0;backface-visibility:hidden;box-shadow:0 3px #c7c0ae,0 5px 2px #25201b20,0 3cqw 5cqw -2cqw #3d250c47;transform:rotateY(180deg);transition:transform .5s ease;z-index:4}
+.cassette{backface-visibility:hidden;transition:transform .5s ease}
+.deck.captain:not(.playing) #tape .cassette{transform:rotateY(-180deg)}
+.deck.captain:not(.playing) #voiceCard{transform:rotate(-3deg)}
+.deck.captain:not(.playing) #tape:hover #voiceCard{transform:rotate(-.9deg)translateY(-4px)}
+.studioDownload{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--hair);padding:34px 0 40px;gap:42px}
+.studioDownload h3{font-size:23px;margin:0}
+.studioDownload p{font-size:14px;line-height:1.5;color:var(--muted);margin:7px 0 0;max-width:560px}
+.studioDownload>div:nth-child(2){flex-shrink:0;text-align:center}
+.studioDownload>div:nth-child(2) p{font-size:13px;margin-top:12px}
+.studioDownload .solid{width:100%;text-decoration:none}
+.studioDownload small{font-weight:500}
+@media(max-width:900px){.platform{flex-wrap:wrap}.studioDownload{align-items:start;flex-direction:column;gap:18px}}
+@media(max-width:420px){.platform span{display:none}.platform a{margin-left:6px}.ctas .outline,.ctas .solid{padding:0 12px;min-width:0;font-size:13px;gap:6px}}
+@media(max-width:355px){.ctas .outline svg{display:none}.ctas .outline,.ctas .solid{padding:0 9px;font-size:12px}.platform{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#voiceCard,.cassette{transition:none}}
+@media(max-width:365px){.wordmark span{display:none}}

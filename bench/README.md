@@ -2,7 +2,7 @@
 
 [Listen to the full gallery](https://infinityscroll.github.io/caramel-2-gguf/#bench) · [Download the original 180 WAVs and scores](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-180.zip)
 
-The gallery includes these 180 takes plus two separate tests. [Speaker correction](control.md) contributes 60 uncorrected takes, and [browser exports](personal.md) contribute another 60. [Download all 300 WAVs and scores](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-300.zip).
+The gallery has **420 takes**. It includes [120 WebGPU takes](html.md) plus 300 native results. The 300 include the original 180 and two additional tests. [Speaker correction](control.md) contributes 60 uncorrected takes, and [browser exports](personal.md) contribute another 60. [Download the 300 native WAVs and scores](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-300.zip).
 
 **Median time to the first 4,096 bytes dropped from 727 to 291 ms** when a short recording traveled inside the weights. Both runs used the same quantized pair, words, speakers, seeds, ten flow steps and the same running server. Automatic readback found a small cost in word accuracy and speaker matching on these examples.
 

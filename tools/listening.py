@@ -19,11 +19,13 @@ def preview(voice):
     a = subprocess.check_output(
         ["ffmpeg", "-nostdin", "-v", "error", "-i", src, "-ar", str(RATE), "-ac", "1", "-f", "s16le", "-"]
     )
-    with wave.open(str(OUTPUT / (voice + ".wav")), "rb") as f:
+    generated = "html-airport.wav" if voice == "captain" else voice + ".wav"
+    with wave.open(str(OUTPUT / generated), "rb") as f:
         assert (f.getnchannels(), f.getframerate(), f.getsampwidth()) == (1, RATE, 2)
         b = f.readframes(f.getnframes())
     pcm = a + bytes(GAP * 2) + b
-    with wave.open(str(OUTPUT / (voice + "-both.wav")), "wb") as f:
+    filename = "captain-html.wav" if voice == "captain" else voice + "-both.wav"
+    with wave.open(str(OUTPUT / filename), "wb") as f:
         f.setparams((1, 2, RATE, 0, "NONE", "uncompressed"))
         f.writeframes(pcm)
     data = array.array("h", pcm)
