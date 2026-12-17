@@ -1,0 +1,16 @@
+Caramel.html · Local voice studio
+https://github.com/infinityscroll/caramel-2-gguf
+
+This file includes modified Caramel-2 model weights by Cloudy, distilled from OpenBMB VoxCPM2. The independent GGUF port includes a voice fitting algorithm, modified tokenizer, fitted speaker weights, and AudioVAE encoder and decoder from OpenBMB's VoxCPM2 via hahihula's Apache-2.0 conversion. The personal export retains the decoder only. Retain all notices and credit Cloudy when redistributing. The included speaker models allow reproduction of the speaker. Use only with permission.
+
+The WebGPU kernels and architecture are adapted from Stanislav Khromov's Caramel-2 WebGPU port under Apache-2.0, via Caramel Cast. The GGUF loader, quantized weight mapping, virtual voice prompts, time embedding, streaming playback and single-document packaging have been adapted for this distribution. The random sampler follows Apple MLX and the original WebGPU implementation. The GGUF layout follows llama.cpp. Geist is supplied under the SIL Open Font License.
+
+Model and data sources
+https://github.com/naklecha/caramel-2/tree/f44268ee688ffb1d857c65905e0e35a5e5dd30f8
+https://huggingface.co/naklecha/caramel-2/tree/c9d3330b16626cbbf49339387c67386326aed792
+https://github.com/OpenBMB/VoxCPM
+https://huggingface.co/hahihula/VoxCPM2-audiovae-safetensors/tree/59de0ef6fe3fe0e1fcc196e043aea6220cf458b9
+https://github.com/khromov/caramel-2/tree/9bcd107931088d0be417b184c663a8b213ebb095/webgpu
+https://github.com/infinityscroll/caramel-cast
+https://github.com/ggml-org/llama.cpp/tree/b13414
+https://huggingface.co/hexgrad/Kokoro-82M (synthetic demo recordings in the studio)

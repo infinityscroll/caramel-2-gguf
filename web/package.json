@@ -1,0 +1,21 @@
+{
+  "name": "caramel-html",
+  "private": true,
+  "version": "0.3.0",
+  "description": "Local, single-file Caramel-2 voice studio and GGUF player",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {"node": ">=22.18.0"},
+  "scripts": {
+    "compile": "tsc --noEmit && sh bundle.sh",
+    "test": "node --test test.mjs",
+    "format": "prettier --write *.ts gpu/*.ts *.mjs theme.css"
+  },
+  "devDependencies": {
+    "@webgpu/types": "0.1.74",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3"
+  }
+}

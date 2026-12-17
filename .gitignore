@@ -24,3 +24,7 @@ dist/
 caramel-models/
 .caramel/
 !docs/systems/*.wav
+web/bundle/
+node_modules/
+web/Caramel.html
+web/out/

@@ -32,3 +32,10 @@ jobs:
           export ZIG="$(python -c 'import ziglang, pathlib; print(pathlib.Path(ziglang.__file__).parent / "zig")')"
           sh builder/build.sh
           python builder/package.py --check
+      - name: Rebuild the single-file studio and test the card format
+        working-directory: web
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run compile
+          npm test
+          python assemble.py --check

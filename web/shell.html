@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; font-src data:; media-src blob: data:; img-src data: blob:; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; child-src blob:">
+<title>Caramel.html · Offline voice studio</title>
+<link rel="icon" href="data:image/svg+xml;base64,__LOGO__">
+<style>__STYLE__</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.6 4.8a1.6 1.6 0 0 1 2.42-1.38l12 7.2a1.6 1.6 0 0 1 0 2.76l-12 7.2A1.6 1.6 0 0 1 5.6 19.2z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.5" stroke-linecap="square"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
+ <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M4.5 10v1a7.5 7.5 0 0 0 15 0v-1M12 19v3M8 22h8"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="add" viewBox="0 0 24 24"><path d="M12 4v16 M4 12h16"/></symbol>
+ <symbol id="repeat" viewBox="0 0 24 24"><path d="M4 3v6h6M4 9a8.5 8.5 0 1 1 0 7"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+ <symbol id="examples" viewBox="0 0 24 24"><path d="M3 6h2c4 0 7 12 12 12h4m-4-4 4 4-4 4M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-4-4 4 4-4 4"/></symbol>
+ <symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<div class="app">
+<header><h1><img src="data:image/svg+xml;base64,__LOGO__" width="38" height="38" alt=""><b id="brand">Caramel</b><span>.html</span></h1>
+<div class="right"><span class="status" id="status"><i></i><span id="power">Opening</span></span><button class="text" id="info">About</button></div></header>
+<main>
+<div id="intro" class="panel" hidden>
+ <div class="label">Local studio · English</div>
+ <h2>Open your voice studio<span>.</span></h2>
+ <p>Already have the original Caramel-2 Desktop ZIP? Drop it here to use the model in this tab. No extraction, launcher or uploads.</p>
+ <div class="row"><button class="key primary" id="chooseZip">Choose Desktop ZIP <svg><use href="#next"/></svg></button><input id="desktop" type="file" hidden accept=".zip,application/zip"></div>
+ <p>Starting fresh? <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.3.0/Caramel.html">Download Caramel.html · 1.28 GB</a> instead. That file already contains the model. Open it directly in desktop Chrome or Edge with WebGPU.</p>
+</div>
+<section class="instrument" aria-label="Voice synthesizer" id="instrument">
+ <div class="row strip"><div class="label">Voice <span id="channel"></span></div><div class="row"><button id="openCard" class="text" disabled>Open voice PNG</button><input id="importFile" type="file" accept=".png,image/png" hidden><div class="grille"></div></div></div>
+ <div class="voices">
+  <div id="voices" role="group" aria-label="Choose a voice"></div>
+  <button id="newVoice" class="key new" disabled><svg><use href="#add"/></svg><span>New voice</span></button>
+ </div>
+ <div class="row" id="personal" hidden><span>Only in this tab until saved.</span>
+  <div class="row"><button id="erase" class="text">Remove</button><button class="text emphasis" id="saveCard">Save PNG <svg><use href="#down"/></svg></button><button class="text emphasis" id="exportVoice">Save <span id="myFile">voice.html</span> <svg><use href="#down"/></svg></button></div>
+ </div>
+ <div class="screen">
+  <div class="row strip"><label for="line" class="label">Text to speak</label><div class="row counters"><span id="count" class="mono">0 / 400</span><button class="text" id="example"><svg><use href="#examples"/></svg>Example</button></div></div>
+  <textarea id="line" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="400" rows="3" aria-label="Text to speak" placeholder="Type a sentence here…">I’m an HTML file. Everything you need to hear my voice is inside this one page.</textarea>
+  <div class="visual"><canvas id="scope" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Playback position" disabled></div>
+  <div class="row strip readouts"><div class="row"><span class="dot"></span><span id="message" role="status">Reading the model</span></div><span id="time" class="mono">0.00 s</span></div>
+ </div>
+ <div class="row bottom">
+  <fieldset id="modes" aria-label="Generation quality"><button id="fast" aria-pressed="true" title="Six flow evaluations">Fast</button><button id="detail" aria-pressed="false" title="Ten flow steps">10 steps</button></fieldset>
+  <div class="row buttons">
+   <button class="key" id="replay" disabled aria-label="Replay" title="Replay"><svg><use href="#repeat"/></svg></button>
+   <a class="key" id="wav" aria-disabled="true" download><svg><use href="#down"/></svg>Save WAV</a>
+   <button class="key primary" id="speak" disabled><svg><use href="#play"/></svg><span>Speak</span><kbd id="shortcut">⌘ ↵</kbd></button>
+  </div>
+ </div>
+ <div id="loading"><progress value="0" max="1" aria-label="Model loading"></progress></div>
+</section>
+<div role="alert" id="error" class="error"></div>
+<div class="row foot" id="foot"><span id="footnote">English · 48 kHz · Caramel-2 by <a href="https://cloudy.so" target="_blank" rel="noopener">Cloudy</a></span><button class="text" id="model" disabled>Model files <svg><use href="#down"/></svg></button></div>
+<noscript>Enable JavaScript and WebGPU in a recent desktop browser to synthesize speech.</noscript>
+</main>
+</div>
+<dialog id="capture" aria-labelledby="createTitle">
+ <div class="row strip"><span class="label">On this device · 2–12 seconds</span><button class="x" aria-label="Close recorder"><svg><use href="#close"/></svg></button></div>
+ <h2 id="createTitle">Add a voice<span>.</span></h2>
+ <p id="suggestion">Read a short line at a natural pace. Try “Good morning. I saved you a seat by the window so you could see the mountains.”</p>
+ <div class="recorder">
+  <div class="row strip"><strong id="clipName">Ready to record</strong><span id="duration" class="mono">0.0 s</span></div>
+  <audio id="preview" controls hidden preload="metadata"></audio>
+  <div class="row inputActions"><button id="record" class="key"><svg><use href="#mic"/></svg><span>Record</span></button><button id="choose" class="key">Open audio</button><input type="file" id="clip" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.webm" hidden></div>
+ </div>
+ <div class="trim" id="trim" hidden><label>Start <output id="left"></output><input id="from" type="range" min="0" max="1" step="0.01"></label><label>End <output id="right"></output><input id="to" type="range" min="0" max="1" step="0.01"></label></div>
+ <button class="text" id="sample">Try the 5-second Captain sample <svg><use href="#next"/></svg></button>
+ <div class="field"><label for="name">Voice name</label><input id="name" type="text" spellcheck="false" autocomplete="off" maxlength="24" autocapitalize="none" placeholder="pilot" value="pilot"></div>
+ <label class="permission"><input type="checkbox" id="agree"><span>I have permission to use this voice and will keep its files private.</span></label>
+ <p id="fixture" hidden>Using the built-in synthetic recording. No microphone needed.</p>
+ <p id="replace" hidden>Adding a voice replaces your last custom voice in this tab. Save it first if you want to keep it.</p>
+ <div id="clipError" role="alert" class="error"></div>
+ <button id="build" class="key primary wide" disabled>Build voice <svg><use href="#next"/></svg></button>
+ <p class="small">Audio stays on this device. Anyone with the exported file can reproduce the voice.</p>
+</dialog>
+<dialog id="cardPrompt" aria-labelledby="cardName">
+ <div class="row strip"><div class="label">Voice card · PNG</div><button class="x" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <h2 id="cardName">Voice card</h2>
+ <img id="incoming" class="cardImage" alt="Incoming voice card">
+ <p id="replaceCard" hidden>This will replace your custom voice in this tab. Save the current voice first if you want to keep it.</p>
+ <label class="permission"><input type="checkbox" id="cardConsent"><span>I have permission to use this voice.</span></label>
+ <button id="restore" class="key primary wide" disabled>Load voice <svg><use href="#next"/></svg></button>
+ <p class="small">The colored bars contain the voice data. The printed name and image cannot prove who made it.</p>
+</dialog>
+<dialog id="work" aria-labelledby="busyTitle">
+ <div class="label">Working offline</div>
+ <h2 id="busyTitle">Building your voice</h2><p id="stage" role="status">Getting ready</p><progress id="bar" value="0" max="1"></progress>
+ <p id="elapsed" class="small">Keep this tab open.</p>
+</dialog>
+<dialog id="files" aria-labelledby="fileTitle">
+ <div class="row strip"><div class="label" id="fileLabel">Offline app</div><button class="x" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <h2 id="fileTitle">Voice files</h2>
+ <img id="printed" class="cardImage" hidden alt="Your voice card"><p id="explain"></p><div id="links"></div>
+ <p class="small">Anyone with these files can synthesize speech in the included voices. Only share a voice with its speaker’s permission. Keep the licenses and Cloudy credit with the files.</p>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+ <div class="row strip"><div class="label">Caramel-2 · GGUF · v0.3.0</div><button class="x" aria-label="Close info"><svg><use href="#close"/></svg></button></div>
+ <h2 id="aboutTitle">One file. All local<span>.</span></h2>
+ <p>Type an English sentence and press <b>Speak</b>. Each new take uses a different seed. Replay keeps the last take. Save WAV writes 48 kHz mono audio.</p>
+ <p id="guide">Use <b>New voice</b> for a recording you have permission to use. Keep the voice as a small <b>PNG</b> to drop back into this studio. Save a personal <b>HTML</b> for a self-contained copy that speaks in one voice. Anyone with either file can reproduce the voice.</p>
+ <p>WebGPU runs the speech model on this device. Fast uses a six-evaluation sampler. The other setting uses ten flow steps. Words can change or sound unclear. Listen before sharing. Spoken previews can play during generation. The saved WAV uses the full recording for loudness adjustment.</p>
+ <p>Use a desktop browser with hardware acceleration and several GB of free memory. Audio and text stay on this device. The links below open external sites only when you click them.</p>
+ <p>Based on <a href="https://github.com/naklecha/caramel-2" target="_blank" rel="noopener">Caramel-2 by Cloudy</a>, the <a href="https://github.com/khromov/caramel-2/tree/9bcd107931088d0be417b184c663a8b213ebb095/webgpu" target="_blank" rel="noopener">WebGPU port by Stanislav Khromov</a> and Caramel Cast. <a href="https://github.com/infinityscroll/caramel-2-gguf" target="_blank" rel="noopener">Source and benchmarks</a></p>
+ <div class="row strip"><button id="credits" class="text">Save notices and licenses <svg><use href="#down"/></svg></button><span class="mono" id="pair"></span></div>
+</dialog>
+<script type="text/plain" id="thirdParty">__LICENSES__</script>
+<script type="text/plain" id="engine">__WORKER__</script>
+<script>__APP__</script>
