@@ -39,7 +39,7 @@ Start with the live demo. [Give Otis a line](https://infinityscroll.github.io/ca
 | [Pocket.png](docs/cards/Pocket.png) · 82 kB | 88-byte voice profile in its QR | The player’s 1.51 MB Pocket model and shared decoder on CPU |
 | Your private Caramel PNG | A reusable speaker prompt in the colored pixels | Choose Pocket for a robot version on CPU or Caramel-2 for full synthesis |
 
-**Natural** offers ten English presets from [KittenTTS 2 Nano](https://huggingface.co/KittenML/kitten-tts-2-nano). Each additional voice needs less than 0.5 MB after the shared files are cached. [How the browser runs it](web/natural/).
+**Natural** offers ten English presets from [KittenTTS 2 Nano](https://huggingface.co/KittenML/kitten-tts-2-nano). Each additional voice needs less than 0.5 MB after the shared files are cached. Reusing the speech engine cut the median time to hear a short line after switching voices from 2.51 s to 0.63 s on one M5 Mac in Chrome. [Measurements and code](web/natural/#switching-speakers).
 
 **Instant** is a pair of small English models trained on synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. Each PNG stores 745,776 bytes of model parameters. Expect an electronic sound and occasional pronunciation errors. The [voice training recipe](web/lite/training/README.md), [decoder](web/lite/README.md) and [actual per-line scores](web/lite/eval) are public. The self-contained [Voice.svg demo](https://infinityscroll.github.io/caramel-2-gguf/Voice.mp4) uses the separate 179,545-parameter TinyVoice.
 

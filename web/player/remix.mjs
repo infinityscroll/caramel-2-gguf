@@ -14,7 +14,7 @@ async function run(name) {
 	const b = await engine.launch({ channel: name === 'chrome' ? 'chrome' : undefined });
 	const c = await b.newContext({ acceptDownloads: true, viewport: { width: 1366, height: 890 } });
 	const p = await c.newPage();
-	p.setDefaultTimeout(30000);
+	p.setDefaultTimeout(new URL(base).protocol === 'https:' ? 150000 : 30000);
 	const dest = (k) => join(out, name + '-' + k);
 	const status = () => p.textContent('#report'),
 		log = (...a) => console.log(name, ...a);

@@ -33,6 +33,7 @@ Start `new Worker('natural.js')` on the same origin as the site. Send one comman
 
 - `{kind:'load'}` loads every voice from `./natural/`. The optional `base` changes the same-origin directory. The optional `voice` selects a single lowercase voice ID. The worker posts `progress` events and a `ready` message with `voices`, `total` and `cached`. Cache storage is optional.
 - `{kind:'speak',voice:'iris',text:'Give this picture a voice.'}` emits `audio` with mono float32 `pcm`, `sampleRate` of 24,000, `ms` of generation time and `words` with start and end times in seconds. Optional `rate` ranges from 0.65 to 1.5.
+- `{kind:'style',voice:'iris',table}` adds a speaker to a running worker. Pass the compressed Iris table as an ArrayBuffer. After the worker verifies the digest, it replies with `ready` and the loaded speaker IDs. This keeps the existing dictionary, WASM module and inference session alive.
 - `{kind:'cancel'}` aborts pending downloads. Terminate the worker to interrupt a running CPU inference immediately. Start a new worker for the next request. Worker failures emit `error` with a `message`.
 
 Preset IDs are `eleanor`, `martha`, `serena`, `iris`, `grace`, `edith`, `otis`, `vincent`, `max` and `danny`. See [the upstream voice descriptions](KITTEN.md).
@@ -44,6 +45,19 @@ For a portable export, `exportAssets('max',signal)` in `assets.ts` returns a map
 English pronunciation uses the model's 124,915-entry CMU-to-Misaki dictionary. The local frontend expands numbers, punctuation and common abbreviations. Unknown terms are spelled out. Names, ambiguous words and non-English text can be mispronounced. Long passages are divided into phrases. Applications should use short lines for quick playback.
 
 On an Apple M5 Mac, the single-threaded worker generated “This picture can say any words you give it” as a 3.375-second Iris clip in 1.14 seconds on Chrome 159, 1.11 seconds on Firefox 162 and 1.04 seconds on WebKit 27.2 after loading. These measurements exclude download and initialization. A narrow viewport on desktop does not measure phone performance. The stochastic decoder can vary slightly between runs. The tests check the waveform and timestamps without assuming identical sample hashes.
+
+### Switching speakers
+
+The main player now keeps the ONNX session, engine and dictionary alive across speaker changes. It loads and verifies one additional style table. The initial cold start still has to create the session.
+
+On an Apple M5 in Chrome 159.0.8154.59 over a loopback server, the median across twelve switches went from **2,509.5 ms to 628.5 ms**. The test times a click on Speak through WAV availability for “Give me a new line.” Both passes begin in a fresh browser. Each pass visits all ten voices and ends with cached switches offline. The cold start and final unchanged-speaker control are excluded from the median. This measures the interface and initialization cost on one computer. It says little about long-form generation or a cold mobile connection.
+
+| Take | Initial | Iris | Otis | Eleanor | Martha | Serena | Grace | Edith | Vincent | Max | Danny | Iris offline | Max offline | Repeat Max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [First implementation](https://github.com/infinityscroll/caramel-2-gguf/commit/0308c9ec148761eeb17d15888f38a9b1a7d797b5) in ms | 2771 | 2461 | 2541 | 2508 | 2478 | 2510 | 2526 | 2495 | 2509 | 2593 | 2560 | 2442 | 2644 | 747 |
+| Reused session in ms | 2743 | 610 | 666 | 629 | 628 | 628 | 660 | 628 | 626 | 743 | 677 | 611 | 760 | 748 |
+
+Run `node web/natural/switch.mjs http://127.0.0.1:8000/` from the repository root against a local server for `docs`. Set `BROWSER=firefox` or `BROWSER=webkit` for other engines. Set `TAKES` to a directory to keep audio, PNG and SVG samples. To compare against the older build, point the same test at a server for its `docs` with `BASELINE=1` to allow worker restarts. All fourteen pairs had equal sample counts and zero-offset PCM cosine similarities above 0.9988 in this run.
 
 ## Redistribution
 

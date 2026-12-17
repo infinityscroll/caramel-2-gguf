@@ -1,9 +1,10 @@
 import * as ort from './ort.wasm.bundle.min.mjs';
-import { loadAssets, voices, type Assets } from './assets';
+import { loadAssets, verify, voices, type Assets } from './assets';
 import { phrases } from './english';
 
 type Load = { kind: 'load'; base?: string; assets?: Assets; voice?: string };
 type Speak = { kind: 'speak'; voice: string; text: string; rate?: number };
+type Style = { kind: 'style'; voice: string; table: ArrayBuffer };
 const sampleRate = 24000;
 const send = (data: unknown, transfer: Transferable[] = []) => self.postMessage(data, { transfer });
 
@@ -103,7 +104,7 @@ async function speak(engine: Engine, job: Speak, signal: AbortSignal) {
 
 let engine: Engine | undefined;
 let active: AbortController | undefined;
-self.onmessage = async ({ data: job }: MessageEvent<Load | Speak | { kind: 'cancel' }>) => {
+self.onmessage = async ({ data: job }: MessageEvent<Load | Speak | Style | { kind: 'cancel' }>) => {
 	if (job.kind === 'cancel') {
 		active?.abort();
 		return;
@@ -125,6 +126,13 @@ self.onmessage = async ({ data: job }: MessageEvent<Load | Speak | { kind: 'canc
 				total: engine.total,
 				voices: [...engine.styles.keys()],
 			});
+		} else if (job.kind === 'style') {
+			if (!engine || !voices.includes(job.voice) || !(job.table instanceof ArrayBuffer))
+				throw Error('Load a Natural voice first.');
+			const data = await verify(job.voice + '.bin', new Uint8Array(job.table), signal);
+			signal.throwIfAborted();
+			engine.styles.set(job.voice, new Float32Array(data.buffer, 0, 510 * 256));
+			send({ type: 'ready', cached: false, voices: [...engine.styles.keys()] });
 		} else if (job.kind === 'speak') {
 			if (!engine) throw Error('Load a Natural voice before playing it.');
 			await speak(engine, job, signal);

@@ -14,7 +14,12 @@ export const naturalBytes = bytesFor();
 
 // The file path, independent expanded size and digest are part of the trusted
 // worker. Do not use a manifest, URLs or JavaScript supplied by a voice image.
-async function readExact(stream: ReadableStream<Uint8Array>, limit: number, signal: AbortSignal) {
+async function readExact(
+	stream: ReadableStream<Uint8Array>,
+	limit: number,
+	signal: AbortSignal,
+	received?: (bytes: number) => void,
+) {
 	const reader = stream.getReader();
 	const data = new Uint8Array(limit);
 	let pos = 0;
@@ -26,6 +31,7 @@ async function readExact(stream: ReadableStream<Uint8Array>, limit: number, sign
 			if (pos + next.value.byteLength > limit) throw Error('Natural voice file exceeds its size limit.');
 			data.set(next.value, pos);
 			pos += next.value.byteLength;
+			received?.(pos);
 		}
 	} finally {
 		await reader.cancel().catch(() => {});
@@ -45,7 +51,13 @@ export async function verify(name: string, packed: Uint8Array<ArrayBuffer>, sign
 	return bytes;
 }
 
-async function remote(name: string, url: URL, cache: Cache | undefined, signal: AbortSignal) {
+async function remote(
+	name: string,
+	url: URL,
+	cache: Cache | undefined,
+	signal: AbortSignal,
+	received?: (bytes: number) => void,
+) {
 	const hit = await cache?.match(url).catch(() => undefined);
 	if (hit?.body) {
 		try {
@@ -69,7 +81,7 @@ async function remote(name: string, url: URL, cache: Cache | undefined, signal: 
 				referrerPolicy: 'no-referrer',
 			});
 			if (!response.ok || !response.body) throw Error('HTTP ' + response.status + ' loading ' + name);
-			const packed = await readExact(response.body, files[name].size + 65536, active);
+			const packed = await readExact(response.body, files[name].size + 65536, active, received);
 			const raw = await verify(name, packed, active);
 			let cached = false;
 			if (cache) {
@@ -87,6 +99,35 @@ async function remote(name: string, url: URL, cache: Cache | undefined, signal: 
 			await new Promise((resolve) => setTimeout(resolve, 400));
 		}
 	}
+}
+
+// Keep the verified shared pack in memory while swapping just one table.
+// The caller retains the previous pack until the next table passes verification.
+export async function withVoice(
+	current: Assets,
+	voice: string,
+	image: Assets | undefined,
+	signal: AbortSignal,
+) {
+	const name = voice + '.bin';
+	if (!voices.includes(voice)) throw Error('Choose an available Natural voice.');
+	const next: Assets = {};
+	for (const key of shared) next[key] = current[key];
+	if (image && Object.hasOwn(image, name)) {
+		await verify(name, new Uint8Array(image[name]), signal);
+		next[name] = image[name];
+	} else {
+		const url = new URL('./natural/' + name, self.location.href);
+		let cache: Cache | undefined;
+		try {
+			cache = await caches.open(CACHE);
+		} catch {
+			/* CacheStorage is optional. */
+		}
+		const part = await remote(name, url, cache, signal);
+		next[name] = part.packed.slice().buffer;
+	}
+	return next;
 }
 
 // On the packaged path, only in-memory files are used. A missing file is a
@@ -120,6 +161,18 @@ export async function loadAssets(
 		}
 	}
 	progress(0, total);
+	// Report bytes as they arrive. Parallel fetches and retry attempts must
+	// not count any part twice. Reserve the final step for verified bytes.
+	const received = new Map<string, number>();
+	let last = 0;
+	function downloaded(name: string, size: number) {
+		received.set(name, Math.min(files[name].packed - 1, size));
+		const done = loaded + [...received.values()].reduce((a, b) => a + b, 0);
+		if (done - last >= 65536) {
+			progress(done, total);
+			last = done;
+		}
+	}
 	const stop = new AbortController();
 	const active = AbortSignal.any([signal, stop.signal]);
 	async function next() {
@@ -137,14 +190,16 @@ export async function loadAssets(
 				bytes[name] = await verify(name, new Uint8Array(localFiles[name]), active);
 				if (keepPacked) local[name] = localFiles[name];
 			} else {
-				const part = await remote(name, new URL(name, root!), cache, active);
+				const part = await remote(name, new URL(name, root!), cache, active, (n) => downloaded(name, n));
 				bytes[name] = part.raw;
 				if (keepPacked) local[name] = part.packed.slice().buffer;
 				if (!part.cached) cached = false;
 			}
 			active.throwIfAborted();
+			received.delete(name);
 			loaded += files[name].packed;
-			progress(loaded, total);
+			last = Math.max(last, loaded + [...received.values()].reduce((a, b) => a + b, 0));
+			progress(last, total);
 		}
 	}
 	try {

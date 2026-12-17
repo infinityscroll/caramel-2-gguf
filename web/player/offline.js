@@ -57,7 +57,9 @@ self.addEventListener('fetch', (event) => {
 			const cache = await caches.open(name).catch(() => null);
 			const hit = await cache?.match(key);
 			if (hit) return hit;
-			const res = await fetch(req);
+			// A missing file may have changed in the new version. Revalidate it
+			// so an old HTTP cache entry cannot reintroduce an obsolete worker.
+			const res = await fetch(req, { cache: 'no-cache' });
 			if (cache && res.status === 200 && res.type === 'basic' && !res.redirected) {
 				// A failed quota write must not prevent playback.
 				try {

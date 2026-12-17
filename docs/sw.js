@@ -2,9 +2,9 @@
 // Public demo voices and decoders are cached on use. The GPU loader has
 // its own validated, content-addressed cache. No user inputs go in either.
 const prefix = 'caramel-voice-png-static-';
-const name = prefix + '514f4702f2eef246';
+const name = prefix + 'ebed5031d4399329';
 const core = ['index.html', 'player.js', 'post.css', 'mark.svg', 'fonts/geist.woff2'];
-const revisions = {"natural.js":"5286b65bb7a67246890a4672cf06b9eee6b743c934c4114c6acc090738594276","player.js":"9d6830efa557e5831e3445773809ba6894e54b53d87b382a7f35fd93c543666f","instant.js":"ec7f4a8da247f05b52ab898b2098ee589a4f7ea982eba0d80bf72e8ace341bd2","recorder.js":"d89e127e371c6ecc36a656d0cdb3d63f8da1fdfd0af345c553f2fb1fc6abed9a","encode.js":"5018e6cdcb55aeb34f41cdb0a66c373da1babc320e296a8e18a432c58d4de3c4","caramel.js":"ba68d240c6697bf33d3c6d88db61ac2d7dfc2b539f151c21518adedb18673119","pocket.js":"42756b49fa4817a2c01e4a13587068f3a3eb103d806d85f09bc3922d7a324906","index.html":"c0d009992e9fc729f1c597220b749eb1658598d6fa77a1f4f541f2e7f98a29e9","post.css":"f740957d3545c11a11d5288006d1f126e2c2d30b03c4b35ed7a8ade50fe7f1a3","mark.svg":"4bd45e23662fb8206d63d5df16c2f1e90e5410e6e94e14ed2e509c6c7b08e1b0","fonts/geist.woff2":"19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1","Voice.svg":"acf33ef96cac95976197ed241a28f909e28c46d1365fde7e0bd32d29dd1eafae","rows.bin":"65d1a4d52e7693dd510dd318a107bfc6252997b860686c347784b100f549ce8d","transfer.bin":"ba6708fd8bb96bc28d7103f4b84d48e9e87641d982aada2dd164318342ca60b8","Pocket.txt":"66314e621577fd7d638246e21aab1dc5ae7c43e01c33c0b2985463fccc66fe8a","Natural.txt":"c22abb74ff3d39b30ab0941cd43ffaf19dc05cd05bc8e981fd11512dccc0e4a0","Captain.png":"edc3d74602842e477224776bacdd95e0a3fe133c955bf5e1946d6b8e81b3bf9b","cards/Ada.png":"cc63785f80be9efe49183dbf7a80f458b3d2a144ddb91b8c02f810a2b635dd9a","cards/Captain.png":"cf304c91aa0eb9f6293a0ac03c82978006e4ec6b18881453649ef6094cbae53b","cards/Ada.svg":"b61488b5ca80b70d8b6bea9d66c735aecab81997af62202aeec81c73ec52dabf","cards/Captain.svg":"2a3177c41046a4f392871cda735aa8a3d9d38535f87c7b5ffce53f8f0bfff7f4"};
+const revisions = {"natural.js":"e4c3d8c00ca3f82223409a1e37e8fa2961f7ca2a219bfc4fbe038b7c5cef39f1","player.js":"aa2509e5ac2bb82614e3bb4630f32095fb910c30543ee66bbc66da33137b8722","instant.js":"ec7f4a8da247f05b52ab898b2098ee589a4f7ea982eba0d80bf72e8ace341bd2","recorder.js":"d89e127e371c6ecc36a656d0cdb3d63f8da1fdfd0af345c553f2fb1fc6abed9a","encode.js":"5018e6cdcb55aeb34f41cdb0a66c373da1babc320e296a8e18a432c58d4de3c4","caramel.js":"ba68d240c6697bf33d3c6d88db61ac2d7dfc2b539f151c21518adedb18673119","pocket.js":"fdd27d8e82f6a665a30d107780289d285a17b6236c1435119086929a6028307c","index.html":"c0d009992e9fc729f1c597220b749eb1658598d6fa77a1f4f541f2e7f98a29e9","post.css":"f740957d3545c11a11d5288006d1f126e2c2d30b03c4b35ed7a8ade50fe7f1a3","mark.svg":"4bd45e23662fb8206d63d5df16c2f1e90e5410e6e94e14ed2e509c6c7b08e1b0","fonts/geist.woff2":"19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1","Voice.svg":"acf33ef96cac95976197ed241a28f909e28c46d1365fde7e0bd32d29dd1eafae","rows.bin":"65d1a4d52e7693dd510dd318a107bfc6252997b860686c347784b100f549ce8d","transfer.bin":"ba6708fd8bb96bc28d7103f4b84d48e9e87641d982aada2dd164318342ca60b8","Pocket.txt":"66314e621577fd7d638246e21aab1dc5ae7c43e01c33c0b2985463fccc66fe8a","Natural.txt":"8418e9cb60db56bd03c92aa4e6fbafee8ae9a9ff0a7d145408a36389c0973675","Captain.png":"edc3d74602842e477224776bacdd95e0a3fe133c955bf5e1946d6b8e81b3bf9b","cards/Ada.png":"cc63785f80be9efe49183dbf7a80f458b3d2a144ddb91b8c02f810a2b635dd9a","cards/Captain.png":"cf304c91aa0eb9f6293a0ac03c82978006e4ec6b18881453649ef6094cbae53b","cards/Ada.svg":"b61488b5ca80b70d8b6bea9d66c735aecab81997af62202aeec81c73ec52dabf","cards/Captain.svg":"2a3177c41046a4f392871cda735aa8a3d9d38535f87c7b5ffce53f8f0bfff7f4"};
 const base = self.registration.scope;
 const allowed = new Set(Object.keys(revisions).map((file) => new URL(file, base).href));
 
@@ -57,7 +57,9 @@ self.addEventListener('fetch', (event) => {
 			const cache = await caches.open(name).catch(() => null);
 			const hit = await cache?.match(key);
 			if (hit) return hit;
-			const res = await fetch(req);
+			// A missing file may have changed in the new version. Revalidate it
+			// so an old HTTP cache entry cannot reintroduce an obsolete worker.
+			const res = await fetch(req, { cache: 'no-cache' });
 			if (cache && res.status === 200 && res.type === 'basic' && !res.redirected) {
 				// A failed quota write must not prevent playback.
 				try {

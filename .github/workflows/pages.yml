@@ -40,6 +40,7 @@ jobs:
           node web/player/extract.mjs
           node web/lite/test.cjs
           python3 web/picture/make.py --voice all --check
+          node web/natural/check.mjs docs chrome
       - name: Recover pinned GGUF weights and build browser shards
         run: |
           mkdir -p build/originals

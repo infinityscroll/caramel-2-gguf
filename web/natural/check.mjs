@@ -170,15 +170,25 @@ async function test(name) {
 				if (!error.message.includes('Missing packed file')) throw error;
 			}
 			const ready = await run({ kind: 'load', assets }, Object.values(assets));
+			try {
+				await run({ kind: 'style', voice: 'max', table: binary(other) });
+				throw Error('Accepted the wrong replacement table');
+			} catch (error) {
+				if (!error.message.includes('SHA-256')) throw error;
+			}
+			const switched = await run({ kind: 'style', voice: 'iris', table: binary(other) });
+			const changed = await run({ kind: 'speak', voice: 'iris', text: 'Give this picture a voice.' });
 			const audio = await run({
 				kind: 'speak',
 				voice: 'max',
 				text: 'The bridge is closed. Take the road along the river.',
 			});
 			end();
-			return { ready, audio };
+			return { ready, audio, switched, changed };
 		});
 		assert.deepEqual(embedded.ready.voices, ['max']);
+		assert.deepEqual(embedded.switched.voices, ['max', 'iris']);
+		assert.equal(embedded.changed.seconds, first.seconds);
 		assert.equal(embedded.audio.words.length, 10);
 		assert.equal(fetched.length, before);
 		console.log(

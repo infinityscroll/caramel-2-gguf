@@ -1,6 +1,14 @@
 import { CACHE } from '../live/download';
 import groups from '../live/model.generated.json';
-import { loadAssets, type Assets, CACHE as naturalCache, namesFor, files } from '../natural/assets';
+import {
+	loadAssets,
+	withVoice,
+	type Assets,
+	CACHE as naturalCache,
+	namesFor,
+	files,
+	shared as common,
+} from '../natural/assets';
 import type { VoicePrint } from '../card';
 const shared = groups.shared.parts;
 const playback = shared.concat(groups.renderer.parts);
@@ -105,7 +113,9 @@ export const engines = {
 		return namesFor(voice).reduce(
 			(sum, name) =>
 				sum +
-				((name !== 'runtime.bin' && image?.[name]) || present.has(studioURL + name)
+				((current && common.includes(name)) ||
+				(name !== 'runtime.bin' && image?.[name]) ||
+				present.has(studioURL + name)
 					? 0
 					: files[name].packed),
 			0,
@@ -113,12 +123,20 @@ export const engines = {
 	},
 	async assets(voice: string, image: Assets | undefined, report: Report, signal: AbortSignal) {
 		if (current?.voice === voice) return current.assets;
+		const label = voice[0].toUpperCase() + voice.slice(1);
+		if (current) {
+			report('Opening ' + label + '…', 0.5);
+			const assets = await withVoice(current.assets, voice, image, signal);
+			signal.throwIfAborted();
+			current = { voice, assets };
+			return assets;
+		}
 		const model = await loadAssets(
 			{ voice, image },
 			signal,
 			(done, total) => {
 				report(
-					'Preparing ' + voice + ' · ' + Math.round((done * 100) / total) + '%',
+					'Preparing ' + label + ' · ' + Math.floor((done * 100) / total) + '%',
 					(done / total) * 0.8,
 				);
 			},
@@ -138,8 +156,13 @@ export const engines = {
 		if (!studio.ready || prepared !== voice) {
 			const assets = await this.assets(voice, image, report, signal);
 			signal.throwIfAborted();
-			studio.close();
-			await studio.run('ready', { kind: 'load', voice, assets }, report);
+			if (studio.ready) {
+				await studio.run('ready', { kind: 'style', voice, table: assets[voice + '.bin'] }, report);
+			} else {
+				const prepare = (_: string, part = 0) => report('Starting the speech engine…', 0.8 + part * 0.2);
+				prepare('');
+				await studio.run('ready', { kind: 'load', voice, assets }, prepare);
+			}
 			signal.throwIfAborted();
 			prepared = voice;
 		}

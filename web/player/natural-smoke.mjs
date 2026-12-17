@@ -38,7 +38,7 @@ async function run(name) {
 	mkdirSync(dir, { recursive: true });
 	const errors = [];
 	const watch = (p) => {
-		p.setDefaultTimeout(45000);
+		p.setDefaultTimeout(new URL(root).protocol === 'https:' ? 150000 : 45000);
 		p.on('pageerror', (e) => errors.push(e.message));
 		p.on('console', (m) => {
 			if (m.type() === 'error') console.error(name, m.text().slice(0, 160));
