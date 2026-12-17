@@ -4,7 +4,7 @@
 
 [![Play the recording and the new line in the listening demo](docs/cover.png)](https://infinityscroll.github.io/caramel-2-gguf/)
 
-[**Hear the pilot experiment →**](https://infinityscroll.github.io/caramel-2-gguf/)  ·  [Download both GGUFs](https://github.com/infinityscroll/caramel-2-gguf/releases/latest)  ·  [Compare all 180 takes](https://infinityscroll.github.io/caramel-2-gguf/#bench)  ·  [How it works](docs/method.md)
+[**Hear the pilot experiment →**](https://infinityscroll.github.io/caramel-2-gguf/)  ·  [Download the desktop ZIP](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip)  ·  [Compare all 180 takes](https://infinityscroll.github.io/caramel-2-gguf/#bench)  ·  [How it works](docs/method.md)
 
 > **Input** · [A 5-second synthetic recording](voices/captain.wav) — “Good evening, this is your captain speaking. We've just reached cruising altitude.”
 >
@@ -13,6 +13,20 @@
 This is an independent port of [Caramel-2 by Cloudy](https://github.com/naklecha/caramel-2), distilled from OpenBMB's VoxCPM2. English speech, three starter voices, a voice compiler and an OpenAI-compatible speech API. The full pair is **957 MB**. No account, Python packages or GPU needed for inference.
 
 ## Start talking
+
+**[Download Caramel-2 Desktop · 989 MB](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip)** · [SHA-256](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip.sha256) · [Platform test audio](bench/platforms.md)
+
+Extract the ZIP fully. It contains the editor, both models and the official llama.cpp speech binaries. It works offline, including the first launch.
+
+| Computer | Start the editor |
+| --- | --- |
+| Windows x64 or ARM64 | Double-click `Caramel.cmd` |
+| Mac with Apple Silicon | Double-click `Caramel.command` |
+| Ubuntu x64 or ARM64 | Run `sh Caramel.command` from the extracted folder |
+
+The editor opens at [127.0.0.1:8172](http://127.0.0.1:8172/). Keep the terminal open. Type a line, pick a voice and press **Speak**. Use **Save WAV** to keep the result. You can also open a text file or choose **Use a WAV** for a new voice. The launchers are unsigned. If a managed device blocks them, keep its protections in place and use an approved runtime. [Package details](desktop/README.md)
+
+### Or run one command
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this in an empty folder. It's the same command in PowerShell and a Unix shell.
 
@@ -37,7 +51,7 @@ python caramel.py --offline --reference my-voice.wav "I saved you a seat by the 
 python caramel.py --offline --serve --port 8080
 ```
 
-The last command serves the API and editor without opening a browser. `--cpu` disables GPU offload. `--bin-dir PATH` uses your own extracted llama.cpp build. `--cache DIR` changes the download location. Run `python caramel.py --help` for the full list. The first example writes `speech.wav` and picks a new filename on repeat.
+The last command serves the API and editor without opening a browser. For a fully extracted desktop ZIP you can also point `--model-dir` at its `models` folder and `--bin-dir` at your architecture under `runtime`. `--cpu` disables GPU offload. `--bin-dir PATH` uses your own extracted llama.cpp build. `--cache DIR` changes the download location. Run `python caramel.py --help` for the full list. The first example writes `speech.wav` and picks a new filename on repeat.
 
 ### Already have llama.cpp?
 
@@ -78,7 +92,7 @@ llama-tts -m mine/caramel-2-Q4_0.gguf -mm mine/mmproj-caramel-2-Q4_0.gguf --tts-
 
 ## Give an existing app a local speech API
 
-Start `python caramel.py --serve`, or start the unmodified server yourself.
+The desktop ZIP already serves this API on **port 8172**. Replace 8080 below with 8172 if you opened the ZIP. For port 8080, start `python caramel.py --serve` or start the unmodified server yourself.
 
 ```sh
 llama-server -m caramel-2-Q4_0.gguf -mm mmproj-caramel-2-Q4_0.gguf --host 127.0.0.1 --port 8080 --cors-origins localhost -np 1 -c 2048 -a caramel-2
@@ -110,6 +124,8 @@ This measures a local HTTP stream after warmup. It excludes downloading, loading
 ## How the trick works
 
 A regular Caramel-2 conversion expects reference audio. `bake.py` encodes a recording into 160 ms patches, stores them as extra token embeddings and makes `voice` select them through the GGUF's TTS template. Text tokens take a different path through the residual model. A constrained least-squares correction approximates the missing audio signal while protecting the subspace used by generated frames. No llama.cpp patch or training loop. [Derivation, implementation and limitations](docs/method.md).
+
+**[Hear what the compiler changes](https://infinityscroll.github.io/caramel-2-gguf/#control)**. With only the voice embeddings, a speaker model picked the intended reference on 15/60 clips. With the correction, it picked 55/60. Whisper counted 12 versus 18 word edits. These are comparisons among four synthetic references. [Control experiment and raw audio](bench/control.md).
 
 ### Things worth knowing
 

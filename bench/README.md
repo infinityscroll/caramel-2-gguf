@@ -10,6 +10,8 @@
 | [Preset, 10 steps](baked.json) | 60 | 164.48 s | 133.957 s | 1.228× | 290.88 ms | 18/546 | 9/60 | 55/60 | 0.4949 |
 | [Preset, 5 steps](fast.json) | 60 | 172.00 s | 85.805 s | 2.005× | 190.13 ms | 25/546 | 14/60 | 58/60 | 0.4567 |
 
+A [separate control](control.md) switches off the compiler's fusion correction and keeps the same speaker token rows. This helps distinguish voice preservation from word accuracy.
+
 ## Method
 
 Apple M5, 24 GB, macOS 26.6.2 arm64, unmodified [llama.cpp b13414](https://github.com/ggml-org/llama.cpp/releases/tag/b13414), Metal, five CPU threads, context 2,048, one slot. [Twenty short English texts](lines.txt), three synthetic references, one take per combination. The 48 calibration sentences in the compiler exclude these prompts. Voices were selected during development. No human listening panel, real-person speaker study or randomized interleaving was conducted.
@@ -48,5 +50,7 @@ python bench/pack.py build --site build/listen --zip build/recordings.zip
 The final command uses FFmpeg with libmp3lame to write 80 kb/s web previews. The ZIP contains the unmodified WAVs and score files. To inspect the published data without running a model, unzip the release archive and compare its reports with the three JSON files here.
 
 ## Platform checks
+
+[Listen to the 15 CPU outputs and inspect the runner results](platforms.md). All five platforms passed.
 
 [The release workflow](../.github/workflows/release.yml) uses official archives and the same two public files. [smoke.py](../tools/smoke.py) verifies SHA-256, disables GPU offload, renders one WAV through `llama-tts`, serves the editor and requests both a named preset and live reference through `llama-server`. It checks rate, duration and signal energy. These checks alone cannot tell whether words sound right. The workflow attaches the generated audio for inspection.

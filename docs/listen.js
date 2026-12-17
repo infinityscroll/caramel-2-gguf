@@ -231,3 +231,9 @@ el('miss').addEventListener('click',()=>{
   el('prompt').scrollIntoView({block:'center'});
 });
 refresh();
+
+document.addEventListener('play',event=>{
+  for(const player of all('audio')){
+    if(player !== event.target && !player.paused) player.pause();
+  }
+},true);

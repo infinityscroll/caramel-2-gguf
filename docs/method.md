@@ -62,6 +62,8 @@ E = Dᵀ (A Kᵀ + λ I)⁻¹ A
 
 We use linear solves with `ε = 0.03` and `λ = 1.25`. The edit has rank at most the number of voice positions before storage rounding. The active fusion weight is F16 by default. The corrections share capacity across voices, so baking one speaker and baking a group including that same speaker need not sound identical.
 
+**Does this step help?** With only the speaker token rows, WeSpeaker chose the intended voice in 15/60 clips. With this correction it did so in 55/60. Whisper counted 12 and 18 word edits respectively. [Hear the six-clip comparison](https://infinityscroll.github.io/caramel-2-gguf/#control) and [reproduce the control](../bench/control.md).
+
 These are local constraints on one projection. The [paired experiment](../bench/README.md) compares baked prompts to attaching the original clip on the same released pair. It does not compare with a different checkpoint or establish perceptual equivalence.
 
 ## Rebuild the release

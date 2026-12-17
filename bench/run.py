@@ -62,7 +62,7 @@ def summarize(rows):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--port", type=int, default=8080)
-    p.add_argument("--mode", choices=("baked", "reference", "plain"), default="baked")
+    p.add_argument("--mode", choices=("baked", "reference", "plain", "rows-only"), default="baked")
     p.add_argument("--lines", type=Path, default=ROOT / "lines.txt")
     p.add_argument("--limit", type=int)
     p.add_argument("--steps", type=int, default=10)
@@ -81,7 +81,7 @@ def main():
     conn.close()
     args.output.mkdir(parents=True, exist_ok=False)
     refs = {}
-    if args.mode != "baked":
+    if args.mode in ("reference", "plain"):
         for v in args.voices:
             wav = ROOT.parent / "voices" / f"{v}.wav"
             refs[v] = base64.b64encode(wav.read_bytes()).decode("ascii")
@@ -96,7 +96,7 @@ def main():
             flow_steps=args.steps,
             cfg_scale=args.cfg,
         )
-        if args.mode == "baked":
+        if args.mode in ("baked", "rows-only"):
             body["voice"] = speaker
         else:
             body["speaker_ref_b64"] = refs[speaker]

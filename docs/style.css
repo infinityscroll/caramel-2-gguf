@@ -215,3 +215,18 @@ footer svg{width:13px}
   .direct a{padding:8px 6px;gap:4px}.direct small{font-size:10px}h1{font-size:12vw}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}#tape:hover .cassette{transform:rotate(2.3deg)}}
+
+.download{height:47px;font-size:15px}
+.download small{font:12px var(--mono)}
+.package{max-width:800px;color:var(--muted);font-size:16px;line-height:1.65;letter-spacing:-.009em}
+.package code{font:14px var(--mono);color:var(--ink)}
+.package a{color:var(--ink);white-space:nowrap}
+.install h3{font-size:20px;line-height:1.25;font-weight:590;letter-spacing:-.03em;margin:30px 0 14px}
+@media(max-width:725px){.install .sectionTitle{gap:17px}.package{font-size:15px}.download{padding:0 17px;height:43px;min-width:0;font-size:14px;gap:8px}.package code{font-size:13px}}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:23px 0}
+.pair>div{min-width:0;background:#fffdf8;border:1px solid #dbd9d0;border-radius:16px;padding:21px 24px}
+.pair h3{font-weight:600;letter-spacing:-.032em;font-size:20px;margin:0}
+.pair audio{width:100%;display:block;margin:18px 0 12px;height:45px}
+.pair small{color:var(--muted)}
+@media(max-width:725px){.pair{grid-template-columns:1fr}.pair>div{padding:16px}.pair h3{font-size:17px}}

@@ -23,3 +23,4 @@ dist/
 !docs/audio/*.wav
 caramel-models/
 .caramel/
+!docs/systems/*.wav

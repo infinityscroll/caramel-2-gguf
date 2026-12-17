@@ -1,0 +1,172 @@
+{
+  "macos-arm64": {
+    "version": "version: 1.2.0-dev (build 13414, commit ce8635e3e)\nbuilt with AppleClang 21.0.0.21000101 for Darwin arm64",
+    "system": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "expected": {
+      "cli": "The train leaves in ten minutes.",
+      "server": "I saved you a seat by the window.",
+      "reference": "Please look out the window. We are flying over the mountains."
+    },
+    "cli": {
+      "duration": 1.92,
+      "rate": 48000,
+      "rms": 0.09195,
+      "file": "macos-arm64-cli.wav",
+      "sha256": "20fd5c21a252ea04577b02d635041c34949020343d01f4b41e38c8b889b1d2f4",
+      "asr": "The train leaves in 10 minutes."
+    },
+    "server": {
+      "duration": 1.92,
+      "rate": 48000,
+      "rms": 0.07506,
+      "file": "macos-arm64-server.wav",
+      "sha256": "01b0026d08b25831f282bf865ff55e4dd9dd614a5a555e8a5c4531fd5508563c",
+      "asr": "I saved you a seat by the window."
+    },
+    "reference": {
+      "duration": 2.72,
+      "rate": 48000,
+      "rms": 0.10868,
+      "file": "macos-arm64-reference.wav",
+      "sha256": "1d47ee4d0ce3d8cc56d00880b528145604db4737febeffce11d5c7166cbf27d0",
+      "asr": "Please look out the window, we are flying over the mountains."
+    }
+  },
+  "ubuntu-arm64": {
+    "version": "version: 1.2.0-dev (build 13414, commit ce8635e3e)\nbuilt with GNU 14.2.0 for Linux aarch64",
+    "system": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+    "machine": "aarch64",
+    "expected": {
+      "cli": "The train leaves in ten minutes.",
+      "server": "I saved you a seat by the window.",
+      "reference": "Please look out the window. We are flying over the mountains."
+    },
+    "cli": {
+      "duration": 2.4,
+      "rate": 48000,
+      "rms": 0.10058,
+      "file": "ubuntu-arm64-cli.wav",
+      "sha256": "b9354f4a72957a6f0aa3fd2cd84d76b22e15cfbb034f4be77bc402d650e120ed",
+      "asr": "The train leaves in 10 minutes."
+    },
+    "server": {
+      "duration": 2.08,
+      "rate": 48000,
+      "rms": 0.06853,
+      "file": "ubuntu-arm64-server.wav",
+      "sha256": "87cfb302ae55a79927e7da2cd27a1c1eab35072755b72e98ef6a1d786f9789d8",
+      "asr": "I saved you a seat by the window."
+    },
+    "reference": {
+      "duration": 2.72,
+      "rate": 48000,
+      "rms": 0.15742,
+      "file": "ubuntu-arm64-reference.wav",
+      "sha256": "4c154d2d0f8e6c632b15848c371f890aaf17cb85a19c42a16648ac64f09add1c",
+      "asr": "Please look out the window, we are flying over the mountains."
+    }
+  },
+  "ubuntu-x64": {
+    "version": "version: 1.2.0-dev (build 13414, commit ce8635e3e)\nbuilt with GNU 11.4.0 for Linux x86_64",
+    "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "expected": {
+      "cli": "The train leaves in ten minutes.",
+      "server": "I saved you a seat by the window.",
+      "reference": "Please look out the window. We are flying over the mountains."
+    },
+    "cli": {
+      "duration": 2.4,
+      "rate": 48000,
+      "rms": 0.10216,
+      "file": "ubuntu-x64-cli.wav",
+      "sha256": "f03a776ff2da731cc01fc85e635abada9c8905cb79a1c854006df5c0b475b023",
+      "asr": "The train leaves in 10 minutes."
+    },
+    "server": {
+      "duration": 2.08,
+      "rate": 48000,
+      "rms": 0.06866,
+      "file": "ubuntu-x64-server.wav",
+      "sha256": "d8546ae9aacce023ab7051b2bad9c9c16b5f9293ec7a81db2978eea5428b7b07",
+      "asr": "I saved you a seat by the window."
+    },
+    "reference": {
+      "duration": 2.72,
+      "rate": 48000,
+      "rms": 0.15627,
+      "file": "ubuntu-x64-reference.wav",
+      "sha256": "818a821457eceb0acc8aa452ede538cfedbd61ffbc72849df63599097e7cf144",
+      "asr": "Please look out the window, we are flying over the mountains."
+    }
+  },
+  "win-cpu-arm64": {
+    "version": "version: 1.2.0-dev (build 13414, commit ce8635e3e)\nbuilt with Clang 22.1.8 for Windows arm64",
+    "system": "Windows-11-10.0.26200-SP0",
+    "machine": "ARM64",
+    "expected": {
+      "cli": "The train leaves in ten minutes.",
+      "server": "I saved you a seat by the window.",
+      "reference": "Please look out the window. We are flying over the mountains."
+    },
+    "cli": {
+      "duration": 2.08,
+      "rate": 48000,
+      "rms": 0.09008,
+      "file": "win-cpu-arm64-cli.wav",
+      "sha256": "83919f3e9757e1dae2be4de42e285adf8cf0f05748ab57ac3f915e95879e7743",
+      "asr": "The train leaves in 10 minutes."
+    },
+    "server": {
+      "duration": 1.92,
+      "rate": 48000,
+      "rms": 0.07336,
+      "file": "win-cpu-arm64-server.wav",
+      "sha256": "702780c53783b15a3f36e28c811d794ea318bd681fe0eaf525935d4f37d6ac8f",
+      "asr": "I saved you a seat by the window."
+    },
+    "reference": {
+      "duration": 2.88,
+      "rate": 48000,
+      "rms": 0.10994,
+      "file": "win-cpu-arm64-reference.wav",
+      "sha256": "e8ad134b15251c40cd6b8fb8aa81c98d5828f70fcae6892bb9a1d9dc34812161",
+      "asr": "Please look out the window, we are flying over the mountains."
+    }
+  },
+  "win-cpu-x64": {
+    "version": "version: 1.2.0-dev (build 13414, commit ce8635e3e)\nbuilt with Clang 22.1.8 for Windows x86_64",
+    "system": "Windows-2025Server-10.0.26100-SP0",
+    "machine": "AMD64",
+    "expected": {
+      "cli": "The train leaves in ten minutes.",
+      "server": "I saved you a seat by the window.",
+      "reference": "Please look out the window. We are flying over the mountains."
+    },
+    "cli": {
+      "duration": 2.08,
+      "rate": 48000,
+      "rms": 0.09048,
+      "file": "win-cpu-x64-cli.wav",
+      "sha256": "0bfb7bad7431cbe3e77ce6fb4451c36e1cf10f3e70b676ccdfab75cb9a124450",
+      "asr": "The train leaves in 10 minutes."
+    },
+    "server": {
+      "duration": 1.92,
+      "rate": 48000,
+      "rms": 0.07228,
+      "file": "win-cpu-x64-server.wav",
+      "sha256": "b427792d04f49310c01cbd02ce1286db192dfab949c52cc16bf257e28d9e84cc",
+      "asr": "I saved you a seat by the window."
+    },
+    "reference": {
+      "duration": 2.88,
+      "rate": 48000,
+      "rms": 0.10224,
+      "file": "win-cpu-x64-reference.wav",
+      "sha256": "d01b937edc66c1b167eb61a8cb18398952ed01e432b758adbb446e02eace019e",
+      "asr": "Please look out the window, we are flying over the mountains."
+    }
+  }
+}

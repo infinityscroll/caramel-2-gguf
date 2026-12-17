@@ -100,8 +100,10 @@
   <section id="run" class="install">
     <div class="sectionTitle">
       <h2>Run it locally.</h2>
-      <a class="link" href="https://github.com/infinityscroll/caramel-2-gguf/releases/tag/v0.1.0">All downloads <svg><use href="#up"/></svg></a>
+      <a class="solid download" href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip"><svg><use href="#down"/></svg> Download ZIP <small>989 MB</small></a>
     </div>
+    <p class="package">Extract the ZIP and open <code>Caramel.cmd</code> on Windows or <code>Caramel.command</code> on Apple Silicon. On Linux, run <code>sh Caramel.command</code>. The models and editor are included. <a href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/desktop">Setup and checksum</a></p>
+    <h3>Or start from your terminal</h3>
     <div class="terminal">
       <div class="tabrow">
         <div class="tabs" role="group" aria-label="Choose a command">
@@ -151,6 +153,24 @@
       <audio id="trial" preload="none"></audio>
     </div>
     <p class="footnote">Recorded on one warmed Apple M5 using llama.cpp b13414 with Metal. First PCM measures the first 4 KiB received locally. Word edits compare Whisper’s transcript to the prompt. The recognizer can make mistakes too. <a href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-180.zip">Download the 180 WAVs</a></p>
+  </section>
+  <section id="control" class="experiment">
+    <div class="sectionTitle">
+      <h2>One line, three voices.</h2>
+      <a class="link" href="https://github.com/infinityscroll/caramel-2-gguf/blob/main/bench/control.md">See the experiment <svg><use href="#up"/></svg></a>
+    </div>
+    <p>Both clips play Ada, Emil and Sage in order. The second adds a correction inside the audio model. Listen for Emil in the middle.</p>
+    <div class="pair">
+      <div><h3>Voice embeddings alone</h3>
+        <audio controls preload="none" aria-label="Ada, Emil and Sage without the fusion correction" src="audio/rows-only-trio.wav"></audio>
+        <small>15 of 60 speaker matches</small>
+      </div>
+      <div><h3>With the correction</h3>
+        <audio controls preload="none" aria-label="Ada, Emil and Sage with the fusion correction" src="audio/compiled-trio.wav"></audio>
+        <small>55 of 60 speaker matches</small>
+      </div>
+    </div>
+    <p class="footnote">WeSpeaker ranked each take against four synthetic voices. The correction helped preserve the selected voice. Whisper counted six more word edits across the 60 corrected takes.</p>
   </section>
 </main>
 <footer>
