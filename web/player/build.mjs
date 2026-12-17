@@ -66,6 +66,7 @@ const digest = (file) =>
 			.digest('hex'),
 	);
 await Promise.all([
+	bundle('player/reader.ts', 'live/reader.mjs', { format: 'esm' }),
 	bundle('natural/worker.ts', 'natural.js', { define: { 'import.meta.url': 'self.location.href' } }),
 	bundle('player/pocket.ts', 'pocket.js', {
 		define: { TRANSFER_SHA: digest('transfer.bin'), ROWS_SHA: digest('rows.bin') },

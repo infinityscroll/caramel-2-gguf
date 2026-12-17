@@ -32,10 +32,11 @@ class Inventory(HTMLParser):
 
 class ListeningTests(unittest.TestCase):
     def test_ids_and_relative_links(self):
-        for source in (
-            (DOCS / "index.html").read_text(encoding="utf-8"),
-            (DOCS / "lab.html").read_text(encoding="utf-8"),
-            caramel.STUDIO,
+        for base, source in (
+            (DOCS, (DOCS / "index.html").read_text(encoding="utf-8")),
+            (DOCS, (DOCS / "lab.html").read_text(encoding="utf-8")),
+            (DOCS / "live", (DOCS / "live/index.html").read_text(encoding="utf-8")),
+            (DOCS, caramel.STUDIO),
         ):
             html = Inventory()
             html.feed(source)
@@ -44,8 +45,10 @@ class ListeningTests(unittest.TestCase):
                 self.assertIn(target, html.ids)
             for path in html.files:
                 destination = urlparse(path)
-                target = DOCS / destination.path
-                self.assertTrue(target.exists(), path)
+                target = base / destination.path
+                if target.is_dir():
+                    target = target / "index.html"
+                self.assertTrue(target.is_file(), path)
                 if destination.fragment:
                     linked = Inventory()
                     linked.feed(target.read_text(encoding="utf-8"))

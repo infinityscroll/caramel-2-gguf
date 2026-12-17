@@ -12,6 +12,21 @@ Start with the live demo. [Give Otis a line](https://infinityscroll.github.io/ca
 - **Give them the whole player.** Choose **Save SVG**. Open the file in its own browser tab. Go offline, change the sentence and press **Play**. [Otis.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Otis.svg) even includes the inference runtime. Normal image previews stay still. Only open scripted files you trust.
 - **Send a clip they can rewrite.** After playback, press **Video** in a supported browser. A friend can watch it, scan the code or drop the video back on the site to give it a new line. Try the [four-second sample](https://infinityscroll.github.io/caramel-2-gguf/Otis.mp4). A link or QR includes the voice choice and words. Photos travel in the actual file.
 
+## Hear an LLM speak while it writes
+
+[**Try a story →**](https://infinityscroll.github.io/caramel-2-gguf/live/#story) · [**Type live →**](https://infinityscroll.github.io/caramel-2-gguf/live/#type) · [**Watch Qwen talk through Caramel-2**](https://infinityscroll.github.io/caramel-2-gguf/live/Qwen-Caramel.mp4) · [WebSocket API](realtime/)
+
+Give the browser a first line. A 24.4 MB language model writes the next sentences while Otis reads them. Both models run on your CPU. Interrupt, change the opening or drop a voice PNG and try another ending.
+
+For your own LLM, [download the local server](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.5.0/Caramel-Live.zip) or run the following commands from a checkout with Node.js 22.18 or newer.
+
+```sh
+npm ci --prefix realtime --ignore-scripts
+node realtime/server.mjs --open
+```
+
+Send `{"text":"Hello, world! "}` to `ws://127.0.0.1:8765/v1/tts` and keep sending more words as the audio comes back. The default uses KittenTTS. Add `--caramel-port 8172` to connect [Caramel-2 Desktop](#run-on-cpu-with-caramel-desktop). In the recorded Qwen run, Caramel returned the first audio at **367 ms** and the last text arrived at **2.04 seconds**. The adapter commits phrases as they arrive. [See the protocol and measured limits](realtime/).
+
 ## The voice that survives a screenshot
 
 **Scan this QR or click the robot.** Change the line and press Speak. The visible code carries all 88 bytes of this robot’s voice profile, plus the words. There is no recording or profile to retrieve from a server. The page supplies a shared neural network and decoder.

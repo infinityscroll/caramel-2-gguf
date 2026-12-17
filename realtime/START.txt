@@ -1,0 +1,35 @@
+Caramel Live
+============
+
+Fully extract this folder. Install Node.js 22.18 or newer if you need it.
+The ZIP includes the small speech models and all runtime dependencies.
+
+Windows       Open Caramel Live.cmd
+Mac           Open Caramel Live.command
+Linux         Run sh "Caramel Live.command"
+Terminal      Run node realtime/server.mjs --open
+
+Keep the terminal open. The player is at http://127.0.0.1:8765/
+Use Start stream or Type live. Interrupt stops playback. Save WAV exports
+your last completed reply. Press Ctrl+C in the terminal to stop the server.
+
+The WebSocket is ws://127.0.0.1:8765/v1/tts
+See realtime/README.md for the messages and the streaming example.
+
+For a real LLM, start an OpenAI-compatible chat server locally. To use one
+on port 8080, start Caramel Live this way instead.
+
+    node realtime/server.mjs --llm-port 8080 --open
+
+For full Caramel-2, start Caramel-2 Desktop separately on port 8172.
+You can then connect the speech server and the LLM at the same time.
+
+    node realtime/server.mjs --caramel-port 8172 --llm-port 8080 --open
+
+The defaults use KittenTTS 2 Nano on the CPU. Caramel-2 Desktop, the LLM
+and Node.js itself are separate. This server accepts English text. It
+produces speech one phrase at a time. Use the loopback address only.
+
+Source and notices
+https://github.com/infinityscroll/caramel-2-gguf/tree/main/realtime
+See LICENSE, NOTICE, docs/NOTICES.txt and realtime/node_modules/ws/LICENSE.

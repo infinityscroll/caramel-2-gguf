@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-mode="browser">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="theme-color" content="#f8f6f0" />
+		<title>Caramel Live · Text in, speech out</title>
+		<meta
+			name="description"
+			content="Hear a voice start speaking before all the text arrives. Type live or try a voice PNG. Includes a local WebSocket for language models."
+		/>
+		<link rel="stylesheet" href="./style.css" />
+		<link rel="icon" href="../mark.svg" type="image/svg+xml" />
+		<script type="module" src="./player.mjs"></script>
+	</head>
+	<body>
+		<header>
+			<a class="logo" id="home" href="../" aria-label="Voice.png home">
+				<svg viewBox="0 0 36 36" aria-hidden="true">
+					<rect width="36" height="36" rx="10" fill="#ff5a23" />
+					<path
+						d="M8 16v5m5-10v15m5-19v22m5-16v10m5-7v4"
+						stroke="currentColor"
+						stroke-width="3.5"
+						stroke-linecap="round"
+					/>
+				</svg>
+				<span>Caramel <i>Live</i></span>
+			</a>
+			<nav>
+				<a id="source" href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/realtime"
+					>WebSocket API <span>↗</span></a
+				>
+				<a
+					class="repo"
+					href="https://github.com/infinityscroll/caramel-2-gguf"
+					aria-label="GitHub repository"
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path
+							fill="currentColor"
+							d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.5v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.6-1.3-1.6-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.4 3.2 1.2a11.1 11.1 0 0 1 5.8 0C17 4.7 18 5.1 18 5.1c.7 1.6.3 2.8.2 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.4 5.8.5.4.8 1.1.8 2.2v3.1c0 .3.2.6.8.5A11.4 11.4 0 0 0 12 .8Z"
+						/></svg
+				></a>
+			</nav>
+		</header>
+		<main>
+			<h1>Hear it <em>mid-sentence.</em></h1>
+			<p id="intro">Feed text a few characters at a time. Listen as the rest comes in.</p>
+			<section class="instrument" aria-label="Streaming speech">
+				<div class="setup">
+					<div class="modes" aria-label="Text source" role="group">
+						<button id="sample" aria-pressed="true">Text stream</button>
+						<button id="type" aria-pressed="false">Type live</button>
+						<button id="story" hidden aria-pressed="false">Story</button>
+						<button id="chat" hidden aria-pressed="false">Ask LLM</button>
+					</div>
+					<div class="voices">
+						<button id="upload" title="Open a voice PNG">
+							<svg viewBox="0 0 20 20" aria-hidden="true">
+								<rect x="2" y="2.5" width="16" height="15" rx="2.5" />
+								<circle cx="7" cy="7" r="1.5" />
+								<path d="m3 15 4-4 3 3 4-5 4 5" /></svg
+							><span>Voice PNG</span>
+						</button>
+						<input hidden type="file" id="file" accept="image/png,.png" />
+						<div class="choose">
+							<select id="voice" aria-label="Speech engine and voice">
+								<option>Loading voices…</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="machine">
+					<div class="text">
+						<div class="track"><span>01 &nbsp; TEXT IN</span><span id="received">EDITABLE</span></div>
+						<textarea id="script" spellcheck="false" maxlength="800" aria-label="Text to stream">
+Listen closely. I can start speaking before the last word arrives. Change this line, or interrupt me halfway through.</textarea>
+						<div class="transcript" hidden id="transcript">
+							<span id="ink"></span><span id="cursor"></span><span id="rest"></span>
+						</div>
+						<div class="small">
+							<label for="speed" id="speedLabel">Input speed</label>
+							<select id="speed" aria-label="Characters per second">
+								<option value="15">15 chars/s</option>
+								<option value="30" selected>30 chars/s</option>
+								<option value="60">60 chars/s</option>
+								<option value="120">120 chars/s</option>
+							</select>
+							<button id="reset" class="quiet">New line ↻</button>
+						</div>
+					</div>
+					<div class="out">
+						<div class="screen">
+							<div class="track"><span>02 &nbsp; AUDIO OUT</span><span id="rate">24 kHz</span></div>
+							<canvas id="wave" aria-label="Speech waveform"></canvas>
+							<div class="details">
+								<span><b id="light"></b><span id="state">Ready</span></span
+								><time id="clock">00:00.0</time>
+							</div>
+						</div>
+						<div class="metrics">
+							<div><span>First audio</span><strong id="first">—</strong></div>
+							<div><span>Last text</span><strong id="last">—</strong></div>
+							<div><span>Speech</span><strong id="duration">—</strong></div>
+						</div>
+					</div>
+				</div>
+				<div class="controls">
+					<button id="run" class="start" disabled>
+						<svg viewBox="0 0 20 20" aria-hidden="true">
+							<path d="M4 3Q4 1 6 2L18 9Q20 10 18 11L6 18Q4 19 4 17Z" /></svg
+						><span id="go">Start stream</span>
+					</button>
+					<button id="stop" disabled>
+						<svg viewBox="0 0 20 20" aria-hidden="true">
+							<rect x="3" y="3" width="14" height="14" rx="2" /></svg
+						>Interrupt
+					</button>
+					<a id="save" download="Caramel-Live.wav" hidden>Save WAV ↓</a>
+					<span id="model">Otis · KittenTTS 2 Nano · 13 MB</span>
+				</div>
+			</section>
+			<div id="report">
+				<span id="hint" role="status" aria-live="polite"
+					>The text stream is paced. Speech is generated in this tab.</span
+				><span id="transport">In browser</span>
+			</div>
+			<details id="proof">
+				<summary>Watch Qwen speak through Caramel-2 · 16 seconds</summary>
+				<p>
+					A local chat model sent 39 text fragments. Caramel-2 returned 632 audio packets on the same
+					WebSocket. The first audio arrived at 367 ms and the final text arrived at 2.04 seconds.
+				</p>
+				<a id="clip" href="https://infinityscroll.github.io/caramel-2-gguf/live/Qwen-Caramel.mp4"
+					>Watch the recording online ↗</a
+				>
+			</details>
+			<template id="movie"
+				><video controls playsinline preload="none" width="1140" height="870" src="./Qwen-Caramel.mp4">
+					<track kind="captions" src="./Qwen-Caramel.vtt" label="English" srclang="en" /></video
+			></template>
+			<details>
+				<summary>How does streaming work?</summary>
+				<p>
+					Text arrives in pieces. The player collects a short phrase, sends it to the voice and keeps
+					listening for more words. Caramel-2 generates audio in chunks. KittenTTS and the tiny voices
+					finish each phrase before playing it. Pauses and tone can change between phrases.
+				</p>
+				<p>
+					First audio counts from the first input fragment to the first PCM samples. Last text uses the
+					same clock. These timings exclude model loading and the 100 ms playback buffer. Speech shows
+					the total duration generated.
+				</p>
+				<p id="explain">
+					Use <b>Text stream</b> to pace a line or <b>Type live</b> to add your own words. Drop a
+					Voice.png to change the speaker. The browser demo runs entirely here. Connect a real language
+					model through the
+					<a href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/realtime"
+						>local WebSocket server</a
+					>.
+				</p>
+				<p id="storyInfo" hidden>
+					<b>Story</b> runs
+					<a href="https://huggingface.co/Privoid-ai/Privoid-TinyStories-30M">Privoid TinyStories 30M</a>
+					on your CPU. It continues a short English opening, one sentence at a time. It waits for
+					playback to make room before writing more. It can repeat itself or stop mid-story. The first
+					run loads a separate 24.4 MB language model.
+				</p>
+			</details>
+		</main>
+	</body>
+</html>

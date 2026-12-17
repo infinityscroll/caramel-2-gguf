@@ -58,6 +58,7 @@ jobs:
           curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:8791/ >/dev/null
           BROWSERS=chrome node web/player/smoke.mjs http://127.0.0.1:8791/
           BROWSERS=chrome node web/player/upgrade.mjs http://127.0.0.1:8791/
+          node web/player/live-smoke.mjs http://127.0.0.1:8791/
           BROWSERS=chrome PLAYER_SHOTS="$PWD/build/preview" node web/player/natural-smoke.mjs http://127.0.0.1:8791/
           cp build/preview/chrome/Otis.png build/preview/chrome/Otis.svg docs/cards/
           test "$(du -sb docs | cut -f1)" -lt 1000000000

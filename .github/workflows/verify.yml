@@ -26,6 +26,15 @@ jobs:
           node-version: "24"
           package-manager-cache: false
       - run: node --test builder/test.mjs
+      - name: Exercise the streaming API and bundled CPU voice
+        run: |
+          npm ci --prefix realtime --ignore-scripts --no-fund --no-audit
+          node --test realtime/test.mjs web/story/test.mjs
+          python realtime/pack.py --story build/Caramel-Live-Story.zip
+          unzip -q build/Caramel-Live-Story.zip -d build/portable
+          cd build/portable/Caramel-Live
+          node realtime/check.mjs --instant
+          node realtime/check.mjs
       - run: python -m pip install ziglang==0.14.1
       - name: Rebuild both WebAssembly modules and compare the entire HTML
         run: |

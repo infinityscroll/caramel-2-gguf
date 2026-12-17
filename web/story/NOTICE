@@ -1,0 +1,17 @@
+Voice story worker
+
+The story generator uses Privoid TinyStories 30M by Privoid. The original
+weights, SentencePiece tokenizer and model code are Apache 2.0 licensed.
+Original model, pinned to 06a967f264da1c57015bf1f4e529fad0a7b706d4
+https://huggingface.co/Privoid-ai/Privoid-TinyStories-30M/tree/06a967f264da1c57015bf1f4e529fad0a7b706d4
+
+Changes for this distribution include groupwise integer quantization of the
+weight matrices, extraction of the original vocabulary in BPE merge order,
+a custom static binary format and new JavaScript and WebAssembly inference.
+The source card and license are included as PRIVOID.md and LICENSE.
+
+Privoid reports training on the GPT-4 V2 split of TinyStories by Ronen Eldan
+and Yuanzhi Li (Microsoft Research), available under CDLA-Sharing-1.0.
+The training corpus is separate and is not distributed here.
+https://huggingface.co/datasets/roneneldan/TinyStories
+https://arxiv.org/abs/2305.07759
