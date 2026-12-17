@@ -26,6 +26,7 @@ def verify(directory):
 
 
 def run(folder, out):
+    print(f"Checking the archive contents on a {os.cpu_count()}-CPU host", flush=True)
     verify(folder)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 8172))
@@ -35,6 +36,7 @@ def run(folder, out):
         command = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", "Caramel.cmd", "--no-browser"]
     else:
         command = ["./Caramel.command", "--no-browser"]
+    started = time.monotonic()
     proc = subprocess.Popen(command, cwd=folder, start_new_session=not win)
     try:
         for _ in range(360):
@@ -51,10 +53,12 @@ def run(folder, out):
         with urllib.request.urlopen("http://127.0.0.1:8172/", timeout=5) as r:
             if b"Caramel-2" not in r.read():
                 raise ValueError("Missing editor")
-        checks = {
-            "preset": smoke.request(8172, out / "preset.wav"),
-            "reference": smoke.request(8172, out / "reference.wav", reference=True),
-        }
+        print(f"Ready after {time.monotonic() - started:.2f}s", flush=True)
+        checks = {}
+        for name in ("preset", "reference"):
+            t = time.monotonic()
+            checks[name] = smoke.request(8172, out / f"{name}.wav", reference=name == "reference")
+            print(f"{name} finished in {time.monotonic() - t:.2f}s", flush=True)
         print(checks, flush=True)
         (out / "checks.json").write_text(json.dumps(checks, indent=2) + "\n")
     finally:

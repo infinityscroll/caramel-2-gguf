@@ -20,8 +20,10 @@ echo   Caramel-2  ^|  http://127.0.0.1:8172/
 echo   Leave this window open. Press Ctrl+C to stop.
 echo.
 if /i not "%~1"=="--no-browser" start "" /b "%COMSPEC%" /d /c runtime\open.cmd
+set "threads=6"
+for %%i in (1 2 3 4 5) do if "%NUMBER_OF_PROCESSORS%"=="%%i" set "threads=%%i"
 set "LLAMA_CACHE=%CD%\runtime"
-"%server%" --host 127.0.0.1 --port 8172 --cors-origins localhost --path editor -m models\caramel-2-Q4_0.gguf -mm models\mmproj-caramel-2-Q4_0.gguf -a caramel-2 -c 2048 -np 1 -t 6 --offline
+"%server%" --host 127.0.0.1 --port 8172 --cors-origins localhost --path editor -m models\caramel-2-Q4_0.gguf -mm models\mmproj-caramel-2-Q4_0.gguf -a caramel-2 -c 2048 -np 1 -t %threads% --offline
 if not errorlevel 1 exit /b 0
 :failed
 echo If MSVCP140.dll or VCRUNTIME140.dll is missing, see START HERE.txt.

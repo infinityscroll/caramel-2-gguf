@@ -31,7 +31,13 @@ if [ "${1:-}" != "--no-browser" ] && command -v curl >/dev/null; then
     done
   ) &
 fi
+# Avoid oversubscribing small CPUs. llama.cpp spins briefly between operators.
+threads=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
+case "$threads" in
+  ''|*[!0-9]*|0) threads=2 ;;
+esac
+if [ "$threads" -gt 6 ]; then threads=6; fi
 export LLAMA_CACHE="$PWD/runtime"
 exec "$binary" --host 127.0.0.1 --port 8172 --cors-origins localhost --path editor \
   -m models/caramel-2-Q4_0.gguf -mm models/mmproj-caramel-2-Q4_0.gguf \
-  -a caramel-2 -c 2048 -np 1 -t 6 --offline
+  -a caramel-2 -c 2048 -np 1 -t "$threads" --offline
