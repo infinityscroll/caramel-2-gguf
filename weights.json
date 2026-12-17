@@ -1,0 +1,15 @@
+{
+  "release": "https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0",
+  "weights": [
+    {
+      "name": "caramel-2-Q4_0.gguf",
+      "size": 316952320,
+      "sha256": "7062ce938e8fd2f60ec81f16a7d88e0fe399a4328887bce99fbfdd499bf46809"
+    },
+    {
+      "name": "mmproj-caramel-2-Q4_0.gguf",
+      "size": 640129920,
+      "sha256": "4c12edde3008d8fd76e240c0f008d5ca5cec4ed8f4bf87628a71e04370a6be67"
+    }
+  ]
+}

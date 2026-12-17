@@ -1,0 +1,121 @@
+# Caramel-2 for llama.cpp
+
+**Turn a few seconds of speech into a named voice inside a GGUF model.** Give the two files to stock `llama-tts` or `llama-server`. Type new text. Hear that voice at 48 kHz, offline. The original WAV can stay on the machine that made the model.
+
+[**Hear the pilot experiment →**](https://infinityscroll.github.io/caramel-2-gguf/)  ·  [Download both GGUFs](https://github.com/infinityscroll/caramel-2-gguf/releases/latest)  ·  [Compare all 180 takes](https://infinityscroll.github.io/caramel-2-gguf/#bench)  ·  [How it works](docs/method.md)
+
+> **Input** · [A 5-second synthetic recording](voices/captain.wav) — “Good evening, this is your captain speaking. We've just reached cruising altitude.”
+>
+> **Output** · [An entirely new line from the 756 MB export](docs/audio/captain.wav) — “Please look out the window. We are flying over the mountains.”
+
+This is an independent port of [Caramel-2 by Cloudy](https://github.com/naklecha/caramel-2), distilled from OpenBMB's VoxCPM2. English speech, three starter voices, a voice compiler and an OpenAI-compatible speech API. The full pair is **957 MB**. No account, Python packages or GPU needed for inference.
+
+## Start talking
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this in an empty folder. It's the same command in PowerShell and a Unix shell.
+
+```sh
+uv run https://raw.githubusercontent.com/infinityscroll/caramel-2-gguf/v0.1.0/caramel.py --studio
+```
+
+Or [download caramel.py](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel.py), [inspect it](caramel.py) and run `python caramel.py --studio` with Python 3.12+. The standard-library launcher fetches one [official llama.cpp archive](runtimes.json) and the [two models](weights.json) into `./caramel-models`, checks their SHA-256 hashes, starts a loopback server and opens [the local editor](http://127.0.0.1:8080/). Budget about 1 GB for the first download. Pick **Ada**, **Emil**, **Sage** or a short WAV you have permission to use. Press **Speak**. Save the result, or load a text file for section-by-section narration.
+
+[![Local Caramel-2 editor after generating a line of speech](docs/studio.png)](https://infinityscroll.github.io/caramel-2-gguf/#run)
+
+The editor and speech server run on your computer. Leave the terminal open and use Ctrl+C to stop. The [website](https://infinityscroll.github.io/caramel-2-gguf/) plays published examples. It never asks for your recordings.
+
+### Prefer a terminal?
+
+Using the downloaded script, in the same directory after setup:
+
+```sh
+python caramel.py --offline "The train leaves in ten minutes."
+python caramel.py --offline --voice sage "Would you like the directions on your phone?" -o directions.wav
+python caramel.py --offline --reference my-voice.wav "I saved you a seat by the window." -o seat.wav
+python caramel.py --offline --serve --port 8080
+```
+
+The last command serves the API and editor without opening a browser. `--cpu` disables GPU offload. `--bin-dir PATH` uses your own extracted llama.cpp build. `--cache DIR` changes the download location. Run `python caramel.py --help` for the full list. The first example writes `speech.wav` and picks a new filename on repeat.
+
+### Already have llama.cpp?
+
+Use the official [b13414 binaries](https://github.com/ggml-org/llama.cpp/releases/tag/b13414) or a compatible build with VoxCPM2 TTS. Download the [backbone](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-2-Q4_0.gguf) and [audio model](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/mmproj-caramel-2-Q4_0.gguf) to the same directory. Verify [both hashes](weights.json). **Both files are required.** No launcher is involved here.
+
+```sh
+llama-tts -m caramel-2-Q4_0.gguf -mm mmproj-caramel-2-Q4_0.gguf --tts-voice emil -p "I saved you a seat by the window." --seed 42 -o hello.wav
+```
+
+In PowerShell, use `.\llama-tts.exe` if you run from the extracted folder. In a Unix shell use `./llama-tts` if it isn't on PATH. Keep the libraries alongside the executable. See the [platform notes](docs/platforms.md).
+
+## Put your own voice inside the model
+
+Use 2–12 seconds of clean speech from **one consenting speaker**. The compiler runs locally on CPU. No transcript or training dataset is required. This example makes a smaller, fixed-voice model.
+
+```sh
+uv run https://raw.githubusercontent.com/infinityscroll/caramel-2-gguf/v0.1.0/bake.py --voice pilot=pilot.wav --slim -o mine
+```
+
+In the same folder, run the editor against the new model.
+
+```sh
+uv run https://raw.githubusercontent.com/infinityscroll/caramel-2-gguf/v0.1.0/caramel.py --model-dir mine --studio
+```
+
+Or call llama.cpp directly. Neither command needs `pilot.wav` again.
+
+```sh
+llama-tts -m mine/caramel-2-Q4_0.gguf -mm mine/mmproj-caramel-2-Q4_0.gguf --tts-voice pilot -p "Please look out the window. We are flying over the mountains." -o mountains.wav
+```
+
+- Repeat `--voice name=file.wav` for up to four voices. The first is the default. A bake replaces the preset list.
+- Omit `--slim` to keep live reference support and the ability to bake a new list later. A slim export saves about 201 MB and can only use its compiled voices.
+- The compiler shares the launcher's model cache. With [bake.py](bake.py) saved locally and its dependencies installed, `--offline` requires cached weights. Use `-m FILE -mm FILE` to start from a local full pair.
+- The output directory must be new. **Keep each pair together and private.** A baked pair contains voice features that can reproduce a speaker. Get explicit permission before sharing it. Retain the [license](LICENSE), [NOTICE](NOTICE) and the credit to [Cloudy](https://cloudy.so) when redistributing.
+
+[Reproduce the pilot demo or build from the original checkpoint →](docs/method.md)
+
+## Give an existing app a local speech API
+
+Start `python caramel.py --serve`, or start the unmodified server yourself.
+
+```sh
+llama-server -m caramel-2-Q4_0.gguf -mm mmproj-caramel-2-Q4_0.gguf --host 127.0.0.1 --port 8080 --cors-origins localhost -np 1 -c 2048 -a caramel-2
+```
+
+From another terminal, request a WAV.
+
+```sh
+curl -fsS http://127.0.0.1:8080/v1/audio/speech \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"caramel-2","voice":"emil","input":"I saved you a seat by the window.","response_format":"wav","seed":42}' \
+  -o seat.wav
+```
+
+For live audio use `"response_format":"pcm","stream_format":"audio"`. Read signed little-endian **48 kHz mono PCM16**. This is the OpenAI speech request shape with llama.cpp's [format and voice limitations](https://github.com/ggml-org/llama.cpp/blob/b13414/tools/server/README.md#post-v1audiospeech-openai-compatible-speech-api). [More examples, including PowerShell and live references](docs/platforms.md#speech-api).
+
+## What does it cost?
+
+One warmed Apple M5 running the released GGUFs with llama.cpp b13414 and Metal. Each row is the same 20 short English prompts × 3 synthetic voices, one take each.
+
+| Conditioning | Flow steps | Median first 4 KiB of PCM | Audio / wall time | Whisper edits / 546 words |
+| --- | ---: | ---: | ---: | ---: |
+| Attach the same WAV on every call | 10 | 727 ms | 1.02× | 16 |
+| **Named preset** | **10** | **291 ms** | **1.23×** | **18** |
+| Named preset, fast | 5 | 190 ms | 2.00× | 25 |
+
+This measures a local HTTP stream after warmup. It excludes downloading, loading and speaker playback. CPU-only synthesis can be slower than real time. A few clips start with an extra word or mispronounce the opening. [Hear a miss](docs/audio/miss.wav) on “A few stars were visible through a gap in the clouds.” Automatic transcripts also make mistakes. [All timings, transcripts, scores and reproduction steps](bench/README.md).
+
+## How the trick works
+
+A regular Caramel-2 conversion expects reference audio. `bake.py` encodes a recording into 160 ms patches, stores them as extra token embeddings and makes `voice` select them through the GGUF's TTS template. Text tokens take a different path through the residual model. A constrained least-squares correction approximates the missing audio signal while protecting the subspace used by generated frames. No llama.cpp patch or training loop. [Derivation, implementation and limitations](docs/method.md).
+
+### Things worth knowing
+
+- Only the supplied short English lines were evaluated. Voices can drift. Review the take before using it. Five flow steps are faster and less reliable. Check pronunciations of names, numbers and abbreviations.
+- For a **live recording** with plain llama.cpp, use **both** `--tts-voice reference` **and** `--tts-speaker-file my-voice.wav` on the full model. The launcher handles both flags. Never pass an external WAV to a slim pair.
+- The preset names live in the TTS template. Upstream may log a missing-reference warning or report an empty voice list. The raw CLI/server maps an unknown name to the first preset. The launcher rejects unknown names. Avoid `raw_prompt`, which bypasses the template.
+- No general support for pitch, exact pause duration, style controls or other languages is claimed. Target a recent llama.cpp speech build. Other GGUF readers may only implement text inference.
+
+## Credit
+
+[Caramel-2](https://github.com/naklecha/caramel-2) by [Cloudy](https://cloudy.so), copyright 2026 Cloudy Softwares Inc., distilled from [VoxCPM2 by OpenBMB](https://github.com/OpenBMB/VoxCPM). This independent GGUF conversion and voice compiler use the [llama.cpp speech runtime](https://github.com/ggml-org/llama.cpp/blob/b13414/docs/multimodal/tts.md). [Apache-2.0](LICENSE) · [Required notice](NOTICE) · [Third-party credits and synthetic sample provenance](CREDITS.md).

@@ -1,0 +1,27 @@
+{
+  "llama-b13414-bin-macos-arm64.tar.gz": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13414/llama-b13414-bin-macos-arm64.tar.gz",
+    "sha256": "59ab463eb8f8689673c3911c7ed8604a014131d947b7630b70f24caf12856fea",
+    "size": 17717571
+  },
+  "llama-b13414-bin-ubuntu-arm64.tar.gz": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13414/llama-b13414-bin-ubuntu-arm64.tar.gz",
+    "sha256": "6f8c8766800820f8ad40326843debbe6543c0ef96b8977d5c6f515b40af88898",
+    "size": 20015949
+  },
+  "llama-b13414-bin-ubuntu-x64.tar.gz": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13414/llama-b13414-bin-ubuntu-x64.tar.gz",
+    "sha256": "cbf091dcff7f56b996a7e7d070c3d3a8c0b67ba05de0e35bcf5b49df870a651f",
+    "size": 24616746
+  },
+  "llama-b13414-bin-win-cpu-arm64.zip": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13414/llama-b13414-bin-win-cpu-arm64.zip",
+    "sha256": "cd789bd2fbb9e8c53d73de4b394a61fc311094170f67e7136b975289a5929640",
+    "size": 15384708
+  },
+  "llama-b13414-bin-win-cpu-x64.zip": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13414/llama-b13414-bin-win-cpu-x64.zip",
+    "sha256": "6bea04a00cd09c1fc8f9a32c601bd167f7c849a1a8caaeaccd8a7f60f8d731d5",
+    "size": 27547443
+  }
+}

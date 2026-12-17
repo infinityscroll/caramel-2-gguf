@@ -1,0 +1,43 @@
+name: Speak on stock llama.cpp
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            archive: win-cpu-x64
+          - runner: windows-11-arm
+            archive: win-cpu-arm64
+          - runner: ubuntu-24.04
+            archive: ubuntu-x64
+          - runner: ubuntu-24.04-arm
+            archive: ubuntu-arm64
+          - runner: macos-15
+            archive: macos-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Check the release and run both speech paths on CPU
+        run: python -u tools/smoke.py --runtime ${{ matrix.archive }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audio-${{ matrix.archive }}
+          path: build/audio/
+          retention-days: 14
+          if-no-files-found: warn

@@ -1,0 +1,26 @@
+# Credits and provenance
+
+**Caramel-2 by [Cloudy](https://cloudy.so)** · Copyright 2026 Cloudy Softwares Inc. · [original implementation](https://github.com/naklecha/caramel-2/tree/f44268ee688ffb1d857c65905e0e35a5e5dd30f8) · [checkpoint and tokenizer](https://huggingface.co/naklecha/caramel-2/tree/c9d3330b16626cbbf49339387c67386326aed792) · [Apache-2.0](LICENSE) · [required NOTICE](NOTICE).
+
+The release contains a modified independent GGUF conversion with a mixed-precision layout, adjusted tokenizer, a parent AudioVAE, synthetic voice rows, a TTS template and an adapted residual fusion matrix. Retain the notice, license and Cloudy credit when redistributing the model or a derivative.
+
+- [OpenBMB VoxCPM2](https://huggingface.co/openbmb/VoxCPM2/tree/7936080b41163874f38610f46f438e2c0757f9fd) is the Apache-2.0 parent architecture. The reference encoder and decoder use [hahihula's safetensors conversion of the AudioVAE](https://huggingface.co/hahihula/VoxCPM2-audiovae-safetensors/tree/59de0ef6fe3fe0e1fcc196e043aea6220cf458b9). See [source files and digests](sources.json).
+- [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) supplies the unmodified [b13414 inference executables](https://github.com/ggml-org/llama.cpp/releases/tag/b13414). The layer mappings and transforms in [convert.py](convert.py) follow the upstream [MiniCPM](https://github.com/ggml-org/llama.cpp/blob/2d69dd657e5ef863759e435e42feed3bcbf01dff/conversion/minicpm.py), [VoxCPM](https://github.com/ggml-org/llama.cpp/blob/2d69dd657e5ef863759e435e42feed3bcbf01dff/conversion/voxcpm.py) and [Drama3](https://github.com/ggml-org/llama.cpp/blob/2d69dd657e5ef863759e435e42feed3bcbf01dff/conversion/drama3.py) converters. See [LICENSE.ggml](LICENSE.ggml). The launcher downloads the platform archive from the upstream release.
+- [Geist](https://fontsource.org/fonts/geist) via Fontsource appears on the public demo. Its [SIL Open Font License](docs/fonts/OFL.txt) travels with the font.
+- [Whisper base.en](https://huggingface.co/Systran/faster-whisper-base.en) and [WeSpeaker ResNet34-LM](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models) were used to score the [listening experiment](bench/README.md). Neither model is included or needed for synthesis.
+
+## Synthetic voices
+
+All reference clips were generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) using [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) and resampled to 16 kHz mono WAV. No personal recordings are included. The names identify presets.
+
+| Input | Blend | Speed | Purpose |
+| --- | --- | ---: | --- |
+| [Ada](voices/ada.wav) | 72% af_bella + 28% af_nicole | 1.04 | Default preset |
+| [Emil](voices/emil.wav) | 75% am_onyx + 25% am_adam | 0.98 | Preset |
+| [Sage](voices/sage.wav) | 63% bf_emma + 37% bf_isabella | 1.00 | Preset |
+| [Rory](voices/rory.wav) | 59% bm_george + 41% bm_lewis | 0.92 | Extra reference for scoring only |
+| [Captain](voices/captain.wav) | Separate synthetic Kokoro voice | — | Live input and one-voice bake demo |
+
+The included reference WAVs are the inputs to [bake.py](bake.py). The playback examples are outputs of Caramel-2. On the website, the pilot uses the [slim CPU example](docs/method.md), and the other three generated samples come from prompt 02 of the [preset run](bench/baked.json). The [complete listening set](https://infinityscroll.github.io/caramel-2-gguf/#bench) includes all failures.
+
+Original project code is provided under [Apache-2.0](LICENSE). No affiliation with or endorsement by the upstream projects is implied.
