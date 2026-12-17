@@ -1,0 +1,53 @@
+Caramel-2 for llama.cpp
+=======================
+
+Fully extract this folder before launching. The models and speech runtimes
+are included. You do not need Python, an account or an internet connection
+to generate speech. Keep the files together.
+
+Windows 11 x64 / ARM64       Double-click Caramel.cmd
+macOS on Apple Silicon       Double-click Caramel.command
+Linux x64 / ARM64            In a terminal run  sh Caramel.command
+
+A browser should open once the server is ready. If it doesn't, go to
+http://127.0.0.1:8172/ on the same computer. Keep the terminal open.
+Press Ctrl+C in the terminal when you're finished. Closing the tab alone
+does not stop the server. Do not share the local port over the network.
+
+Type a short English sentence, pick a voice and press Speak. Choose Save
+WAV to keep a take. The editor can open a plain text file and read it one
+section at a time. Fast mode can drop words. Check the result before use.
+
+To use your own voice, choose "Use a WAV" and give it 2-12 seconds of
+clean speech you have permission to use. The browser sends the recording
+to the local llama.cpp server. The preset compiler is a separate optional
+tool. It can produce files capable of reproducing a speaker. Get specific
+permission before sharing any such export.
+
+Need help?
+----------
+* Try a writable local path with room for the fully extracted folder.
+  Some systems restrict unsigned command files or third-party binaries.
+  Keep security protections enabled. Use an approved local installation
+  and the source instructions if this package cannot run on your system.
+* Windows needs the Microsoft Visual C++ runtime. If MSVCP140.dll or
+  VCRUNTIME140.dll is missing, get the matching redistributable at
+  https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+* Use a recent Linux distribution comparable to Ubuntu 24.04 with
+  libgomp, OpenSSL 3, libstdc++, glibc and curl. Automatic browser launch
+  needs xdg-open on Linux. The manual local URL works without it.
+* If port 8172 is in use, stop your earlier instance or use the portable
+  binaries directly with the --port option. The speech endpoint is
+  http://127.0.0.1:8172/v1/audio/speech
+* A generic warning about a missing speaker recording may appear for
+  named voices. These GGUFs carry speaker information in the TTS template.
+
+Caramel-2 by Cloudy (https://cloudy.so), copyright 2026 Cloudy Softwares
+Inc. Distilled from OpenBMB VoxCPM2. Independent GGUF conversion with
+compiled synthetic voices and adapted speaker fusion. Keep the Cloudy
+credit, LICENSE and NOTICE in redistributions. See the licenses folder
+for the model, runtime and third-party notices.
+
+Source and compiler    https://github.com/infinityscroll/caramel-2-gguf
+Original model         https://github.com/naklecha/caramel-2
+Unmodified runtimes    https://github.com/ggml-org/llama.cpp/releases/tag/b13414

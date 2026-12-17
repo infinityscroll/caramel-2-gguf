@@ -1,0 +1,49 @@
+name: Test portable folder
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            archive: win-cpu-x64
+          - runner: windows-11-arm
+            archive: win-cpu-arm64
+          - runner: ubuntu-24.04
+            archive: ubuntu-x64
+          - runner: ubuntu-24.04-arm
+            archive: ubuntu-arm64
+          - runner: macos-15
+            archive: macos-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Assemble the native runtime and the editor
+        run: python tools/portable.py --platform ${{ matrix.archive }} "build/My Caramel" --zip build/Caramel-2.zip
+      - name: Extract the ZIP with native Unix tools
+        if: runner.os != 'Windows'
+        run: unzip -q build/Caramel-2.zip -d "build/Test Folder"
+      - name: Extract the ZIP with PowerShell
+        if: runner.os == 'Windows'
+        run: Expand-Archive -LiteralPath build/Caramel-2.zip -DestinationPath 'build/Test Folder'
+      - name: Start the platform launcher on loopback and synthesize two clips
+        run: python -u tools/check_portable.py "build/Test Folder/Caramel-2"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: desktop-${{ matrix.archive }}
+          path: build/desktop-audio/
+          retention-days: 14
+          if-no-files-found: warn
