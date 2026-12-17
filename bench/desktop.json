@@ -1,0 +1,126 @@
+{
+  "run": 50075181944,
+  "version": "v0.2.0",
+  "trials": [
+    {
+      "target": "macos-arm64",
+      "mode": "personal",
+      "rate": 48000,
+      "samples": 184320,
+      "sha256": "3e086fdc91ca9b6e4791771a6b5011e6599adfd6fbc9d17afc1f70746d2a2e40",
+      "whisper": "We will be landing in San Francisco in about 10 minutes."
+    },
+    {
+      "target": "macos-arm64",
+      "mode": "preset",
+      "rate": 48000,
+      "samples": 92160,
+      "sha256": "01b0026d08b25831f282bf865ff55e4dd9dd614a5a555e8a5c4531fd5508563c",
+      "whisper": "I saved you a seat by the window."
+    },
+    {
+      "target": "macos-arm64",
+      "mode": "reference",
+      "rate": 48000,
+      "samples": 130560,
+      "sha256": "1d47ee4d0ce3d8cc56d00880b528145604db4737febeffce11d5c7166cbf27d0",
+      "whisper": "Please look out the window, we are flying over the mountains."
+    },
+    {
+      "target": "ubuntu-arm64",
+      "mode": "personal",
+      "rate": 48000,
+      "samples": 138240,
+      "sha256": "992f2abfc47e5eedf19ec3f3f74bc6fc1ca16c6da650304425da64ddab845008",
+      "whisper": "We will be landing in San Francisco in about 10 minutes."
+    },
+    {
+      "target": "ubuntu-arm64",
+      "mode": "preset",
+      "rate": 48000,
+      "samples": 99840,
+      "sha256": "87cfb302ae55a79927e7da2cd27a1c1eab35072755b72e98ef6a1d786f9789d8",
+      "whisper": "I saved you a seat by the window."
+    },
+    {
+      "target": "ubuntu-arm64",
+      "mode": "reference",
+      "rate": 48000,
+      "samples": 130560,
+      "sha256": "4c154d2d0f8e6c632b15848c371f890aaf17cb85a19c42a16648ac64f09add1c",
+      "whisper": "Please look out the window, we are flying over the mountains."
+    },
+    {
+      "target": "ubuntu-x64",
+      "mode": "personal",
+      "rate": 48000,
+      "samples": 138240,
+      "sha256": "3d5b7ef8147ffd9c2635b4e98fcef0b121da8279162120b91326e816c87c7c23",
+      "whisper": "We will be landing in San Francisco in about 10 minutes."
+    },
+    {
+      "target": "ubuntu-x64",
+      "mode": "preset",
+      "rate": 48000,
+      "samples": 99840,
+      "sha256": "d8546ae9aacce023ab7051b2bad9c9c16b5f9293ec7a81db2978eea5428b7b07",
+      "whisper": "I saved you a seat by the window."
+    },
+    {
+      "target": "ubuntu-x64",
+      "mode": "reference",
+      "rate": 48000,
+      "samples": 130560,
+      "sha256": "818a821457eceb0acc8aa452ede538cfedbd61ffbc72849df63599097e7cf144",
+      "whisper": "Please look out the window, we are flying over the mountains."
+    },
+    {
+      "target": "win-cpu-arm64",
+      "mode": "personal",
+      "rate": 48000,
+      "samples": 184320,
+      "sha256": "f92cd0d8237a106ddae4ab860684a78b2ab8f6553adf8b6ad4cb5a039cdfb4ca",
+      "whisper": "We will be landing in San Francisco in about 10 minutes."
+    },
+    {
+      "target": "win-cpu-arm64",
+      "mode": "preset",
+      "rate": 48000,
+      "samples": 92160,
+      "sha256": "702780c53783b15a3f36e28c811d794ea318bd681fe0eaf525935d4f37d6ac8f",
+      "whisper": "I saved you a seat by the window."
+    },
+    {
+      "target": "win-cpu-arm64",
+      "mode": "reference",
+      "rate": 48000,
+      "samples": 138240,
+      "sha256": "e8ad134b15251c40cd6b8fb8aa81c98d5828f70fcae6892bb9a1d9dc34812161",
+      "whisper": "Please look out the window, we are flying over the mountains."
+    },
+    {
+      "target": "win-cpu-x64",
+      "mode": "personal",
+      "rate": 48000,
+      "samples": 184320,
+      "sha256": "cf4676155ca3c6dbe1b457808ab7578b5cffc298c094faefa9caf78e4897df18",
+      "whisper": "We will be landing in San Francisco in about 10 minutes."
+    },
+    {
+      "target": "win-cpu-x64",
+      "mode": "preset",
+      "rate": 48000,
+      "samples": 92160,
+      "sha256": "b427792d04f49310c01cbd02ce1286db192dfab949c52cc16bf257e28d9e84cc",
+      "whisper": "I saved you a seat by the window."
+    },
+    {
+      "target": "win-cpu-x64",
+      "mode": "reference",
+      "rate": 48000,
+      "samples": 138240,
+      "sha256": "d01b937edc66c1b167eb61a8cb18398952ed01e432b758adbb446e02eace019e",
+      "whisper": "Please look out the window, we are flying over the mountains."
+    }
+  ]
+}

@@ -1,5 +1,21 @@
 # Five native speech checks
 
+## Desktop 0.2.0 and its personal export
+
+Each [GitHub runner](https://github.com/infinityscroll/caramel-2-gguf/actions/runs/50075181944) downloaded the published ZIP, checked its SHA-256, extracted it with native tools and launched the offline app. It generated a preset line and a live reference line on CPU. Node 24 then ran the same WebAssembly compiler as the browser to generate a one-voice ZIP. We checked this new app and used its launcher to speak **“We will be landing in San Francisco in about ten minutes.”** These are the exported apps' actual WAVs.
+
+| System | Personal voice |
+| --- | ---: |
+| Windows Server x64 | [3.84 s](https://infinityscroll.github.io/caramel-2-gguf/systems/win-cpu-x64-personal.wav) |
+| Windows 11 ARM64 | [3.84 s](https://infinityscroll.github.io/caramel-2-gguf/systems/win-cpu-arm64-personal.wav) |
+| Apple Silicon | [3.84 s](https://infinityscroll.github.io/caramel-2-gguf/systems/macos-arm64-personal.wav) |
+| Ubuntu 24.04 x64 | [2.88 s](https://infinityscroll.github.io/caramel-2-gguf/systems/ubuntu-x64-personal.wav) |
+| Ubuntu 24.04 ARM64 | [2.88 s](https://infinityscroll.github.io/caramel-2-gguf/systems/ubuntu-arm64-personal.wav) |
+
+[All 15 checksums, durations and Whisper transcripts](desktop.json). The readback recovered all the words after normalizing punctuation and the number ten. Both Ubuntu exports spoke faster. The waveform hashes differ across all five systems. CI suppresses automatic browser opening. It cannot check consumer download warnings, system permission dialogs or individual microphones.
+
+## Original GGUFs with the upstream CLI and server
+
 [GitHub Actions run 50059202673](https://github.com/infinityscroll/caramel-2-gguf/actions/runs/50059202673) downloaded the pinned b13414 archive and the two public GGUFs on each runner. All five jobs verified the downloads, generated a WAV with the offline launcher, served the local editor and sent two speech requests to the stock server with GPU offload disabled. The following links play the actual output files. The [JSON record](platforms.json) includes each environment, duration, RMS, SHA-256 and automatic transcript.
 
 | Runner | Ada · CLI | Emil · API | Live WAV · API |
