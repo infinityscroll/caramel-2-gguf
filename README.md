@@ -1,22 +1,24 @@
 # Caramel-2 for llama.cpp
 
-**Turn a few seconds of speech into a named voice inside a GGUF model.** Give the two files to stock `llama-tts` or `llama-server`. Type new text. Hear that voice at 48 kHz, offline. The original WAV can stay on the machine that made the model.
+**Five seconds of speech in. An offline voice app out.** Record a line in your browser. It builds a private copy of Caramel-2 Desktop that speaks in that voice. Take just the two GGUF files and stock `llama-tts` or `llama-server` can use it too.
 
-[![Play the recording and the new line in the listening demo](docs/cover.png)](https://infinityscroll.github.io/caramel-2-gguf/)
+[**Build a voice →**](https://infinityscroll.github.io/caramel-2-gguf/make.html) · [Watch the 26-second demo](https://infinityscroll.github.io/caramel-2-gguf/#demo) · [Download Desktop](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip) · [Compare 300 clips](https://infinityscroll.github.io/caramel-2-gguf/#bench)
 
-[**Hear the pilot experiment →**](https://infinityscroll.github.io/caramel-2-gguf/)  ·  [Download the desktop ZIP](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip)  ·  [Compare all 180 takes](https://infinityscroll.github.io/caramel-2-gguf/#bench)  ·  [How it works](docs/method.md)
+[![Listen to the Captain recording and a new line spoken by stock llama.cpp](docs/cover.png)](https://infinityscroll.github.io/caramel-2-gguf/)
 
-> **Input** · [A 5-second synthetic recording](voices/captain.wav) — “Good evening, this is your captain speaking. We've just reached cruising altitude.”
->
-> **Output** · [An entirely new line from the 756 MB export](docs/audio/captain.wav) — “Please look out the window. We are flying over the mountains.”
+> **[Hear the recording and the exported app →](https://infinityscroll.github.io/caramel-2-gguf/audio/browser-before-after.wav)**<br>
+> **In** · “Good evening, this is your captain speaking. We've just reached cruising altitude.”<br>
+> **Out** · “We will be landing in San Francisco in about ten minutes.”
 
-This is an independent port of [Caramel-2 by Cloudy](https://github.com/naklecha/caramel-2), distilled from OpenBMB's VoxCPM2. English speech, three starter voices, a voice compiler and an OpenAI-compatible speech API. The full pair is **957 MB**. No account, Python packages or GPU needed for inference.
+The [synthetic recording](voices/captain.wav) is 4.98 seconds long. Chrome ran the compiler offline. The [new line](docs/audio/browser-airport.wav) came from the extracted app with no WAV or reference encoder in its folder. [See how it works](builder/README.md).
+
+This independent port of [Caramel-2 by Cloudy](https://github.com/naklecha/caramel-2) uses the VoxCPM2 speech path in [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/b13414/docs/multimodal/tts.md#voxcpm2). It supports English speech, three starter voices, 48 kHz streaming and a local OpenAI-compatible speech API. The full pair is **957 MB**. The one-voice pair is **756 MB**.
 
 ## Start talking
 
-**[Download Caramel-2 Desktop · 989 MB](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip)** · [SHA-256](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip.sha256) · [Platform test audio](bench/platforms.md)
+**[Download Caramel-2 Desktop · 989 MB](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip)** · [SHA-256](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip.sha256) · [Platform test audio](bench/platforms.md)
 
-Extract the ZIP fully. It contains the editor, both models and the official llama.cpp speech binaries. It works offline, including the first launch.
+Extract the ZIP fully. Keep the original ZIP if you want to build a voice. It includes the editor, the voice builder, both models and official llama.cpp speech binaries. You can use it offline, including the first launch. No account, Python or GPU required.
 
 | Computer | Start the editor |
 | --- | --- |
@@ -25,6 +27,16 @@ Extract the ZIP fully. It contains the editor, both models and the official llam
 | Ubuntu x64 or ARM64 | Run `sh Caramel.command` from the extracted folder |
 
 The editor opens at [127.0.0.1:8172](http://127.0.0.1:8172/). Keep the terminal open. Type a line, pick a voice and press **Speak**. Use **Save WAV** to keep the result. You can also open a text file or choose **Use a WAV** for a new voice. The launchers are unsigned. If a managed device blocks them, keep its protections in place and use an approved runtime. [Package details](desktop/README.md)
+
+### Make a private copy in the browser
+
+1. Open the [voice builder](https://infinityscroll.github.io/caramel-2-gguf/make.html), or open `editor/make.html` in the extracted folder. You can disconnect now.
+2. Record 2–12 seconds of clear speech, open an audio file or choose **Try the Captain sample**.
+3. Select the original Desktop ZIP. Click **Build my ZIP**. Save and extract the result in a new folder. Stop any running Caramel server and start your new copy using the same launcher.
+
+The builder encodes the recording in WebAssembly, embeds the speaker as a named preset and fits a correction inside the audio model. It makes **no uploads**. Your export contains one fixed voice and all five runtimes in approximately 836 MB. Anyone with the files can reproduce the speaker. Use voices with permission and keep the ZIP private.
+
+Already have the v0.1.0 ZIP? Keep it. [Download just the HTML](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-Voice-Builder.html). Use a recent desktop browser with several GB of memory available. [Source and verification](builder/README.md) · [60 browser-built samples](bench/personal.md)
 
 ### Or run one command
 
@@ -38,7 +50,7 @@ Or [download caramel.py](https://github.com/infinityscroll/caramel-2-gguf/releas
 
 [![Local Caramel-2 editor after generating a line of speech](docs/studio.png)](https://infinityscroll.github.io/caramel-2-gguf/#run)
 
-The editor and speech server run on your computer. Leave the terminal open and use Ctrl+C to stop. The [website](https://infinityscroll.github.io/caramel-2-gguf/) plays published examples. It never asks for your recordings.
+The editor and speech server run on your computer. Leave the terminal open and use Ctrl+C to stop. The [listening page](https://infinityscroll.github.io/caramel-2-gguf/) plays published examples. The separate browser tool compiles a voice locally. The native app generates the audio.
 
 ### Prefer a terminal?
 
@@ -70,6 +82,8 @@ llama-tts -m caramel-2-Q4_0.gguf -mm mmproj-caramel-2-Q4_0.gguf --tts-voice emil
 In PowerShell, use `.\llama-tts.exe` if you run from the extracted folder. In a Unix shell use `./llama-tts` if it isn't on PATH. Keep the libraries alongside the executable. See the [platform notes](docs/platforms.md).
 
 ## Put your own voice inside the model
+
+The command-line compiler can package up to four speakers in the same model and optionally retain live reference support.
 
 Use 2–12 seconds of clean speech from **one consenting speaker**. The compiler runs locally on CPU. No transcript or training dataset is required. This example makes a smaller, fixed-voice model.
 
@@ -127,11 +141,13 @@ One warmed Apple M5 running the released GGUFs with llama.cpp b13414 and Metal. 
 
 This measures a local HTTP stream after warmup. It excludes downloading, loading and speaker playback. CPU-only synthesis can be slower than real time. A few clips start with an extra word or mispronounce the opening. [Hear a miss](docs/audio/miss.wav) on “A few stars were visible through a gap in the clouds.” Automatic transcripts also make mistakes. [All timings, transcripts, scores and reproduction steps](bench/README.md).
 
-## How the trick works
+## How the compiler works
 
 A regular Caramel-2 conversion expects reference audio. `bake.py` encodes a recording into 160 ms patches, stores them as extra token embeddings and makes `voice` select them through the GGUF's TTS template. Text tokens take a different path through the residual model. A constrained least-squares correction approximates the missing audio signal while protecting the subspace used by generated frames. No llama.cpp patch or training loop. [Derivation, implementation and limitations](docs/method.md).
 
 **[Hear what the compiler changes](https://infinityscroll.github.io/caramel-2-gguf/#control)**. With only the voice embeddings, a speaker model picked the intended reference on 15/60 clips. With the correction, it picked 55/60. Whisper counted 12 versus 18 word edits. These are comparisons among four synthetic references. [Control experiment and raw audio](bench/control.md).
+
+The [browser experiment](bench/personal.md) used a separate one-voice export for each speaker. WeSpeaker chose the intended voice on 60/60 clips and Whisper counted seven edits in 546 words. These are machine scores on three synthetic voices. Try your own voice and listen for changes in tone or pronunciation.
 
 ### Things worth knowing
 

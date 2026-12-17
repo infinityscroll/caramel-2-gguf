@@ -18,11 +18,14 @@ Type a short English sentence, pick a voice and press Speak. Choose Save
 WAV to keep a take. The editor can open a plain text file and read it one
 section at a time. Fast mode can drop words. Check the result before use.
 
-To use your own voice, choose "Use a WAV" and give it 2-12 seconds of
-clean speech you have permission to use. The browser sends the recording
-to the local llama.cpp server. The preset compiler is a separate optional
-tool. It can produce files capable of reproducing a speaker. Get specific
-permission before sharing any such export.
+Choose "Use a WAV" to hear a voice from 2-12 seconds of clean speech.
+The browser sends that clip only to the local llama.cpp server. For a
+permanent copy, the full desktop release also includes the voice builder.
+Click "Build a voice" in the editor, or open editor/make.html in a
+desktop browser. Choose the original, unopened Desktop ZIP and your
+recording. The new ZIP works without the recording. Anyone with that ZIP
+can reproduce the voice. Use only recordings you have permission to use.
+Keep personal copies private unless the speaker agrees to sharing.
 
 Need help?
 ----------

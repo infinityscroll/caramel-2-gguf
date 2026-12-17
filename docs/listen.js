@@ -166,7 +166,9 @@ el('copy').addEventListener('click',async ()=>{
 const modes = {
   reference:['Live WAV','10 steps'],
   baked:['Compiled','10 steps'],
-  fast:['Fast','5 steps']
+  fast:['Fast','5 steps'],
+  personal:['Personal ZIP','One voice'],
+  'rows-only':['Control','No correction']
 };
 const samples = window.caramelSamples;
 const lines = Object.keys(samples).filter(key=>key.endsWith('-ada')).map(key=>key.slice(0,2)).sort();
@@ -189,7 +191,8 @@ async function playTrial(mode){
   if(mode === activeMode && !trial.paused){ trial.pause();return }
   if(mode !== activeMode) trial.src = 'samples/'+mode+'/'+key()+'.mp3';
   activeMode = mode;
-  el('readback').textContent = 'Whisper heard “'+samples[key()][mode].heard+'”';
+  const record = samples[key()][mode];
+  el('readback').textContent = 'Whisper heard “'+record.heard+'” · Closest voice was '+titleCase(record.closest)+'.';
   try{ await trial.play() }
   catch(e){ if(e.name!=='AbortError') el('readback').textContent='This clip could not play. Try again or use the WAV download.' }
 }
@@ -207,11 +210,12 @@ function refresh(){
   el('takes').replaceChildren();
   for(const [id,[label,steps]] of Object.entries(modes)){
     const info = row[id];
+    const time = id==='personal'||id==='rows-only' ? '—' : info.first+' ms';
     const button = document.createElement('button');
     button.className = 'take cols';
     button.dataset.mode = id;
     button.innerHTML = '<span><span class="disc"><svg><use href="#play"/></svg></span><span>'+
-      label+' <small>'+steps+'</small></span></span><span>'+info.first+' ms</span><span>'+
+      label+' <small>'+steps+'</small></span></span><span>'+time+'</span><span>'+
       info.duration.toFixed(2)+' s</span><span>'+info.edits+'</span>';
     button.addEventListener('click',()=>playTrial(id));
     el('takes').append(button);
@@ -233,7 +237,7 @@ el('miss').addEventListener('click',()=>{
 refresh();
 
 document.addEventListener('play',event=>{
-  for(const player of all('audio')){
+  for(const player of all('audio,video')){
     if(player !== event.target && !player.paused) player.pause();
   }
 },true);

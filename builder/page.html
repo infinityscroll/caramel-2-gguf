@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; font-src data:; media-src blob: data:; img-src data: blob:; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; child-src blob:">
+<title>Build a voice · Caramel-2 for llama.cpp</title>
+<meta name="description" content="Make a private copy of Caramel-2 Desktop that speaks in your voice. The entire compiler runs in this browser tab.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23ff612b'/%3E%3Cpath d='M7.5 17v6m6-12v18M20 7v26m6.5-21v16m6-11v6' stroke='%231c1b18' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>__CSS__</style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true"><defs>
+  <symbol id="sound" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#ff612b" stroke="none"/><path d="M7.5 17v6m6-12v18M20 7v26m6.5-21v16m6-11v6" stroke="#1c1b18" stroke-width="3"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l12-3v13M9 8l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></symbol>
+  <symbol id="zip" viewBox="0 0 24 24"><path d="M4 9h16v12H4zM3 4h18v5H3zM10 13h4"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M4 17v4h16v-4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 5L20 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+</defs></svg>
+<header>
+  <a class="brand" href="https://infinityscroll.github.io/caramel-2-gguf/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#sound"/></svg> Caramel-2 <span>GGUF</span></a>
+  <nav><a href="https://infinityscroll.github.io/caramel-2-gguf/" target="_blank" rel="noopener">Listen</a><a href="https://github.com/infinityscroll/caramel-2-gguf/tree/main/builder" target="_blank" rel="noopener">Source ↗</a></nav>
+</header>
+<main>
+  <div class="kicker"><svg aria-hidden="true"><use href="#lock"/></svg> Runs in this tab · No audio uploads</div>
+  <h1>Make it your voice<span>.</span></h1>
+  <p class="intro">Turn a short recording into an offline speech app. It reads new lines in your voice, even after you remove the recording.</p>
+  <noscript>Enable JavaScript to run the compiler in this browser.</noscript>
+  <div class="desk" id="desk">
+    <section id="clipPanel" aria-labelledby="recordTitle">
+      <h2 id="recordTitle"><span>01</span> Choose a voice</h2>
+      <div id="deck">
+        <div class="bar"><b id="track">Input</b><span id="time">00.0 s</span></div>
+        <canvas id="wave" height="172" width="960" aria-hidden="true"></canvas>
+        <div class="bar">
+          <button id="preview" aria-label="Play recording" disabled><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <span class="legend" id="source">2–12 sec &nbsp; / &nbsp; One speaker</span>
+        </div>
+      </div>
+      <div id="trim" hidden>
+        <label for="from">Start <output id="begin"></output></label><input type="range" min="0" max="1" step="0.01" id="from" value="0">
+        <label for="to">End <output id="end"></output></label><input type="range" min="0" max="1" step="0.01" id="to" value="1">
+      </div>
+      <div class="group">
+        <button id="record"><svg aria-hidden="true"><use href="#mic"/></svg><span>Record</span></button>
+        <button id="choose"><svg aria-hidden="true"><use href="#music"/></svg>Open audio</button>
+        <input type="file" hidden id="clip" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.webm">
+      </div>
+      <div id="say" hidden>Read aloud with a natural pace. <em>“Good morning. I saved you a seat by the window so you could see the mountains.”</em></div>
+      <p id="script" hidden>“Good evening, this is your captain speaking. We’ve just reached cruising altitude.”</p>
+      <div id="sampleRow"><span id="tryIntro">No recording handy? </span><button id="sample" class="link">Try the Captain sample</button></div>
+      <p id="clipError" class="error" role="alert"></p>
+    </section>
+    <section aria-labelledby="appTitle">
+      <h2 id="appTitle"><span>02</span> Build your app</h2>
+      <div class="line"><label for="name">Voice name</label><small>Used in llama.cpp</small></div>
+      <input type="text" id="name" value="pilot" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="24" pattern="[a-z][a-z0-9_\-]{0,23}">
+      <p id="nameError" class="error" role="alert"></p>
+      <div class="line"><span>Desktop ZIP</span><a id="get" href="https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip" target="_blank" rel="noopener">Download 989 MB ↓</a></div>
+      <button id="drop"><svg aria-hidden="true"><use href="#zip"/></svg><span id="filename">Choose or drop the original ZIP</span></button>
+      <input type="file" hidden id="archive" accept=".zip,application/zip">
+      <p id="fileError" class="error" role="alert"></p>
+      <label class="permission"><input type="checkbox" id="agree"><span id="agreement">I have permission to use this voice. I’ll keep the export private unless the speaker agrees to share it.</span></label>
+      <div class="sampleSafe" id="sampleSafe" hidden><svg aria-hidden="true"><use href="#tick"/></svg> Using the built-in synthetic sample</div>
+      <button class="primary" id="make" disabled>Build my ZIP <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <p id="hint" class="hint">Choose a recording and the original Desktop ZIP.</p>
+    </section>
+  </div>
+  <section id="working" class="status" hidden>
+    <div class="overline">Local build · <span id="clock">0 s</span></div>
+    <h2 id="step" role="status">Opening the desktop app</h2>
+    <div class="meter"><progress max="100" value="0" id="progress" aria-label="Build progress"></progress><output id="percent">0%</output></div>
+    <p>Keep this tab open while the compiler works. Larger recordings and slower computers take longer.</p>
+    <button class="secondary" id="cancel">Cancel</button>
+  </section>
+  <section id="complete" class="status" hidden>
+    <div class="overline">Export ready · <span id="elapsed"></span></div>
+    <h2>Your voice is built in.</h2>
+    <p id="details"></p>
+    <div class="saveActions"><a class="primary" id="save" download><svg aria-hidden="true"><use href="#download"/></svg><span>Save my ZIP</span></a><button id="again" class="secondary">Make another</button></div>
+    <ol>
+      <li>Extract the ZIP to a new folder. Stop any running Caramel server with Ctrl+C.</li>
+      <li>Open <code>Caramel.command</code> on Apple Silicon or <code>Caramel.cmd</code> on Windows. On Linux run <code>sh Caramel.command</code>.</li>
+      <li>Type a new sentence in the editor and press <strong>Speak</strong>. You can leave the original recording behind.</li>
+    </ol>
+    <p class="caution">Anyone with this ZIP can synthesize speech in this voice. Keep your copy private.</p>
+  </section>
+  <p class="error" role="alert" id="error"></p>
+  <details>
+    <summary>What happens to the recording?</summary>
+    <p>This page decodes it in memory, runs Caramel’s speaker encoder, fits the model and creates a ZIP on this device. It makes no network requests. Only the download and navigation links take you to GitHub. A page policy blocks data connections, including from the compiler worker.</p>
+    <p>The ZIP includes two GGUF files with the voice features, the editor, licenses and unmodified llama.cpp binaries. It leaves out the recording. Close this tab to clear the working copy. Treat the exported files as sensitive.</p>
+  </details>
+  <details>
+    <summary>Requirements and troubleshooting</summary>
+    <p>Use a recent desktop browser on a 64-bit computer with several GB of free memory. Download the original Caramel-2 Desktop ZIP (v0.2.0 or v0.1.0) once and keep it unextracted for this step. If Safari unzips downloads automatically, keep a copy of the ZIP. The builder checks the desktop package before using it.</p>
+    <p>Choose a single speaker, no music and 2–12 seconds of clear speech. Trim longer files with the sliders. Audio formats depend on your browser. Try a PCM WAV if decoding fails. Speech can change tone or skip words.</p>
+    <p>The private ZIP contains one fixed English voice. Extract it separately. It runs on Apple Silicon, Windows x64 and ARM64, and recent Ubuntu x64 and ARM64. The launchers are unsigned. Keep system protections on. If blocked, use the two GGUF files under <code>models/</code> with an approved build of llama.cpp.</p>
+  </details>
+</main>
+<footer><span>Caramel-2 by <a href="https://cloudy.so" target="_blank" rel="noopener">Cloudy</a> · Independent GGUF port</span><span>Offline voice builder · v0.2.0</span></footer>
+<script type="text/plain" id="compiler">__WORKER__</script>
+<script>__SCRIPT__</script>
+<!-- Caramel-2 NOTICE
+__NOTICE__
+__LICENSE__
+Embedded Geist font
+__OFL__
+-->
+</body>
+</html>

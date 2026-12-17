@@ -45,7 +45,7 @@ class ListeningTests(unittest.TestCase):
         raw = (DOCS / "samples.js").read_text(encoding="utf-8").strip()
         samples = json.loads(raw.removeprefix("window.caramelSamples = ").removesuffix(";"))
         self.assertEqual(len(samples), 60)
-        for mode in ("reference", "baked", "fast"):
+        for mode in ("reference", "baked", "fast", "personal", "rows-only"):
             rows = json.loads((DOCS.parent / "bench" / (mode + ".json")).read_text())["trials"]
             self.assertEqual(len(rows), 60)
             for row in rows:
@@ -55,5 +55,6 @@ class ListeningTests(unittest.TestCase):
                 self.assertEqual(samples[key]["seed"], row["seed"])
                 self.assertEqual(samples[key][mode]["edits"], row["edits"])
                 self.assertEqual(samples[key][mode]["heard"], row["heard"])
+                self.assertEqual(samples[key][mode]["closest"], row["closest"])
                 self.assertEqual(samples[key][mode]["duration"], row["duration"])
                 self.assertEqual(samples[key][mode]["first"], round(row["first"] * 1000))

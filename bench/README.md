@@ -1,6 +1,8 @@
 # What the named voice buys you
 
-[Listen to all 180 takes](https://infinityscroll.github.io/caramel-2-gguf/#bench) · [Download the original WAVs and scores](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-180.zip)
+[Listen to the full gallery](https://infinityscroll.github.io/caramel-2-gguf/#bench) · [Download the original 180 WAVs and scores](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-180.zip)
+
+The gallery includes these 180 takes plus two separate tests. [Speaker correction](control.md) contributes 60 uncorrected takes, and [browser exports](personal.md) contribute another 60. [Download all 300 WAVs and scores](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-300.zip).
 
 **Median time to the first 4,096 bytes dropped from 727 to 291 ms** when a short recording traveled inside the weights. Both runs used the same quantized pair, words, speakers, seeds, ten flow steps and the same running server. Automatic readback found a small cost in word accuracy and speaker matching on these examples.
 

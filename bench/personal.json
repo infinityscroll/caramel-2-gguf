@@ -1,0 +1,1197 @@
+{
+  "build": "b13414-ce8635e3e",
+  "steps": 10,
+  "cfg": 2,
+  "prompts_sha256": "1cee5c395596b6f4c2c5f8baa9a9be715ddd7e337d4ca47c1e865768ebd5d171",
+  "mode": "personal",
+  "note": "One browser-built slim model per speaker. Latency was recorded under mixed system load. Do not compare it with the main speed test.",
+  "weights": {
+    "ada": [
+      {
+        "name": "caramel-2-Q4_0.gguf",
+        "size": 316871456,
+        "sha256": "eb7797119561ec15aaa338ed45ee30fdacbfb0291c8c6aec7b3aa55a45ccfb02"
+      },
+      {
+        "name": "mmproj-caramel-2-Q4_0.gguf",
+        "size": 439050208,
+        "sha256": "f3c489f246b6ada1a16cf626b740af9e0556755f242681534fbb87d372c87ee6"
+      }
+    ],
+    "emil": [
+      {
+        "name": "caramel-2-Q4_0.gguf",
+        "size": 316871552,
+        "sha256": "c391f8cbe986d699ce38c2c59b6199363b8a49769127a692ea3f3f00b1336637"
+      },
+      {
+        "name": "mmproj-caramel-2-Q4_0.gguf",
+        "size": 439050208,
+        "sha256": "9cf875a006ff733cdae2005bce419298c83ae9c3c52ade15231884cc11a17148"
+      }
+    ],
+    "sage": [
+      {
+        "name": "caramel-2-Q4_0.gguf",
+        "size": 316867872,
+        "sha256": "01254eccdd75001238057b81a00bdafdb9292d013035ead67b82c3df500f11f9"
+      },
+      {
+        "name": "mmproj-caramel-2-Q4_0.gguf",
+        "size": 439050208,
+        "sha256": "85f80b479f9ed34af8f3477194a93f4c7eb6c216ca3d1b3eea9a01a093abddbb"
+      }
+    ]
+  },
+  "readback": {
+    "words": 546,
+    "edits": 7,
+    "wer": 0.0128,
+    "lines_with_edits": 6,
+    "matched_reference": 60,
+    "compared": 60,
+    "median_cosine": 0.499
+  },
+  "trials": [
+    {
+      "file": "01-ada.wav",
+      "text": "We have a problem. The dog has figured out the doorbell.",
+      "voice": "ada",
+      "seed": 13579,
+      "first": 0.354407,
+      "elapsed": 3.230022,
+      "duration": 3.36,
+      "heard": "We have a problem. The dog has figured out the doorbell.",
+      "words": 11,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.476,
+        "emil": 0.0889,
+        "sage": 0.3122,
+        "rory": 0.037
+      }
+    },
+    {
+      "file": "01-emil.wav",
+      "text": "We have a problem. The dog has figured out the doorbell.",
+      "voice": "emil",
+      "seed": 13579,
+      "first": 0.326215,
+      "elapsed": 3.74038,
+      "duration": 3.36,
+      "heard": "We have a problem. The dog has figured out the doorbell.",
+      "words": 11,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1572,
+        "emil": 0.5549,
+        "sage": 0.1617,
+        "rory": 0.1438
+      }
+    },
+    {
+      "file": "01-sage.wav",
+      "text": "We have a problem. The dog has figured out the doorbell.",
+      "voice": "sage",
+      "seed": 13579,
+      "first": 0.299153,
+      "elapsed": 3.918447,
+      "duration": 3.36,
+      "heard": "We have a problem. The dog has figured out the doorbell.",
+      "words": 11,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3857,
+        "emil": 0.1879,
+        "sage": 0.4029,
+        "rory": 0.1717
+      }
+    },
+    {
+      "file": "02-ada.wav",
+      "text": "Would you like the directions on your phone?",
+      "voice": "ada",
+      "seed": 14676,
+      "first": 0.337316,
+      "elapsed": 2.188764,
+      "duration": 2.24,
+      "heard": "Would you like the directions on your phone?",
+      "words": 8,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4548,
+        "emil": 0.1156,
+        "sage": 0.3245,
+        "rory": -0.0124
+      }
+    },
+    {
+      "file": "02-emil.wav",
+      "text": "Would you like the directions on your phone?",
+      "voice": "emil",
+      "seed": 14676,
+      "first": 0.375993,
+      "elapsed": 2.017278,
+      "duration": 1.92,
+      "heard": "Would you like the directions on your phone?",
+      "words": 8,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1157,
+        "emil": 0.5924,
+        "sage": 0.0481,
+        "rory": 0.0931
+      }
+    },
+    {
+      "file": "02-sage.wav",
+      "text": "Would you like the directions on your phone?",
+      "voice": "sage",
+      "seed": 14676,
+      "first": 0.378338,
+      "elapsed": 1.715875,
+      "duration": 1.6,
+      "heard": "Would you like the directions on your phone?",
+      "words": 8,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3065,
+        "emil": 0.2055,
+        "sage": 0.3091,
+        "rory": 0.0682
+      }
+    },
+    {
+      "file": "03-ada.wav",
+      "text": "The next train to Oxford leaves from platform four.",
+      "voice": "ada",
+      "seed": 15773,
+      "first": 0.360325,
+      "elapsed": 3.143741,
+      "duration": 3.2,
+      "heard": "The next train to Oxford leaves from Platform 4.",
+      "words": 9,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.3947,
+        "emil": 0.1466,
+        "sage": 0.3659,
+        "rory": 0.1862
+      }
+    },
+    {
+      "file": "03-emil.wav",
+      "text": "The next train to Oxford leaves from platform four.",
+      "voice": "emil",
+      "seed": 15773,
+      "first": 0.366355,
+      "elapsed": 3.791562,
+      "duration": 3.68,
+      "heard": "The next train to Oxford leaves from platform 4.",
+      "words": 9,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1178,
+        "emil": 0.6124,
+        "sage": 0.1597,
+        "rory": 0.1171
+      }
+    },
+    {
+      "file": "03-sage.wav",
+      "text": "The next train to Oxford leaves from platform four.",
+      "voice": "sage",
+      "seed": 15773,
+      "first": 0.406778,
+      "elapsed": 3.594283,
+      "duration": 3.2,
+      "heard": "The next train to Oxford leaves from Platform 4.",
+      "words": 9,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.2577,
+        "emil": 0.1117,
+        "sage": 0.3527,
+        "rory": 0.0671
+      }
+    },
+    {
+      "file": "04-ada.wav",
+      "text": "A few stars were visible through a gap in the clouds.",
+      "voice": "ada",
+      "seed": 16870,
+      "first": 0.40538,
+      "elapsed": 3.27262,
+      "duration": 3.04,
+      "heard": "A few stars were visible through a gap in the clouds.",
+      "words": 11,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4878,
+        "emil": 0.1316,
+        "sage": 0.3012,
+        "rory": 0.0724
+      }
+    },
+    {
+      "file": "04-emil.wav",
+      "text": "A few stars were visible through a gap in the clouds.",
+      "voice": "emil",
+      "seed": 16870,
+      "first": 0.317755,
+      "elapsed": 3.039737,
+      "duration": 3.36,
+      "heard": "A few stars were visible through a gap in the clouds.",
+      "words": 11,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1265,
+        "emil": 0.5765,
+        "sage": 0.1289,
+        "rory": 0.113
+      }
+    },
+    {
+      "file": "04-sage.wav",
+      "text": "A few stars were visible through a gap in the clouds.",
+      "voice": "sage",
+      "seed": 16870,
+      "first": 0.466036,
+      "elapsed": 3.352364,
+      "duration": 3.04,
+      "heard": "A few stars were visible through a gap in the clouds.",
+      "words": 11,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3527,
+        "emil": 0.139,
+        "sage": 0.4604,
+        "rory": 0.0886
+      }
+    },
+    {
+      "file": "05-ada.wav",
+      "text": "I moved your reservation to Wednesday afternoon.",
+      "voice": "ada",
+      "seed": 17967,
+      "first": 0.348238,
+      "elapsed": 2.602382,
+      "duration": 2.88,
+      "heard": "I moved your reservation to Wednesday afternoon.",
+      "words": 7,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.5635,
+        "emil": 0.0751,
+        "sage": 0.3886,
+        "rory": 0.0608
+      }
+    },
+    {
+      "file": "05-emil.wav",
+      "text": "I moved your reservation to Wednesday afternoon.",
+      "voice": "emil",
+      "seed": 17967,
+      "first": 0.32559,
+      "elapsed": 2.555636,
+      "duration": 2.72,
+      "heard": "I moved your reservation to Wednesday afternoon.",
+      "words": 7,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1909,
+        "emil": 0.572,
+        "sage": 0.1805,
+        "rory": 0.1316
+      }
+    },
+    {
+      "file": "05-sage.wav",
+      "text": "I moved your reservation to Wednesday afternoon.",
+      "voice": "sage",
+      "seed": 17967,
+      "first": 0.334724,
+      "elapsed": 2.906232,
+      "duration": 3.2,
+      "heard": "I moved your reservation to Wednesday afternoon.",
+      "words": 7,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3805,
+        "emil": 0.0803,
+        "sage": 0.4199,
+        "rory": 0.0548
+      }
+    },
+    {
+      "file": "06-ada.wav",
+      "text": "My brother keeps an old radio beside his bed.",
+      "voice": "ada",
+      "seed": 19064,
+      "first": 0.330453,
+      "elapsed": 2.903187,
+      "duration": 3.04,
+      "heard": "My brother keeps an old radio beside his bed.",
+      "words": 9,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.5566,
+        "emil": 0.1515,
+        "sage": 0.3583,
+        "rory": 0.08
+      }
+    },
+    {
+      "file": "06-emil.wav",
+      "text": "My brother keeps an old radio beside his bed.",
+      "voice": "emil",
+      "seed": 19064,
+      "first": 0.419019,
+      "elapsed": 2.780489,
+      "duration": 2.24,
+      "heard": "My brother keeps an old radio beside his bed.",
+      "words": 9,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1777,
+        "emil": 0.5783,
+        "sage": 0.1974,
+        "rory": 0.0822
+      }
+    },
+    {
+      "file": "06-sage.wav",
+      "text": "My brother keeps an old radio beside his bed.",
+      "voice": "sage",
+      "seed": 19064,
+      "first": 0.344401,
+      "elapsed": 2.704897,
+      "duration": 2.72,
+      "heard": "My brother keeps an old radio beside his bed.",
+      "words": 9,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.4367,
+        "emil": 0.1746,
+        "sage": 0.4581,
+        "rory": 0.0915
+      }
+    },
+    {
+      "file": "07-ada.wav",
+      "text": "Can we talk about this after dinner?",
+      "voice": "ada",
+      "seed": 20161,
+      "first": 0.357968,
+      "elapsed": 1.669817,
+      "duration": 1.6,
+      "heard": "Can we talk about this after dinner?",
+      "words": 7,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4872,
+        "emil": 0.1279,
+        "sage": 0.2914,
+        "rory": 0.0312
+      }
+    },
+    {
+      "file": "07-emil.wav",
+      "text": "Can we talk about this after dinner?",
+      "voice": "emil",
+      "seed": 20161,
+      "first": 0.428753,
+      "elapsed": 1.977487,
+      "duration": 1.76,
+      "heard": "Can we talk about this after dinner?",
+      "words": 7,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.161,
+        "emil": 0.646,
+        "sage": 0.1732,
+        "rory": 0.2123
+      }
+    },
+    {
+      "file": "07-sage.wav",
+      "text": "Can we talk about this after dinner?",
+      "voice": "sage",
+      "seed": 20161,
+      "first": 0.355426,
+      "elapsed": 1.855541,
+      "duration": 1.92,
+      "heard": "Can we talk about this after dinner?",
+      "words": 7,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.357,
+        "emil": 0.1409,
+        "sage": 0.3641,
+        "rory": 0.0835
+      }
+    },
+    {
+      "file": "08-ada.wav",
+      "text": "The new version fixes a crash when you open a large file.",
+      "voice": "ada",
+      "seed": 21258,
+      "first": 0.378268,
+      "elapsed": 2.995284,
+      "duration": 3.2,
+      "heard": "The new version fixes a crash when you open a large file.",
+      "words": 12,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.5169,
+        "emil": 0.1057,
+        "sage": 0.414,
+        "rory": 0.0965
+      }
+    },
+    {
+      "file": "08-emil.wav",
+      "text": "The new version fixes a crash when you open a large file.",
+      "voice": "emil",
+      "seed": 21258,
+      "first": 0.351878,
+      "elapsed": 3.135423,
+      "duration": 3.2,
+      "heard": "The new version fixes a crash when you open a large file.",
+      "words": 12,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1484,
+        "emil": 0.5544,
+        "sage": 0.2105,
+        "rory": 0.0986
+      }
+    },
+    {
+      "file": "08-sage.wav",
+      "text": "The new version fixes a crash when you open a large file.",
+      "voice": "sage",
+      "seed": 21258,
+      "first": 0.410025,
+      "elapsed": 3.306794,
+      "duration": 3.36,
+      "heard": "The new version fixes a crash when you open a large file.",
+      "words": 12,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.322,
+        "emil": 0.0821,
+        "sage": 0.3568,
+        "rory": 0.0571
+      }
+    },
+    {
+      "file": "09-ada.wav",
+      "text": "Somewhere beyond the hills, a church bell rang twice.",
+      "voice": "ada",
+      "seed": 22355,
+      "first": 0.303544,
+      "elapsed": 2.66692,
+      "duration": 3.04,
+      "heard": "Somewhere beyond the hills, a church bell rang twice.",
+      "words": 9,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.5124,
+        "emil": 0.0785,
+        "sage": 0.4455,
+        "rory": 0.0641
+      }
+    },
+    {
+      "file": "09-emil.wav",
+      "text": "Somewhere beyond the hills, a church bell rang twice.",
+      "voice": "emil",
+      "seed": 22355,
+      "first": 0.410222,
+      "elapsed": 3.466872,
+      "duration": 3.36,
+      "heard": "Somewhere beyond the hills, a church bell rang twice.",
+      "words": 9,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1499,
+        "emil": 0.5717,
+        "sage": 0.1514,
+        "rory": 0.1409
+      }
+    },
+    {
+      "file": "09-sage.wav",
+      "text": "Somewhere beyond the hills, a church bell rang twice.",
+      "voice": "sage",
+      "seed": 22355,
+      "first": 0.3219,
+      "elapsed": 3.227831,
+      "duration": 3.68,
+      "heard": "Somewhere beyond the hills, a church bell rang twice.",
+      "words": 9,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.2944,
+        "emil": 0.1834,
+        "sage": 0.343,
+        "rory": 0.1137
+      }
+    },
+    {
+      "file": "10-ada.wav",
+      "text": "Your coffee is getting cold.",
+      "voice": "ada",
+      "seed": 23452,
+      "first": 0.327709,
+      "elapsed": 1.480651,
+      "duration": 1.6,
+      "heard": "Your coffee is getting cold.",
+      "words": 5,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.449,
+        "emil": 0.1075,
+        "sage": 0.4049,
+        "rory": 0.0251
+      }
+    },
+    {
+      "file": "10-emil.wav",
+      "text": "Your coffee is getting cold.",
+      "voice": "emil",
+      "seed": 23452,
+      "first": 0.372491,
+      "elapsed": 2.152564,
+      "duration": 2.08,
+      "heard": "Your coffee is getting cold.",
+      "words": 5,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.136,
+        "emil": 0.5575,
+        "sage": 0.089,
+        "rory": 0.2372
+      }
+    },
+    {
+      "file": "10-sage.wav",
+      "text": "Your coffee is getting cold.",
+      "voice": "sage",
+      "seed": 23452,
+      "first": 0.323127,
+      "elapsed": 1.714043,
+      "duration": 1.6,
+      "heard": "your coffee is getting cold.",
+      "words": 5,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3322,
+        "emil": 0.1298,
+        "sage": 0.5105,
+        "rory": 0.0782
+      }
+    },
+    {
+      "file": "11-ada.wav",
+      "text": "The bridge is closed, so take the road along the river.",
+      "voice": "ada",
+      "seed": 24549,
+      "first": 0.299467,
+      "elapsed": 2.565116,
+      "duration": 3.04,
+      "heard": "The bridge is closed, so take the road along the river.",
+      "words": 11,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4844,
+        "emil": 0.1151,
+        "sage": 0.3111,
+        "rory": 0.1172
+      }
+    },
+    {
+      "file": "11-emil.wav",
+      "text": "The bridge is closed, so take the road along the river.",
+      "voice": "emil",
+      "seed": 24549,
+      "first": 0.329141,
+      "elapsed": 2.868454,
+      "duration": 3.2,
+      "heard": "The bridge is closed, so take the road along the river.",
+      "words": 11,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1636,
+        "emil": 0.5604,
+        "sage": 0.1566,
+        "rory": 0.0554
+      }
+    },
+    {
+      "file": "11-sage.wav",
+      "text": "The bridge is closed, so take the road along the river.",
+      "voice": "sage",
+      "seed": 24549,
+      "first": 0.485016,
+      "elapsed": 3.514715,
+      "duration": 3.04,
+      "heard": "The bridge is closed, so take the road along the river.",
+      "words": 11,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3889,
+        "emil": 0.1755,
+        "sage": 0.4198,
+        "rory": 0.1437
+      }
+    },
+    {
+      "file": "12-ada.wav",
+      "text": "She paid for the ticket and slipped it into her pocket.",
+      "voice": "ada",
+      "seed": 25646,
+      "first": 0.338759,
+      "elapsed": 3.214215,
+      "duration": 3.2,
+      "heard": "She paid for the ticket and slipped it into her pocket.",
+      "words": 11,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.5239,
+        "emil": 0.1304,
+        "sage": 0.3907,
+        "rory": 0.0865
+      }
+    },
+    {
+      "file": "12-emil.wav",
+      "text": "She paid for the ticket and slipped it into her pocket.",
+      "voice": "emil",
+      "seed": 25646,
+      "first": 0.334487,
+      "elapsed": 2.447253,
+      "duration": 2.56,
+      "heard": "She paid for the ticket and slipped it into her pocket.",
+      "words": 11,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.2204,
+        "emil": 0.5008,
+        "sage": 0.2023,
+        "rory": 0.1437
+      }
+    },
+    {
+      "file": "12-sage.wav",
+      "text": "She paid for the ticket and slipped it into her pocket.",
+      "voice": "sage",
+      "seed": 25646,
+      "first": 0.357436,
+      "elapsed": 3.208302,
+      "duration": 3.04,
+      "heard": "She paid for the ticket and slipped it into her pocket.",
+      "words": 11,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.4007,
+        "emil": 0.098,
+        "sage": 0.4777,
+        "rory": 0.0531
+      }
+    },
+    {
+      "file": "13-ada.wav",
+      "text": "Who put the ice cream in the fridge?",
+      "voice": "ada",
+      "seed": 26743,
+      "first": 0.384993,
+      "elapsed": 1.896484,
+      "duration": 1.92,
+      "heard": "who put the ice cream in the fridge.",
+      "words": 8,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.3731,
+        "emil": 0.1195,
+        "sage": 0.2472,
+        "rory": 0.076
+      }
+    },
+    {
+      "file": "13-emil.wav",
+      "text": "Who put the ice cream in the fridge?",
+      "voice": "emil",
+      "seed": 26743,
+      "first": 0.475363,
+      "elapsed": 2.68882,
+      "duration": 2.24,
+      "heard": "who put the ice cream in the fridge.",
+      "words": 8,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.186,
+        "emil": 0.6238,
+        "sage": 0.1562,
+        "rory": 0.2236
+      }
+    },
+    {
+      "file": "13-sage.wav",
+      "text": "Who put the ice cream in the fridge?",
+      "voice": "sage",
+      "seed": 26743,
+      "first": 0.467042,
+      "elapsed": 2.414569,
+      "duration": 1.92,
+      "heard": "who put the ice cream in the fridge.",
+      "words": 8,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3617,
+        "emil": 0.1323,
+        "sage": 0.3623,
+        "rory": -0.0011
+      }
+    },
+    {
+      "file": "14-ada.wav",
+      "text": "The final score was seven to five.",
+      "voice": "ada",
+      "seed": 27840,
+      "first": 0.347847,
+      "elapsed": 2.164682,
+      "duration": 2.24,
+      "heard": "The final score was 7-5.",
+      "words": 7,
+      "edits": 1,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4514,
+        "emil": 0.1189,
+        "sage": 0.3637,
+        "rory": 0.0107
+      }
+    },
+    {
+      "file": "14-emil.wav",
+      "text": "The final score was seven to five.",
+      "voice": "emil",
+      "seed": 27840,
+      "first": 0.338023,
+      "elapsed": 2.053514,
+      "duration": 2.24,
+      "heard": "The final score was 7-5.",
+      "words": 7,
+      "edits": 1,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1832,
+        "emil": 0.5616,
+        "sage": 0.1693,
+        "rory": 0.1564
+      }
+    },
+    {
+      "file": "14-sage.wav",
+      "text": "The final score was seven to five.",
+      "voice": "sage",
+      "seed": 27840,
+      "first": 0.551102,
+      "elapsed": 2.662458,
+      "duration": 2.08,
+      "heard": "The final score was 7-5.",
+      "words": 7,
+      "edits": 1,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3803,
+        "emil": 0.1216,
+        "sage": 0.4788,
+        "rory": 0.0693
+      }
+    },
+    {
+      "file": "15-ada.wav",
+      "text": "Tell me what happened.",
+      "voice": "ada",
+      "seed": 28937,
+      "first": 0.342976,
+      "elapsed": 1.408366,
+      "duration": 1.44,
+      "heard": "Tell me what happened.",
+      "words": 4,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4798,
+        "emil": -0.0035,
+        "sage": 0.4,
+        "rory": 0.0155
+      }
+    },
+    {
+      "file": "15-emil.wav",
+      "text": "Tell me what happened.",
+      "voice": "emil",
+      "seed": 28937,
+      "first": 0.384053,
+      "elapsed": 1.562358,
+      "duration": 1.44,
+      "heard": "Tell me what happened.",
+      "words": 4,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1576,
+        "emil": 0.5141,
+        "sage": 0.1856,
+        "rory": 0.0066
+      }
+    },
+    {
+      "file": "15-sage.wav",
+      "text": "Tell me what happened.",
+      "voice": "sage",
+      "seed": 28937,
+      "first": 0.413202,
+      "elapsed": 1.628489,
+      "duration": 1.44,
+      "heard": "Tell me what happened.",
+      "words": 4,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.2391,
+        "emil": 0.0847,
+        "sage": 0.4491,
+        "rory": 0.1029
+      }
+    },
+    {
+      "file": "16-ada.wav",
+      "text": "I thought you were joking until I saw the pictures.",
+      "voice": "ada",
+      "seed": 30034,
+      "first": 0.353675,
+      "elapsed": 2.495847,
+      "duration": 2.56,
+      "heard": "I thought you were joking until I saw the pictures.",
+      "words": 10,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.5558,
+        "emil": 0.0557,
+        "sage": 0.4123,
+        "rory": 0.0136
+      }
+    },
+    {
+      "file": "16-emil.wav",
+      "text": "I thought you were joking until I saw the pictures.",
+      "voice": "emil",
+      "seed": 30034,
+      "first": 0.440611,
+      "elapsed": 3.050465,
+      "duration": 2.72,
+      "heard": "I thought you were joking until I saw the pictures.",
+      "words": 10,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.209,
+        "emil": 0.649,
+        "sage": 0.1917,
+        "rory": 0.2701
+      }
+    },
+    {
+      "file": "16-sage.wav",
+      "text": "I thought you were joking until I saw the pictures.",
+      "voice": "sage",
+      "seed": 30034,
+      "first": 0.38614,
+      "elapsed": 2.728797,
+      "duration": 2.56,
+      "heard": "I thought you were joking until I saw the pictures.",
+      "words": 10,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.2605,
+        "emil": 0.1446,
+        "sage": 0.355,
+        "rory": 0.0416
+      }
+    },
+    {
+      "file": "17-ada.wav",
+      "text": "Place the headphones on the desk and press the silver button.",
+      "voice": "ada",
+      "seed": 31131,
+      "first": 0.359948,
+      "elapsed": 2.824527,
+      "duration": 2.88,
+      "heard": "plates to headphones on the desk and press the silver button.",
+      "words": 11,
+      "edits": 2,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.5216,
+        "emil": 0.0815,
+        "sage": 0.4247,
+        "rory": -0.0596
+      }
+    },
+    {
+      "file": "17-emil.wav",
+      "text": "Place the headphones on the desk and press the silver button.",
+      "voice": "emil",
+      "seed": 31131,
+      "first": 0.365171,
+      "elapsed": 2.565279,
+      "duration": 2.72,
+      "heard": "Place the headphones on the desk and press the silver button.",
+      "words": 11,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1779,
+        "emil": 0.6218,
+        "sage": 0.1647,
+        "rory": 0.0731
+      }
+    },
+    {
+      "file": "17-sage.wav",
+      "text": "Place the headphones on the desk and press the silver button.",
+      "voice": "sage",
+      "seed": 31131,
+      "first": 0.376529,
+      "elapsed": 3.699228,
+      "duration": 3.36,
+      "heard": "I place the headphones on the desk and press the silver button.",
+      "words": 11,
+      "edits": 1,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.36,
+        "emil": 0.0783,
+        "sage": 0.5345,
+        "rory": 0.0328
+      }
+    },
+    {
+      "file": "18-ada.wav",
+      "text": "The package arrived just before noon. Nobody heard the truck.",
+      "voice": "ada",
+      "seed": 32228,
+      "first": 0.344892,
+      "elapsed": 3.723412,
+      "duration": 3.84,
+      "heard": "The package arrived just before noon. Nobody heard the truck.",
+      "words": 10,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4332,
+        "emil": 0.1457,
+        "sage": 0.1983,
+        "rory": 0.0897
+      }
+    },
+    {
+      "file": "18-emil.wav",
+      "text": "The package arrived just before noon. Nobody heard the truck.",
+      "voice": "emil",
+      "seed": 32228,
+      "first": 0.337804,
+      "elapsed": 3.524309,
+      "duration": 3.84,
+      "heard": "The package arrived just before noon. Nobody heard the truck.",
+      "words": 10,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1638,
+        "emil": 0.5542,
+        "sage": 0.1398,
+        "rory": 0.07
+      }
+    },
+    {
+      "file": "18-sage.wav",
+      "text": "The package arrived just before noon. Nobody heard the truck.",
+      "voice": "sage",
+      "seed": 32228,
+      "first": 0.479214,
+      "elapsed": 4.452691,
+      "duration": 4.16,
+      "heard": "The package arrived just before noon. Nobody heard the truck.",
+      "words": 10,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.3646,
+        "emil": 0.1418,
+        "sage": 0.3813,
+        "rory": 0.0607
+      }
+    },
+    {
+      "file": "19-ada.wav",
+      "text": "Let's meet at the corner of King Street and Park Road.",
+      "voice": "ada",
+      "seed": 33325,
+      "first": 0.353365,
+      "elapsed": 2.444216,
+      "duration": 2.56,
+      "heard": "Let's meet at the corner of King Street in Park Road.",
+      "words": 11,
+      "edits": 1,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.4973,
+        "emil": 0.0938,
+        "sage": 0.3922,
+        "rory": 0.0257
+      }
+    },
+    {
+      "file": "19-emil.wav",
+      "text": "Let's meet at the corner of King Street and Park Road.",
+      "voice": "emil",
+      "seed": 33325,
+      "first": 0.304148,
+      "elapsed": 2.795587,
+      "duration": 3.2,
+      "heard": "Let's meet at the corner of King Street and Park Road.",
+      "words": 11,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1596,
+        "emil": 0.441,
+        "sage": 0.1847,
+        "rory": 0.164
+      }
+    },
+    {
+      "file": "19-sage.wav",
+      "text": "Let's meet at the corner of King Street and Park Road.",
+      "voice": "sage",
+      "seed": 33325,
+      "first": 0.373856,
+      "elapsed": 3.680263,
+      "duration": 3.04,
+      "heard": "Let's meet at the corner of King Street and Park Road.",
+      "words": 11,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.4146,
+        "emil": 0.1334,
+        "sage": 0.4879,
+        "rory": 0.1134
+      }
+    },
+    {
+      "file": "20-ada.wav",
+      "text": "Take a deep breath. We can start over whenever you like.",
+      "voice": "ada",
+      "seed": 34422,
+      "first": 0.308069,
+      "elapsed": 3.348917,
+      "duration": 3.52,
+      "heard": "Take a deep breath. We can start over whenever you like.",
+      "words": 11,
+      "edits": 0,
+      "closest": "ada",
+      "similarity": {
+        "ada": 0.6118,
+        "emil": 0.0845,
+        "sage": 0.4031,
+        "rory": 0.1111
+      }
+    },
+    {
+      "file": "20-emil.wav",
+      "text": "Take a deep breath. We can start over whenever you like.",
+      "voice": "emil",
+      "seed": 34422,
+      "first": 0.290086,
+      "elapsed": 3.158172,
+      "duration": 3.36,
+      "heard": "Take a deep breath. We can start over whenever you like.",
+      "words": 11,
+      "edits": 0,
+      "closest": "emil",
+      "similarity": {
+        "ada": 0.1552,
+        "emil": 0.6199,
+        "sage": 0.1738,
+        "rory": 0.1442
+      }
+    },
+    {
+      "file": "20-sage.wav",
+      "text": "Take a deep breath. We can start over whenever you like.",
+      "voice": "sage",
+      "seed": 34422,
+      "first": 0.455288,
+      "elapsed": 3.307247,
+      "duration": 2.88,
+      "heard": "Take a deep breath, we can start over whenever you like.",
+      "words": 11,
+      "edits": 0,
+      "closest": "sage",
+      "similarity": {
+        "ada": 0.4707,
+        "emil": 0.1354,
+        "sage": 0.5163,
+        "rory": 0.1259
+      }
+    }
+  ]
+}

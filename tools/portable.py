@@ -84,7 +84,7 @@ def bundle(folder, archive):
     print(f"{archive.stat().st_size:,} bytes", flush=True)
 
 
-def build(cache, dest, targets, offline):
+def build(cache, dest, targets, offline, *, builder=False):
     main, projector = caramel.models(cache, offline=offline)
     names, full = caramel.voice_info(main, projector)
     dest.mkdir(parents=True, exist_ok=False)
@@ -107,6 +107,14 @@ def build(cache, dest, targets, offline):
     command.chmod(0o755)
     caramel.serve_args(dest, names, full, 8172)
     (dest / "app").rename(dest / "editor")
+    if builder:
+        path = dest / "editor/index.html"
+        link = '<a id="buildVoice" href="./make.html" target="_blank" rel="noopener">Build a voice ↗</a>'
+        source = path.read_text(encoding="utf-8")
+        source = source.replace(
+            '<span class="small"><i class="dot">', link + '<span class="small"><i class="dot">'
+        )
+        path.write_text(source, encoding="utf-8", newline="\n")
     checksums(dest)
     print(f"Complete folder at {dest}", flush=True)
 
@@ -118,6 +126,9 @@ def main():
     parser.add_argument("--platform", choices=["all", "current", *caramel.RUNTIMES], default="all")
     parser.add_argument("--zip", type=Path)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument(
+        "--builder-base", action="store_true", help="Prepare the full input to builder/package.py"
+    )
     args = parser.parse_args()
     if args.platform == "all":
         platforms = list(caramel.RUNTIMES)
@@ -125,7 +136,9 @@ def main():
         platforms = [caramel.detect() if args.platform == "current" else args.platform]
     if args.zip and args.zip.resolve().is_relative_to(args.folder.resolve()):
         parser.error("Keep the ZIP outside the bundle directory.")
-    build(args.cache, args.folder, platforms, args.offline)
+    if args.builder_base and args.platform != "all":
+        parser.error("The builder needs all desktop targets.")
+    build(args.cache, args.folder, platforms, args.offline, builder=args.builder_base)
     if args.zip:
         bundle(args.folder, args.zip)
 

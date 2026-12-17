@@ -230,3 +230,14 @@ footer svg{width:13px}
 .pair audio{width:100%;display:block;margin:18px 0 12px;height:45px}
 .pair small{color:var(--muted)}
 @media(max-width:725px){.pair{grid-template-columns:1fr}.pair>div{padding:16px}.pair h3{font-size:17px}}
+
+.workshop{border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:55px 0 62px}
+.workshop h2{margin:16px 0 24px}
+.workshop p{max-width:490px;color:#55554f;font-size:17px;line-height:1.56;letter-spacing:-.01em;margin-bottom:16px}
+.workshop p a{color:var(--ink)}
+.workshop a.outline{margin:6px 0 20px;text-decoration:none}
+.workshop video{width:100%;height:auto;background:#e7e6dc;border-radius:18px;border:1px solid #cfccc0;box-shadow:0 6px 26px #39372a0a}
+.workshop p.note{color:var(--muted);font-size:13px;max-width:405px;margin:0}
+@media(max-width:900px){.workshop{grid-template-columns:1fr;gap:24px}.workshop p{max-width:670px}.workshop video{max-width:640px;justify-self:center}}
+@media(max-width:725px){.workshop{padding:37px 0}.workshop p{font-size:15px}.workshop h2{margin:12px 0 18px}.workshop a.outline{margin-top:3px}}
+@media(max-width:365px){.ctas{gap:7px}.ctas .solid,.ctas .outline{padding:0 9px;min-width:0;gap:6px}.platform{gap:5px}.take small{font-size:10px}}

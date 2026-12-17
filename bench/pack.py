@@ -18,12 +18,14 @@ def main():
     parser.add_argument("root", type=Path, help="Directory containing baked/, reference/ and fast/.")
     parser.add_argument("--site", type=Path, help="Write compressed listening previews into this directory.")
     parser.add_argument("--zip", type=Path, help="Write a new archive of raw audio and scores.")
+    parser.add_argument("--all", action="store_true", help="Also include personal/ and rows-only/ (300 clips)")
     args = parser.parse_args()
+    modes = (*MODES, "personal", "rows-only") if args.all else MODES
     if not args.zip and not args.site:
         parser.error("Specify --zip, --site or both.")
     items = {}
     paths = {name: ROOT / name for name in ("LICENSE", "NOTICE")}
-    for mode in MODES:
+    for mode in modes:
         path = args.root / mode / "scored.json"
         paths[mode + "/scored.json"] = path
         report = json.loads(path.read_text())
@@ -43,6 +45,7 @@ def main():
                 "duration": row["duration"],
                 "edits": row["edits"],
                 "heard": row["heard"],
+                "closest": row["closest"],
             }
             if args.site:
                 target = args.site / "samples" / mode / (stem + ".mp3")
@@ -66,7 +69,7 @@ def main():
                     ],
                     check=True,
                 )
-    assert len(items) == 60 and all(set(MODES).issubset(row) for row in items.values())
+    assert len(items) == 60 and all(set(modes).issubset(row) for row in items.values())
     if args.site:
         (args.site / "samples.js").write_text(
             "window.caramelSamples = " + json.dumps(items, indent=2, sort_keys=True) + ";\n", encoding="utf-8"

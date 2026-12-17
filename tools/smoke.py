@@ -59,11 +59,13 @@ def inspect_wav(path):
     return inspect_audio([v / scale for (v,) in struct.iter_unpack(code, data[44:])], rate)
 
 
-def request(port, output, *, reference=False):
+def request(port, output, *, reference=False, personal=False):
     payload = {
         "model": "caramel-2",
-        "voice": "reference" if reference else "emil",
-        "input": PROMPTS["reference" if reference else "server"],
+        "voice": "captain" if personal else ("reference" if reference else "emil"),
+        "input": "We will be landing in San Francisco in about ten minutes."
+        if personal
+        else PROMPTS["reference" if reference else "server"],
         "seed": 42,
         "response_format": "pcm",
         "stream_format": "audio",

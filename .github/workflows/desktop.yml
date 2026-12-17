@@ -40,7 +40,7 @@ jobs:
       - name: Fetch the published desktop ZIP and verify its pinned size and SHA-256
         if: inputs.source == 'published'
         run: |
-          python -c "from pathlib import Path; import caramel; caramel.fetch(Path('build'), caramel.RELEASE + '/Caramel-2-Desktop.zip', 988909827, '27876fcaa5be1325c0032e89bdc036bbbb6aec9d84a9ca39785c97492b1a6910')"
+          python -c "from pathlib import Path; import caramel; caramel.fetch(Path('build'), 'https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.2.0/Caramel-2-Desktop.zip', 989120801, 'd1e208574922531aa56968a7b8ee5a064b751659e489892e50cb9f857c577357')"
       - name: Assemble the native runtime and the editor
         if: inputs.source == 'rebuild'
         run: python tools/portable.py --platform ${{ matrix.archive }} "build/My Caramel" --zip build/Caramel-2.zip
@@ -55,6 +55,26 @@ jobs:
           LLAMA_ARG_N_GPU_LAYERS: "0"
           LLAMA_ARG_MMPROJ_OFFLOAD: "false"
         run: python -u tools/check_portable.py "build/Test Folder/Caramel-2"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+        if: inputs.source == 'published'
+      - name: Make a private app from the synthetic fixture using the WebAssembly compiler
+        if: inputs.source == 'published'
+        run: node builder/verify.mjs build/Caramel-2-Desktop.zip build/personal.zip
+      - name: Unpack the personal copy
+        if: inputs.source == 'published' && runner.os != 'Windows'
+        run: unzip -q build/personal.zip -d "build/Personal Folder"
+      - name: Unpack the personal copy in PowerShell
+        if: inputs.source == 'published' && runner.os == 'Windows'
+        run: Expand-Archive -Path build/personal.zip -DestinationPath 'build/Personal Folder'
+      - name: Speak in the compiled voice with no access to the original WAV or encoder
+        if: inputs.source == 'published'
+        env:
+          LLAMA_ARG_N_GPU_LAYERS: "0"
+          LLAMA_ARG_MMPROJ_OFFLOAD: "false"
+        run: python -u tools/check_portable.py "build/Personal Folder/Caramel-2" --personal --output build/desktop-audio/export
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -10,7 +10,7 @@
 | Linux x64 | [Ubuntu x64](https://github.com/ggml-org/llama.cpp/releases/download/b13414/llama-b13414-bin-ubuntu-x64.tar.gz) | Target a recent Ubuntu system with glibc, OpenSSL 3, libgomp and libstdc++. |
 | Linux ARM64 | [Ubuntu ARM64](https://github.com/ggml-org/llama.cpp/releases/download/b13414/llama-b13414-bin-ubuntu-arm64.tar.gz) | Use Ubuntu 24.04 or a compatible system. |
 
-[All 15 CPU clips](../bench/platforms.md) are available to play. See the [actual CI runs](https://github.com/infinityscroll/caramel-2-gguf/actions/workflows/release.yml) for individual runner results. The Apple measurements do not predict CPU performance on other machines. The project does not ship Android, iOS or WebAssembly inference. The public listening demo plays precomputed clips.
+[All 15 CPU clips](../bench/platforms.md) are available to play. See the [actual CI runs](https://github.com/infinityscroll/caramel-2-gguf/actions/workflows/release.yml) for individual runner results. The Apple measurements do not predict CPU performance on other machines. The [browser voice compiler](../builder/README.md) uses WebAssembly to build GGUFs. Speech generation runs in the native app. The public listening demo plays precomputed clips. No Android or iOS inference runtime is included.
 
 ## Offline setup
 

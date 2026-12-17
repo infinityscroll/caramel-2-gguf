@@ -18,18 +18,29 @@ import smoke
 
 
 def verify(directory):
-    for line in (directory / "SHA256SUMS").read_text().splitlines():
+    entries = (directory / "SHA256SUMS").read_text().splitlines()
+    if (directory / "editor/make.html").exists():
+        entries += (directory / "BUILDER-SHA256").read_text().splitlines()
+    for line in entries:
         expected, path = line.split("  ", 1)
+        if not (directory / path).resolve().is_relative_to(directory):
+            raise ValueError("Path outside the distribution")
         with (directory / path).open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != expected:
                 raise ValueError(f"Invalid file: {path}")
 
 
-def run(folder, out):
+def run(folder, out, *, personal=False):
     print(f"Checking the archive contents on a {os.cpu_count()}-CPU host", flush=True)
     verify(folder)
+    if personal:
+        names, full = smoke.caramel.voice_info(*sorted((folder / "models").glob("*.gguf")))
+        if names != ["captain"] or full or any(folder.rglob("*.wav")):
+            raise ValueError("Expected a single Captain preset, no encoder and no WAV")
     with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 8172))
+        probe.settimeout(2)
+        if probe.connect_ex(("127.0.0.1", 8172)) == 0:
+            raise RuntimeError("Another local server is already using port 8172")
     out.mkdir(parents=True, exist_ok=False)
     win = os.name == "nt"
     if win:
@@ -51,13 +62,22 @@ def run(folder, out):
         else:
             raise TimeoutError("The editor never became ready")
         with urllib.request.urlopen("http://127.0.0.1:8172/", timeout=5) as r:
-            if b"Caramel-2" not in r.read():
+            page = r.read()
+            if b"Caramel-2" not in page:
                 raise ValueError("Missing editor")
+            if personal and b'const presets = ["captain"], full = false;' not in page:
+                raise ValueError("The personal editor must select the compiled voice")
+        if (folder / "editor/make.html").exists():
+            with urllib.request.urlopen("http://127.0.0.1:8172/make.html", timeout=10) as r:
+                if b'id="buildVoice"' not in page or r.read() != (folder / "editor/make.html").read_bytes():
+                    raise ValueError("The local editor must serve the bundled builder")
         print(f"Ready after {time.monotonic() - started:.2f}s", flush=True)
         checks = {}
-        for name in ("preset", "reference"):
+        for name in ("personal",) if personal else ("preset", "reference"):
             t = time.monotonic()
-            checks[name] = smoke.request(8172, out / f"{name}.wav", reference=name == "reference")
+            checks[name] = smoke.request(
+                8172, out / f"{name}.wav", reference=name == "reference", personal=personal
+            )
             print(f"{name} finished in {time.monotonic() - t:.2f}s", flush=True)
         print(checks, flush=True)
         (out / "checks.json").write_text(json.dumps(checks, indent=2) + "\n")
@@ -78,5 +98,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("--output", type=Path, default=Path("build/desktop-audio"))
+    p.add_argument("--personal", action="store_true", help="Check a single-voice Captain export")
     args = p.parse_args()
-    run(args.folder.resolve(), args.output)
+    run(args.folder.resolve(), args.output, personal=args.personal)
