@@ -37,3 +37,13 @@ The [portable workflow](../.github/workflows/desktop.yml) extracts the package u
 On a three-vCPU macOS runner, the first launcher used six CPU threads. Two requests took about ten minutes with GPU offload disabled. A separate run with three threads completed both in about 42 seconds. The updated launchers cap threads at the smaller of six and the available processor count. CI timing varies with host load.
 
 `THIRD_PARTY_LLAMA.txt` includes the license report from `llama licenses` in the pinned Mac archive, with additional notices from the vendor sources. The main [model credit](../NOTICE) applies to this distribution.
+
+## Upgrade an existing 0.1.0 download
+
+Keep the original ZIP intact. If you only want to build a voice, open [the standalone compiler](https://infinityscroll.github.io/caramel-2-gguf/make.html) and choose that ZIP directly. To get the **entire updated desktop archive** without a second large download, put [upgrade.py](../tools/upgrade.py) and the [235 kB patch](../tools/Desktop-0.1-to-0.2.patch) in one folder. From there use Python 3.11 or later with two different paths.
+
+```sh
+python upgrade.py /path/to/Caramel-2-Desktop.zip Caramel-2-Updated.zip
+```
+
+The script verifies the old file and the patch, copies the existing model and runtime data, and checks the new ZIP against the v0.2.0 release digest. It needs about 1 GB of free space, uses no network and refuses to overwrite files. This also reproduces the published archive on systems with different ZIP compressors.

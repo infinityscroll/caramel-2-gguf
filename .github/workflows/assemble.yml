@@ -1,0 +1,48 @@
+name: Reproduce Desktop 0.2.0
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Attach missing assets to the v0.2.0 draft
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    if: github.repository == 'infinityscroll/caramel-2-gguf' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reuse the weights and five runtime builds from v0.1.0
+        run: |
+          mkdir build
+          curl -fsSL --retry 4 https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/Caramel-2-Desktop.zip -o build/original.zip
+          python3 tools/upgrade.py build/original.zip build/Caramel-2-Desktop.zip
+          cd build
+          unzip -j Caramel-2-Desktop.zip 'Caramel-2/models/*.gguf'
+          unzip -p Caramel-2-Desktop.zip Caramel-2/editor/make.html | cmp - ../docs/make.html
+          sha256sum --check <<'SHA'
+          d1e208574922531aa56968a7b8ee5a064b751659e489892e50cb9f857c577357  Caramel-2-Desktop.zip
+          7062ce938e8fd2f60ec81f16a7d88e0fe399a4328887bce99fbfdd499bf46809  caramel-2-Q4_0.gguf
+          4c12edde3008d8fd76e240c0f008d5ca5cec4ed8f4bf87628a71e04370a6be67  mmproj-caramel-2-Q4_0.gguf
+          SHA
+      - name: Attach verified files to the draft without replacing any existing assets
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
+          gh release view v0.2.0 --json assets --jq '.assets[].name' > build/present.txt
+          for file in Caramel-2-Desktop.zip caramel-2-Q4_0.gguf mmproj-caramel-2-Q4_0.gguf; do
+            if ! grep -Fxq "$file" build/present.txt; then
+              gh release upload v0.2.0 "build/$file"
+            fi
+          done
