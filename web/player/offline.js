@@ -7,6 +7,32 @@ const core = ['index.html', 'player.js', 'post.css', 'mark.svg', 'fonts/geist.wo
 const revisions = '__REVISIONS__';
 const base = self.registration.scope;
 const allowed = new Set(Object.keys(revisions).map((file) => new URL(file, base).href));
+const live = new URL('live/', base).href;
+
+// A first visit can finish loading modules before the service worker takes
+// control. Fill just those gaps after a voice loads. The model loaders
+// separately verify their own packs. Never cache prompts or personal files.
+self.addEventListener('message', (event) => {
+	if (event.data?.type !== 'cache-live') return;
+	const { engine, preset } = event.data;
+	if (!['natural', 'instant', 'caramel'].includes(engine)) return;
+	const files = Object.keys(revisions).filter((file) => file.startsWith('live/'));
+	files.push(engine + '.js');
+	if (engine === 'caramel' && preset) files.push('Captain.png');
+	if (engine === 'instant' && ['Ada', 'Captain'].includes(preset))
+		files.push('cards/' + preset + '.png');
+	event.waitUntil(
+		(async () => {
+			const cache = await caches.open(name);
+			const missing = [];
+			for (const file of files) {
+				const url = new URL(file, base).href;
+				if (!(await cache.match(url))) missing.push(new Request(url, { cache: 'no-cache' }));
+			}
+			if (missing.length) await cache.addAll(missing);
+		})().catch(() => {}),
+	);
+});
 
 // An update to the interface shouldn't strand an offline user with a
 // cached neural model but no decoder. Migrate only byte-identical files.
@@ -50,7 +76,7 @@ self.addEventListener('fetch', (event) => {
 	if (req.method !== 'GET' || req.headers.has('range')) return;
 	const url = new URL(req.url);
 	url.hash = '';
-	const key = url.href === base ? new URL('index.html', base).href : url.href;
+	const key = url.href === base || url.href === live ? new URL('index.html', url).href : url.href;
 	if (!allowed.has(key)) return;
 	event.respondWith(
 		(async () => {

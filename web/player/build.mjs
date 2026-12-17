@@ -134,6 +134,7 @@ for (const filename of [
 	'encode.js',
 	'caramel.js',
 	'pocket.js',
+	'live/reader.mjs',
 ])
 	include(target, filename);
 for (const filename of [
@@ -151,6 +152,17 @@ for (const filename of [
 	'cards/Captain.png',
 	'cards/Ada.svg',
 	'cards/Captain.svg',
+	'live/index.html',
+	'live/style.css',
+	'live/player.mjs',
+	'live/audio.mjs',
+	'live/source.mjs',
+	'live/meter.mjs',
+	'live/browser.mjs',
+	'live/turn.mjs',
+	'live/segment.mjs',
+	'live/story.mjs',
+	'live/story/worker.mjs',
 ])
 	include(join(base, '../docs'), filename);
 writeFileSync(

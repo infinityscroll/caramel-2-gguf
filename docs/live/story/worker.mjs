@@ -303,8 +303,26 @@ export async function openStory(bytes) {
 }
 
 async function download(progress) {
-	const response = await fetch(new URL('./story.bin', import.meta.url), {
+	const url = new URL('./story.bin', import.meta.url);
+	const key = new URL(url);
+	key.searchParams.set('sha256', SHA);
+	progress(0);
+	let cache;
+	try {
+		cache = await caches.open('caramel-live-story-v1');
+		const cached = await cache.match(key);
+		if (cached) {
+			const model = await openStory(new Uint8Array(await cached.arrayBuffer()));
+			progress(BYTES);
+			return model;
+		}
+	} catch {
+		// A corrupt entry or disabled storage must not block a fresh download.
+		await cache?.delete(key).catch(() => {});
+	}
+	const response = await fetch(url, {
 		mode: 'same-origin',
+		cache: 'no-store',
 		credentials: 'omit',
 		redirect: 'error',
 		referrerPolicy: 'no-referrer',
@@ -314,7 +332,6 @@ async function download(progress) {
 	const reader = response.body.getReader(),
 		data = new Uint8Array(BYTES);
 	let loaded = 0;
-	progress(loaded);
 	try {
 		for (;;) {
 			const { value, done } = await reader.read();
@@ -328,7 +345,10 @@ async function download(progress) {
 		await reader.cancel().catch(() => {});
 	}
 	if (loaded !== BYTES) throw Error('The story download was interrupted. Retry to continue.');
-	return openStory(data);
+	const model = await openStory(data);
+	if (cache && !/no-store/i.test(response.headers.get('Cache-Control') || ''))
+		await cache.put(key, new Response(data)).catch(() => {});
+	return model;
 }
 
 if (

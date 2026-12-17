@@ -4,6 +4,14 @@ import { ask } from './source.mjs';
 
 const $ = (id) => document.getElementById(id);
 const local = document.documentElement.dataset.mode === 'socket';
+const offline =
+	!local && 'serviceWorker' in navigator
+		? navigator.serviceWorker
+				.register(new URL('../sw.js', import.meta.url))
+				.then(() => navigator.serviceWorker.ready)
+				.then((registration) => registration.active)
+				.catch(() => null)
+		: null;
 const wave = meter($('wave'));
 const titles = { natural: 'KittenTTS 2 Nano', instant: 'Instant', caramel: 'Caramel-2' };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -347,11 +355,61 @@ $('script').addEventListener('keydown', (e) => {
 		client.receive({ flush: true });
 	}
 });
-function progress(msg) {
-	if (!active?.loading) return;
-	const portion = msg.total ? Math.min(100, Math.floor((msg.loaded * 100) / msg.total)) : 0;
-	state(portion === 100 ? 'Preparing voice' : 'Loading · ' + portion + '%');
-	hint(msg.label + ' · ' + (msg.loaded / 1e6).toFixed(1) + ' / ' + (msg.total / 1e6).toFixed(1) + ' MB');
+async function prepare(run) {
+	const pending = [];
+	const story = mode === 'story' && !writer;
+	const both = story && !client && engine.engine !== 'instant';
+	const parts = new Map();
+	const progress = (key) => (msg) => {
+		if (active !== run || !run.loading) return;
+		parts.set(key, msg);
+		let loaded = 0,
+			total = 0;
+		for (const part of parts.values()) {
+			loaded += part.loaded;
+			total += part.total;
+		}
+		const label = both ? 'Story and voice' : msg.label;
+		if (both && parts.size < 2) {
+			state('Loading models');
+			hint(label + ' · ' + (loaded / 1e6).toFixed(1) + ' MB');
+			return;
+		}
+		const portion = total ? Math.min(100, Math.floor((loaded * 100) / total)) : 0;
+		state(portion === 100 ? 'Preparing' : 'Loading · ' + portion + '%');
+		hint(label + ' · ' + (loaded / 1e6).toFixed(1) + ' / ' + (total / 1e6).toFixed(1) + ' MB');
+	};
+	if (story) {
+		run.writing = true;
+		pending.push(
+			import('./story.mjs').then(({ createWriter }) => {
+				if (run !== active) return;
+				writer = createWriter();
+				return writer.load(progress('story'));
+			}),
+		);
+	}
+	if (!client) {
+		pending.push(
+			import('./browser.mjs').then(async ({ openVoice }) => {
+				if (run !== active) return;
+				const loaded = await openVoice({
+					...engine,
+					signal: run.controller.signal,
+					audio,
+					json: event,
+					error: fail,
+					progress: progress('voice'),
+				});
+				if (run !== active) return loaded.close();
+				client = loaded;
+				const preset = $('voice').value === 'png' ? '' : cap(engine.voice);
+				const message = { type: 'cache-live', engine: engine.engine, preset };
+				offline?.then((worker) => worker?.postMessage(message)).catch(() => {});
+			}),
+		);
+	}
+	await Promise.all(pending);
 }
 async function start() {
 	if (active) {
@@ -389,30 +447,8 @@ async function start() {
 		ctx ??= new AudioContext();
 		await ctx.resume();
 		if (run !== active) return;
-		if (mode === 'story' && !writer) {
-			run.writing = true;
-			const { createWriter } = await import('./story.mjs');
-			if (run !== active) return;
-			writer = createWriter();
-			await writer.load(progress);
-			if (run !== active) return;
-		}
-		if (!client) {
-			const { openVoice } = await import('./browser.mjs');
-			const loaded = await openVoice({
-				...engine,
-				signal: run.controller.signal,
-				audio,
-				json: event,
-				error: fail,
-				progress,
-			});
-			if (run !== active) {
-				loaded.close();
-				return;
-			}
-			client = loaded;
-		}
+		await prepare(run);
+		if (run !== active) return;
 		run.rate = client.rate;
 		run.loading = false;
 		state('Receiving text');

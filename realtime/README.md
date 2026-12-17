@@ -8,6 +8,8 @@ The public page runs inference in the tab. Try **Type live** and type a sentence
 
 The local server adds an actual WebSocket and an optional **Ask LLM** tab. The public page never connects to your computer's services.
 
+**Try it offline in the browser.** Play one story with Otis while online. Let it finish, disconnect, then reopen [the same address](https://infinityscroll.github.io/caramel-2-gguf/live/#story) in the same browser profile. Change the opening. The player caches its public files and verifies the story model and voice before reuse. The site does not store your prompt or imported PNG in these caches. Drop a personal card again to use it. Private browsing and storage limits can prevent offline reuse.
+
 **Want a real language model included?** [Story mode](https://infinityscroll.github.io/caramel-2-gguf/live/#story) runs a [24.4 MB story generator](../web/story/) alongside speech. With the [offline Story ZIP](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.5.0/Caramel-Live-Story.zip), your browser runs the language model and streams its output through the local speech WebSocket. Give it a story opening. It continues the scene one sentence at a time, waiting for room in the playback queue. This is a small English story writer. Choose **Ask LLM** to connect a general chat model.
 
 ## Start the server
