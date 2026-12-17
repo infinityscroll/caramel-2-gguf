@@ -139,7 +139,7 @@ const commands = {
 let copyReset;
 function setCopyLabel(label){
   el('copy').querySelector('span').textContent = label;
-  el('copy').querySelector('use').setAttribute('href',label==='Copied' ? '#check':'#copy');
+  el('copy').querySelector('use').setAttribute('href',label==='Copied' ? '#check':'#copyIcon');
 }
 for(const button of all('[data-run]')) button.addEventListener('click',()=>{
   press('[data-run]','run',button.dataset.run);
