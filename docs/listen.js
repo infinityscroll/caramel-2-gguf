@@ -133,8 +133,8 @@ const commands = {
        'Use <a href="https://docs.astral.sh/uv/">uv</a> to write directions.wav locally. Change the quoted text or select ada, emil or sage.'],
   bake:['uv run '+base+'bake.py --voice pilot=pilot.wav --slim -o mine',
         'Run with <a href="https://docs.astral.sh/uv/">uv</a> and 2–12 seconds of authorized speech in pilot.wav. This writes a private pair in a new folder called mine. <a href="https://github.com/infinityscroll/caramel-2-gguf#put-your-own-voice-inside-the-model">Run your new voice</a>.'],
-  cpp:['llama-tts -m caramel-2-Q4_0.gguf -mm mmproj-caramel-2-Q4_0.gguf --tts-voice emil -p "I saved you a seat by the window." --seed 42 -o hello.wav',
-       'Download both files below and run from their folder with <a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13414">llama.cpp b13414</a> on PATH. No Python required.']
+  cpp:['llama-tts -mu https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-2-Q4_0.gguf -mmu https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/mmproj-caramel-2-Q4_0.gguf --tts-voice ada -p "The train leaves in ten minutes." --seed 42 -o hello.wav',
+       'With <a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13414">llama.cpp b13414</a> on PATH, this downloads 957 MB and writes hello.wav. Add <code>--offline</code> on later runs. <a href="https://github.com/infinityscroll/caramel-2-gguf#already-have-llamacpp">Manual download and hash checks</a>.']
 };
 let copyReset;
 function setCopyLabel(label){

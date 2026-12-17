@@ -55,7 +55,13 @@ The last command serves the API and editor without opening a browser. For a full
 
 ### Already have llama.cpp?
 
-Use the official [b13414 binaries](https://github.com/ggml-org/llama.cpp/releases/tag/b13414) or a compatible build with VoxCPM2 TTS. Download the [backbone](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-2-Q4_0.gguf) and [audio model](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/mmproj-caramel-2-Q4_0.gguf) to the same directory. Verify [both hashes](weights.json). **Both files are required.** No launcher is involved here.
+Use the official [b13414 binaries](https://github.com/ggml-org/llama.cpp/releases/tag/b13414) or a compatible build with VoxCPM2 TTS. This one command downloads both models into llama.cpp's cache and writes a 48 kHz WAV.
+
+```sh
+llama-tts -mu https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-2-Q4_0.gguf -mmu https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/mmproj-caramel-2-Q4_0.gguf --tts-voice ada -p "The train leaves in ten minutes." --seed 42 -o hello.wav
+```
+
+After the first download, add `--offline` to run from the cache. The URL form trusts the release downloads. To check the files against pinned digests, use the launcher or download the [backbone](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/caramel-2-Q4_0.gguf) and [audio model](https://github.com/infinityscroll/caramel-2-gguf/releases/download/v0.1.0/mmproj-caramel-2-Q4_0.gguf) to the same directory. Verify [both hashes](weights.json). **Both files are required.** No launcher is involved here.
 
 ```sh
 llama-tts -m caramel-2-Q4_0.gguf -mm mmproj-caramel-2-Q4_0.gguf --tts-voice emil -p "I saved you a seat by the window." --seed 42 -o hello.wav
