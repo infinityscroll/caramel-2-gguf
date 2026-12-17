@@ -2,15 +2,27 @@
 
 **A picture with a speech model inside.** Drop the PNG, type something it has never said and press **Speak**. Send a picture your friend can rewrite.
 
-[**Make a PNG talk →**](https://infinityscroll.github.io/caramel-2-gguf/) · [**Run Voice.svg →**](https://infinityscroll.github.io/caramel-2-gguf/Voice.svg) · [17 seconds with sound](https://infinityscroll.github.io/caramel-2-gguf/Voice-png.mp4)
+[**Make a PNG talk →**](https://infinityscroll.github.io/caramel-2-gguf/) · [**Try an 88-byte voice →**](https://infinityscroll.github.io/caramel-2-gguf/#pocket) · [**Run Voice.svg →**](https://infinityscroll.github.io/caramel-2-gguf/Voice.svg) · [17 seconds with sound](https://infinityscroll.github.io/caramel-2-gguf/Voice-png.mp4)
 
 <a href="https://infinityscroll.github.io/caramel-2-gguf/"><img src="docs/player.webp" alt="The Captain speaks. Ada.png is dropped on the page and given a new line. The exported SVG repeats it in a separate browser tab." width="880"></a>
 
 [Captain.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Captain.png) and [Ada.png](https://infinityscroll.github.io/caramel-2-gguf/cards/Ada.png) each carry a **745,776-byte neural voice**, a message and a Caramel-2 speaker prompt. The browser synthesizes the samples on your device. No API key, account or audio upload.
 
 - **Try it now.** The Captain is loaded for you. Switch to Ada, paste a photo for the cover, type a message and save a PNG or WAV.
-- **Send it.** A friend can scan the QR, open a link or drop the saved picture into the [player](https://infinityscroll.github.io/caramel-2-gguf/). The link includes your words and the public voice name. Only the saved picture includes your photo.
+- **Send it.** A friend can scan the QR, open a link or drop the saved picture into the [player](https://infinityscroll.github.io/caramel-2-gguf/). Links include your words and voice choice. The photo stays in the file.
 - **Take the whole player with you.** Choose **Save SVG**. Open the file directly in a browser tab. The picture runs the model, speaks new lines, changes speed and pitch and exports WAVs with networking off. Normal image previews stay still. Only open scripted files you trust.
+
+## The voice that survives a screenshot
+
+**Scan this QR or click the robot.** Change the line and press Speak. The visible code carries all 88 bytes of this robot’s voice profile, plus the words. There is no recording or profile to retrieve from a server. The page supplies a shared neural network and decoder.
+
+<a href="https://infinityscroll.github.io/caramel-2-gguf/#pocket"><img src="docs/cards/Pocket.png" width="476" alt="Scan the Pocket robot. Its caption says I live in a QR code. Give me a new line."></a>
+
+1. Choose **Make voice QR**. Record 2–12 seconds with permission or try the built-in example. You can also drop an existing Caramel voice print.
+2. Type the message. Tap the code to save the QR alone or print the whole card.
+3. Scan the print with a phone or drop a screenshot back on the page. Keep the QR sharp. If a thumbnail looks too small, tap the code to enlarge it.
+
+[Pocket](web/pocket/) makes a personal **robot voice**. It captures pitch and some tone. A speaker matcher picked the intended preset for 14 of 40 synthetic readings among ten candidates. [See all 40 test results](web/pocket/eval/). For a closer match, make a private Caramel-2 PNG.
 
 ## What's inside?
 
@@ -20,17 +32,18 @@
 | [Voice.svg](https://infinityscroll.github.io/caramel-2-gguf/Voice.svg) · 1.50 MB | TinyVoice model, dictionary, synthesizer, turntable and editor inside one image | Open as a browser document, even offline |
 | [Captain.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Captain.svg) or [Ada.svg](https://infinityscroll.github.io/caramel-2-gguf/cards/Ada.svg) · 2.22 MB | Everything needed to play and edit the corresponding small voice | Same as above |
 | [Original Captain.png](docs/Captain.png) · 98 kB | Caramel-2 speaker data in the colored pixels | Drop it on the site. The known Captain also has an Instant voice |
-| Your private Caramel PNG | A reusable speaker prompt in the colored pixels | The Caramel-2 engine, or the offline tools below |
+| [Pocket.png](docs/cards/Pocket.png) · 82 kB | 88-byte voice profile in its QR | The player’s 1.51 MB Pocket model and shared decoder on CPU |
+| Your private Caramel PNG | A reusable speaker prompt in the colored pixels | Choose Pocket for a robot version on CPU or Caramel-2 for full synthesis |
 
 **Instant** is a pair of small English models trained on synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voices. Expect an electronic sound and occasional pronunciation errors. The [voice training recipe](web/lite/training/README.md), [decoder](web/lite/README.md) and [actual per-line scores](web/lite/eval) are public. The self-contained [Voice.svg demo](https://infinityscroll.github.io/caramel-2-gguf/Voice.mp4) uses the separate 179,545-parameter TinyVoice.
 
-**Caramel-2** runs [Cloudy’s model](https://github.com/naklecha/caramel-2) in a WebGPU worker. Pick it for higher fidelity or a personal Caramel card. The first click loads up to 649 MB. **My voice** encodes 2–12 seconds of speech with a 275 MB CPU model. Both paths share 113 MB of files. The site checks every part and caches it when browser storage permits. Desktop Chrome or Edge with WebGPU is recommended for this path. Try **Instant** on phones.
+**Caramel-2** runs [Cloudy’s model](https://github.com/naklecha/caramel-2) in a WebGPU worker. Pick it for higher fidelity or a personal Caramel card. Playback loads up to 649 MB. **Make voice QR → Caramel-2 PNG** encodes 2–12 seconds of speech with a 275 MB CPU model. Both paths share 113 MB of files. The site checks every part and caches it when browser storage permits. Desktop Chrome or Edge with WebGPU is recommended for this path. Try **Instant** or **Pocket** on phones.
 
-**Privacy.** Use your own voice or get permission. Keep personal voice cards private. Anyone with a copy can reproduce the voice. The public sharing links contain readable text in the URL fragment. Save the WAV if you want to preserve one exact take.
+**Privacy.** Use your own voice or get permission. Keep personal Caramel prints private. The URL fragment contains readable text. For Pocket it also includes a reusable voice profile. Anyone with a link, screenshot or printed code can make the robot say new things. Share only with permission. Save the WAV if you want to preserve one exact take.
 
 ## Verify it
 
-The PNG contains model parameters. Its pixels display a cover and a QR. The QR carries a link to the public voice and message so that even a recompressed copy can work. It cannot recover arbitrary model weights. The JavaScript decoder never executes content from a dropped image.
+The Captain and Ada PNGs contain model parameters. Their QRs carry a link to a preset and an editable message. Pocket PNGs need only pixels. A recompressed copy works while the QR remains readable. The player parses data from dropped images and never executes their contents.
 
 ```sh
 git clone https://github.com/infinityscroll/caramel-2-gguf.git

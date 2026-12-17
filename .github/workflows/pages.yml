@@ -34,6 +34,9 @@ jobs:
         run: |
           npm ci --prefix web --ignore-scripts --no-audit --no-fund
           node --test web/player/test.mjs
+          node --test web/profile/test.mjs
+          node web/pocket/test.cjs
+          cmp web/profile/rows.bin docs/rows.bin
           node web/player/extract.mjs
           node web/lite/test.cjs
           python3 web/picture/make.py --voice all --check

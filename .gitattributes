@@ -6,3 +6,5 @@
 *.woff2 binary
 *.mp4 binary
 *.gz binary
+*.bin binary
+*.wasm binary

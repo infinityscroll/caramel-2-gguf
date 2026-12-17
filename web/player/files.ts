@@ -1,4 +1,5 @@
 import decodeQR from 'qr/decode.js';
+import { portrait } from './art';
 import { readCard, WIDTH, HEIGHT, type VoicePrint } from '../card';
 import {
 	SIZE,
@@ -55,11 +56,29 @@ function recover(source: ImageBitmap) {
 		try {
 			const value = decodeQR(g.getImageData(0, 0, c, d));
 			const result = parseLink(value);
-			if (result) return result;
+			if (result) return { message: result, card: x > 0 };
 		} catch {
 			/* Most ordinary photos have no code. */
 		}
 	}
+}
+// Distinguish a user photo from the generated artwork after a messaging app
+// strips chunks and recompresses the file. A small downsample of the top
+// illustration survives JPEG better than exact pixel or file hashes.
+function recoveredPhoto(source: ImageBitmap, message: Message) {
+	if (Math.abs(source.width - source.height) > 1) return;
+	const known = portrait(message.profile);
+	const canvas = document.createElement('canvas');
+	canvas.width = 100;
+	canvas.height = 61;
+	const ctx = canvas.getContext('2d')!;
+	ctx.imageSmoothingQuality = 'high';
+	ctx.drawImage(source, 0, 0, source.width, (source.height * ART) / SIZE, 0, 0, 100, 61);
+	const preview = ctx.getImageData(0, 0, 100, 61).data;
+	const match = known.getContext('2d')!.getImageData(0, 0, 100, 61).data;
+	let error = 0;
+	for (let i = 0; i < match.length; i++) error += Math.abs(match[i] - preview[i]);
+	if (error > match.length * 22) return crop(source, true);
 }
 export async function readImage(file: File): Promise<Scan> {
 	if (file.size > 16 * 1024 * 1024 || file.size < 32) throw Error('Choose a PNG or photo up to 16 MB.');
@@ -98,9 +117,9 @@ export async function readImage(file: File): Promise<Scan> {
 	try {
 		if (bmp.width * bmp.height > 48e6) throw Error('Please choose a smaller photo.');
 		if (card) return { card, art: crop(bmp, true) };
-		const message = recover(bmp);
-		if (message)
-			return { message, art: Math.abs(bmp.width - bmp.height) <= 1 ? crop(bmp, true) : undefined };
+		const scan = recover(bmp);
+		if (scan)
+			return { message: scan.message, art: scan.card ? recoveredPhoto(bmp, scan.message) : undefined };
 		// A re-export of a Caramel card may change the palette type to RGBA.
 		if (png && bmp.width === WIDTH && bmp.height === HEIGHT) {
 			try {

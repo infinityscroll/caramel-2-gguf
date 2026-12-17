@@ -1,0 +1,6 @@
+build/
+__pycache__/
+*.npz
+*.onnx
+voices-v1.0.bin
+.venv*/

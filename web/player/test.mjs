@@ -76,7 +76,7 @@ test('reject oversized chunks, trailing bytes, invalid dimensions, missing paylo
 		await assert.rejects(unpack(invalid));
 	}
 });
-test('a QR or link contains only an editable message for a public voice', () => {
+test('a preset link contains only a name and editable words', () => {
 	for (const text of [
 		'Hello!',
 		'Tea + cake & "coffee" #tea?',
@@ -102,6 +102,38 @@ test('a QR or link contains only an editable message for a public voice', () => 
 	assert.throws(() => checkedText('...'));
 	assert.throws(() => checkedText('a'.repeat(181)));
 	assert.equal(checkedText(' Hello\n\tworld! '), 'Hello world!');
+});
+test('a printable voice survives a fragment round trip with no server lookup', () => {
+	assert.equal(codec.decodeVoice(codec.pocketDemo).serial, '1B946F68');
+	const bytes = Uint8Array.from({ length: 88 }, (_, i) => (i * 97 + 239) % 256);
+	const profile = codec.voiceCode(bytes);
+	assert.equal(profile.token.length, 123);
+	assert.equal(profile.serial, crc32(bytes).toString(16).toUpperCase().padStart(8, '0'));
+	assert.deepEqual(codec.decodeVoice(profile.token), profile);
+	bytes.fill(0);
+	assert.notDeepEqual(bytes, profile.bytes);
+	const text = 'Tea + toast for 3. <Hi> & ☕?';
+	const raw = link({ profile, text });
+	const url = new URL(raw);
+	url.hash = '';
+	assert.equal(url.href, HOME);
+	assert.deepEqual(parseLink(raw), { profile, text });
+	for (let i = 0; i < profile.token.length; i++) {
+		const t = profile.token;
+		const broken = t.slice(0, i) + (t[i] === 'A' ? 'B' : 'A') + t.slice(i + 1);
+		assert.throws(() => codec.decodeVoice(broken));
+		assert.equal(parseLink(raw.replace(t, broken)), undefined);
+	}
+	for (const item of [
+		raw + '&say=x',
+		raw + '&captain=something',
+		raw.split('&')[0],
+		raw.replace('v1=', 'v2='),
+		raw.replace(HOME, 'https://example.com/'),
+		raw.replace(profile.token, '-'.repeat(5000)),
+	])
+		assert.equal(parseLink(item), undefined);
+	for (const len of [0, 2, 87, 89, 10000]) assert.throws(() => codec.voiceCode(new Uint8Array(len)));
 });
 test('unrelated files and private identifiers cannot be treated as public voices', async () => {
 	const known = await unpack(png('captain'));

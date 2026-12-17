@@ -10,8 +10,15 @@ export const mb = (n: number) => Math.max(1, Math.round(n / 1e6)) + ' MB';
 
 export type Report = (detail: string, portion?: number) => void;
 type WorkerResult =
+	| { type: 'profile'; code: Uint8Array; weights: Uint8Array }
 	| { type: 'ready'; cached: boolean }
-	| { type: 'audio'; pcm: Float32Array; sampleRate?: number; ms: number }
+	| {
+			type: 'audio';
+			pcm: Float32Array;
+			sampleRate?: number;
+			ms: number;
+			words?: import('./art').WordTime[];
+	  }
 	| { type: 'voice'; voice: VoicePrint; cached: boolean };
 type Reply =
 	| WorkerResult
@@ -86,6 +93,7 @@ class Client {
 const gpu = new Client('caramel.js');
 const cpu = new Client('instant.js');
 const mic = new Client('encode.js');
+const compact = new Client('pocket.js');
 export const engines = {
 	remaining: { speak: size(playback), record: size(recording) },
 	get ready() {
@@ -120,6 +128,12 @@ export const engines = {
 	async instant(text: string, weights: Uint8Array, report: Report) {
 		return cpu.run('audio', { text, weights }, report);
 	},
+	async pocket(
+		data: { pcm: Float32Array } | { rows: Uint8Array } | { code: Uint8Array },
+		report: Report,
+	) {
+		return compact.run('profile', data, report, undefined, 'pcm' in data ? [data.pcm.buffer] : []);
+	},
 	async speak(
 		text: string,
 		voice: VoicePrint,
@@ -136,6 +150,7 @@ export const engines = {
 		return gpu.run('audio', { kind: 'speak', text, voice, steps: 'fast', seed: 13579 }, report, chunk);
 	},
 	cancel() {
+		compact.cancel();
 		mic.cancel();
 		cpu.cancel();
 		gpu.cancel();

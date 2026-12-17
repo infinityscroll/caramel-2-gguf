@@ -2,9 +2,13 @@
 // Public demo voices and decoders are cached on use. The GPU loader has
 // its own validated, content-addressed cache. No user inputs go in either.
 const prefix = 'caramel-voice-png-static-';
-const name = prefix + '148f6fce618eb845';
+const name = prefix + '9f24fdefd61fbae3';
 const core = ['index.html', 'player.js', 'post.css', 'mark.svg', 'fonts/geist.woff2'];
 const optional = [
+	'pocket.js',
+	'rows.bin',
+	'transfer.bin',
+	'Pocket.txt',
 	'instant.js',
 	'caramel.js',
 	'encode.js',

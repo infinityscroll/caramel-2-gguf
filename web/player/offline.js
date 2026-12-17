@@ -5,6 +5,10 @@ const prefix = 'caramel-voice-png-static-';
 const name = prefix + '__VERSION__';
 const core = ['index.html', 'player.js', 'post.css', 'mark.svg', 'fonts/geist.woff2'];
 const optional = [
+	'pocket.js',
+	'rows.bin',
+	'transfer.bin',
+	'Pocket.txt',
 	'instant.js',
 	'caramel.js',
 	'encode.js',

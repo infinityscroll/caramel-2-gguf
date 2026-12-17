@@ -4,15 +4,16 @@
 
 Drop a saved picture, paste one from the clipboard or choose a file. Type a short line in English. Click the portrait or **Speak** to play, or use Ctrl/Command + Enter. Escape stops it. Open the QR at full size with a click. The phone link opens an editable copy that waits for a gesture before making sound.
 
-## Three file types
+## File types
 
 * **Voice.png** is a standard lossless PNG. Each sample carries a small trained neural speech model, plus the Q4_0 prompt for a second engine. The browser reads data and executes only its own decoder. Images contain no recorded speech. A JPEG, PNG or WebP photo can replace the art. Only the visible crop is exported in the picture.
+* **[Pocket.png](../../docs/cards/Pocket.png)** is a raster with a printable code. All voice data is in the QR. A screenshot or a JPEG works if the QR stays sharp. Tap it to enlarge, print or save a QR-only PNG. A [Pocket SVG](../picture/POCKET.md) includes a standalone decoder and a complete model for one robot voice.
 * **[Caramel voice PNG](../README.md)** is the older 1056 × 580 card. Its orange bars store a Q4_0 speaker prompt in pixels. The web player recognizes the original synthetic Captain by a SHA-256 digest of his speaker rows and offers the small model too. A display name alone cannot select a public voice. When creating a personal card, use a clear 2–12 second recording, with permission. The voice print is reusable, so keep the original PNG private.
 * **[Voice.svg](../picture/README.md)** is a standalone, scripted SVG document. The neural model, dictionary, synthesizer, font and interactive player travel together. It plays in its own tab, works with no network, and stays a still picture in a passive viewer. The web app downloads a trusted template from the same site, updates text nodes and optionally embeds a cropped raster label. Dropped SVGs are refused. Only open active documents you trust.
 
 ## The data in a postcard
 
-Every sample is a 1200 × 1200 raster. The 1200 × 732 cover sits above the typeset message and a QR. The new format uses one private ancillary `caRM` chunk just before `IEND`. Its uppercase last letter tells PNG editors that discard unknown content to avoid retaining stale data after pixel edits. All multibyte header fields and PNG chunk fields are big endian. See the [browser reader and writer](codec.ts) and the [independent Python reader](../../bake.py).
+Each public sample is a 1200 × 1200 raster. The 1200 × 732 cover sits above the typeset message and a QR. The new format uses one private ancillary `caRM` chunk just before `IEND`. Its uppercase last letter tells PNG editors that discard unknown content to avoid retaining stale data after pixel edits. All multibyte header fields and PNG chunk fields are big endian. See the [browser reader and writer](codec.ts) and the [independent Python reader](../../bake.py).
 
 | Offset in chunk | Size in bytes | Meaning |
 | --- | ---: | --- |
@@ -28,9 +29,17 @@ Every sample is a 1200 × 1200 raster. The 1200 × 732 cover sits above the type
 
 The two [published hashes](voices.json) per public profile pin the Q4_0 bytes and the entire student. The reader checks dimensions, lengths, flags, CRC and digests before passing these bytes to the model. A valid hash identifies those voice bytes only. Anyone can change the text or visible cover.
 
-The QR and share link contain the public voice ID and readable text after the hash mark. The app never sends that fragment to a speech service. Anyone you send it to can read it. QR recovery accepts only this app’s exact URL scheme and never follows an arbitrary scanned link. Image compression can destroy the embedded model. If the QR survives, the player recovers the words and looks up the matching public PNG. A QR never contains a private recording.
+The Captain and Ada QR codes and links contain the public voice ID and readable text after the hash mark. The app never sends that fragment to a speech service. Anyone you send it to can read it. QR recovery accepts only this app’s exact URL scheme and never follows an arbitrary scanned link. Image compression can destroy the embedded model. If the QR survives, the player recovers the words and looks up the matching public PNG. A QR never contains a private recording.
 
-## Two speech paths
+### A printable profile
+
+[Pocket](../pocket/README.md) accepts a local 2–12 second voice recording or [estimates the same acoustic features](../profile/README.md) from an original Caramel PNG. This path runs on a CPU. The synthesized voice sounds robotic. Voice identity can be lost even if pitch is close.
+
+The printable packet is the 88 quantized bytes followed by their big-endian CRC-32. Base64url without padding encodes these 92 bytes in 123 characters. The fragment `#v1=<packet>&say=<words>` carries the version and editable message. For a scanned code the player validates the URL prefix, length, keys, canonical base64url, CRC and text before decoding. The checksum detects accidental damage. It does not prove origin or permission. The robot’s serial number is the checksum displayed in hexadecimal.
+
+The only shared weights come from the trusted application. A worker compiles the profile into a 745,776-byte voice. Instant and Pocket then use the same CPU decoder. Both expose phoneme-derived word times. The caption highlights those words during playback. Save SVG installs the compiled voice in the local player. Treat the code, link, postcard and SVG as reusable personal data.
+
+## Speech paths
 
 **Instant** runs on CPU. Each of the two small [students](../lite/README.md) was trained on a different authorized synthetic Kokoro voice. The app fetches one card and the shared [decoder](../lite/decoder.js) on demand. Sliding a saved original postcard into the app supplies the network weights directly. The decoder generates 24 kHz mono PCM using the dictionary, acoustic prediction and a pulse/noise synthesizer. Nothing calls an operating-system TTS voice. It can sound electronic or misread names and numbers.
 
@@ -54,6 +63,8 @@ Run these commands at the repository root with Node 24, Python 3.12 and Chrome. 
 npm ci --prefix web --ignore-scripts
 node web/player/extract.mjs                 # .bin and .q4 in build/lite/
 node web/lite/test.cjs
+node --test web/profile/test.mjs
+node web/pocket/test.cjs
 python3 web/picture/make.py --voice all --check
 npm run site --prefix web
 npm test --prefix web

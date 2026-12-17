@@ -10,8 +10,23 @@ export const SIZE = 1200,
 export const HOME = 'https://infinityscroll.github.io/caramel-2-gguf/';
 export const profiles = ['captain', 'ada'] as const;
 export type Profile = (typeof profiles)[number];
-export type Message = { profile: Profile; text: string };
-export type Card = Message & { weights: Uint8Array; voice: VoicePrint; cover: boolean };
+export interface VoiceCode {
+	readonly token: string;
+	readonly bytes: Uint8Array;
+	readonly serial: string;
+}
+export type Speaker = Profile | VoiceCode;
+export type Message = { profile: Speaker; text: string };
+// Generated from voices/captain.wav with the same mic path as the recorder.
+export const pocketDemo =
+	'XbOGqVdXfJtZhHpKt0urmIajbZV-jmNok1tZR1NdVot_ZYaiomqQp4Oic32KTYFhmIFkS51zS3Jtk4J8bKWAW3BqbkujO19XoVF6mIifjpizfYJtpVaIqBuUb2g';
+export type Card = {
+	profile: Profile;
+	text: string;
+	weights: Uint8Array;
+	voice: VoicePrint;
+	cover: boolean;
+};
 export const demo = (profile: Profile) => 'cards/' + (profile === 'captain' ? 'Captain' : 'Ada');
 const te = new TextEncoder(),
 	td = new TextDecoder('utf-8', { fatal: true });
@@ -43,6 +58,13 @@ export function checkedText(text: string) {
 	return value;
 }
 export function link({ profile, text }: Message) {
+	if (typeof profile !== 'string') {
+		const q = new URLSearchParams([
+			['v1', profile.token],
+			['say', checkedText(text)],
+		]);
+		return HOME + '#' + q.toString();
+	}
 	const value = new URLSearchParams([[profile, checkedText(text)]]).toString();
 	return HOME + '#' + value;
 }
@@ -50,6 +72,13 @@ export function link({ profile, text }: Message) {
 export function parseLink(raw: string): Message | undefined {
 	if (!raw.startsWith(HOME + '#') || raw.length > 2200) return;
 	const q = new URLSearchParams(raw.slice(HOME.length + 1));
+	if (q.size === 2 && q.has('v1') && q.has('say')) {
+		try {
+			return { profile: decodeVoice(q.get('v1')!), text: checkedText(q.get('say')!) };
+		} catch {
+			return;
+		}
+	}
 	const profile = profiles.find((p) => q.has(p));
 	if (!profile || q.size !== 1) return;
 	try {
@@ -76,6 +105,36 @@ export function isPNG(v: DataView) {
 		v.getUint32(8) === 13 &&
 		v.getUint32(12) === 0x49484452
 	);
+}
+
+// A second, independent format for the *printed* QR. v1 = 88 acoustic
+// values plus a big-endian CRC-32, in 123 unpadded base64url characters.
+// The host, version and words are separate. There is no recording or
+// speaker identifier to look up on a server.
+export function voiceCode(data: Uint8Array): VoiceCode {
+	check(data.length === 88, 'Expected an 88-byte voice profile.');
+	const packet = new Uint8Array(92);
+	packet.set(data);
+	const checksum = sum(data);
+	new DataView(packet.buffer).setUint32(88, checksum);
+	const token = btoa(String.fromCharCode(...packet))
+		.replaceAll('+', '-')
+		.replaceAll('/', '_')
+		.replace(/=+$/, '');
+	return {
+		token,
+		bytes: packet.slice(0, 88),
+		serial: checksum.toString(16).padStart(8, '0').toUpperCase(),
+	};
+}
+export function decodeVoice(token: string): VoiceCode {
+	check(/^[A-Za-z0-9_-]{123}$/.test(token), 'Invalid voice code.');
+	const bytes = Uint8Array.from(atob(token.replaceAll('-', '+').replaceAll('_', '/')), (c) =>
+		c.charCodeAt(0),
+	);
+	const result = voiceCode(bytes.subarray(0, 88));
+	check(token === result.token, 'This voice QR is incomplete. Ask for the original.');
+	return result;
 }
 function view(bytes: Uint8Array) {
 	return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

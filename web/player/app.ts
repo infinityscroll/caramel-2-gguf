@@ -1,7 +1,16 @@
 import { $, button, input, dialog, label, describe, wav, icon } from '../common';
 import { type VoicePrint } from '../card';
 import { createCard } from '../print';
-import { portrait, printCaption, renderArt, cardFace, raster, showQR } from './art';
+import {
+	portrait,
+	printCaption,
+	renderArt,
+	cardFace,
+	raster,
+	showQR,
+	type Highlight,
+	type WordTime,
+} from './art';
 import {
 	checkedText,
 	profiles,
@@ -12,6 +21,11 @@ import {
 	pack,
 	unpack,
 	type Profile,
+	type Speaker,
+	type VoiceCode,
+	voiceCode,
+	decodeVoice,
+	pocketDemo,
 	type Card,
 	type Message,
 } from './codec';
@@ -19,6 +33,7 @@ import { albumCover, download, readImage } from './files';
 import { Player } from './sound';
 import { engines, mb } from './engines';
 import { prefillSVG } from '../picture/prefill.js';
+import { pocketPlayer } from '../picture/pocket.js';
 
 const line = $<HTMLTextAreaElement>('message'),
 	print = $<HTMLCanvasElement>('poster'),
@@ -42,16 +57,38 @@ let profile: Profile = 'captain',
 	personal = false,
 	full = false;
 let cover: HTMLCanvasElement | undefined;
-let custom: { voice: VoicePrint; blob: Blob; url: string; permitted: boolean } | undefined;
+type OwnVoice = { permitted: boolean; weights?: Uint8Array } & (
+	| { kind: 'print'; voice: VoicePrint; blob: Blob; url: string; code?: VoiceCode }
+	| { kind: 'qr'; code: VoiceCode }
+);
+let custom: OwnVoice | undefined;
+let captureFull = false;
 let active: AbortController | undefined,
 	task: 'generating' | 'recording' | 'opening' | 'playing' | undefined;
-let take: { pcm: Float32Array; rate: number; description: string } | undefined;
+let take: { pcm: Float32Array; rate: number; description: string; words?: WordTime[] } | undefined;
+let highlight: Highlight | undefined;
 let overlay = 0;
 const portraits = new Map<string, HTMLCanvasElement>();
-const title = () => (personal ? label(custom!.voice.name) : label(profile));
+function remember(next: OwnVoice) {
+	if (custom?.kind === 'print') URL.revokeObjectURL(custom.url);
+	custom = next;
+	portraits.clear();
+	input('allowed').checked = next.permitted;
+}
+function original() {
+	return personal && custom?.kind === 'print' && (full || !custom.code) ? custom : undefined;
+}
+const botName = (code: VoiceCode) => 'Bot ' + code.serial.slice(0, 4);
+const speaker = (): Speaker => (personal && !full && custom?.code ? custom.code : profile);
+const title = () => {
+	const who = speaker(),
+		card = original();
+	return card ? label(card.voice.name) : typeof who === 'string' ? label(who) : botName(who);
+};
 const activeArt = (openness = 0) => {
-	const key = profile + openness;
-	if (!portraits.has(key)) portraits.set(key, portrait(profile, openness));
+	const who = speaker();
+	const key = (typeof who === 'string' ? who : who.serial) + openness;
+	if (!portraits.has(key)) portraits.set(key, portrait(who, openness));
 	return cover ?? portraits.get(key)!;
 };
 for (const [id, name] of [
@@ -62,26 +99,28 @@ for (const [id, name] of [
 	c.imageSmoothingEnabled = false;
 	c.drawImage(portrait(name), 28, 6, 44, 44, 0, 0, 44, 44);
 }
-const sound = new Player((openness) => {
-	if (personal || cover || quiet.matches) return;
-	renderArt(g, activeArt(openness));
+const sound = new Player((openness, seconds) => {
+	if (original() || (quiet.matches && seconds !== -1)) return;
+	if (!cover) renderArt(g, activeArt(openness));
+	highlight?.(take?.words, seconds);
 });
 function redraw() {
-	$('poster').hidden = personal;
-	button('facePlay').hidden = personal;
-	button('enlarge').hidden = personal || !/[a-z0-9]/i.test(line.value);
-	picture.hidden = !personal;
-	$('paper').classList.toggle('personal', personal);
-	button('resetArt').hidden = personal || !cover;
-	if (personal) {
-		picture.src = custom!.url;
+	const card = original();
+	$('poster').hidden = !!card;
+	button('facePlay').hidden = !!card;
+	button('showCode').hidden = button('enlarge').hidden = !!card || !/[a-z0-9]/i.test(line.value);
+	picture.hidden = !card;
+	$('paper').classList.toggle('personal', !!card);
+	button('resetArt').hidden = !!card || !cover;
+	if (card) {
+		picture.src = card.url;
 		picture.alt = title() + ' • Caramel voice print';
 		return;
 	}
 	const text = line.value;
 	print.setAttribute('aria-label', (cover ? 'Your photo' : title() + ' in pixel art') + '. ' + text);
 	renderArt(g, activeArt());
-	printCaption(g, profile, text);
+	highlight = printCaption(g, speaker(), text);
 }
 function report(text = '', portion?: number, error = false) {
 	$('report').textContent = text;
@@ -94,19 +133,26 @@ function pressed(id: string, on: boolean) {
 	button(id).setAttribute('aria-pressed', String(on));
 }
 function sync() {
+	const card = original();
+	const pocket = personal && !card;
+	const qrOnly = personal && custom?.kind === 'qr';
 	const cost = engines.remaining.speak;
 	const waiting = full && !engines.ready && cost > 0;
 	const missing = personal && !custom?.permitted;
 	for (const p of profiles) pressed(p, !personal && profile === p);
 	pressed('mine', personal);
 	button('mine').hidden = !custom;
-	if (custom) button('mine').querySelector('span')!.textContent = label(custom.voice.name);
+	if (custom)
+		button('mine').querySelector('span')!.textContent =
+			custom.kind === 'print' ? label(custom.voice.name) : botName(custom.code);
 	$('permission').hidden = !personal || !!custom?.permitted;
 	pressed('tiny', !full);
 	pressed('full', full);
-	button('tiny').disabled = personal;
+	button('tiny').textContent = personal ? 'Pocket' : 'Instant';
+	$('models').hidden = qrOnly;
+	$('botInfo').hidden = !qrOnly;
 	button('tiny').title = personal
-		? 'Personal voices use the Caramel-2 model.'
+		? 'Approximate pitch and tone as a small robot voice'
 		: 'Use the small neural model in the PNG';
 	$('engineInfo').textContent = full
 		? engines.ready
@@ -114,7 +160,9 @@ function sync() {
 			: cost
 				? 'WebGPU · ' + mb(cost)
 				: 'WebGPU · saved'
-		: 'Small model · CPU';
+		: personal
+			? '88 bytes · CPU'
+			: 'Small model · CPU';
 	$('engineNote').hidden = !full;
 	if (full)
 		$('engineNote').textContent = !navigator.gpu
@@ -122,24 +170,35 @@ function sync() {
 			: waiting
 				? 'Load the full model in this tab. Your browser can reuse the files for other cards.'
 				: 'Caramel-2 · GPU speech on this device.';
-	$('intro').textContent = personal
-		? 'This personal card holds a reusable voice print. Write a line to hear it with Caramel-2.'
-		: cover
-			? 'Your photo is the cover. ' +
-				title() +
-				' supplies the voice. Write a line to make a talking postcard.'
-			: full
-				? 'Hear this card with full Caramel-2 on your GPU. Switch to Instant for the small voice in the picture.'
-				: 'Give the picture a line. A tiny speech model inside the PNG says it right here.';
-	$('hint').textContent = personal
-		? 'Keep this PNG private. Anyone with a copy can reuse the voice.'
-		: full
-			? 'Save the WAV for this exact Caramel-2 take. Shared cards open in Instant mode.'
+	$('lead').textContent = pocket ? '88 bytes ' : 'This PNG ';
+	$('emphasis').textContent = pocket ? 'talk.' : 'talks.';
+	$('intro').textContent = pocket
+		? 'The QR holds a tiny voice profile. Give this robot a new line, or scan the code to take it with you.'
+		: card
+			? full
+				? 'Play this voice print with Caramel-2 on your GPU. Choose Pocket for a robot version.'
+				: 'Pocket estimates pitch and tone from your PNG. Press Speak to meet your robot, or choose Caramel-2 for the original voice.'
 			: cover
-				? 'The PNG includes the visible photo. The link and QR share only words and a public voice.'
-				: 'Share the link or tap the QR to show it full size.';
-	button('save').querySelector('span')!.textContent = personal ? 'Save private PNG' : 'Save PNG';
-	button('saveSVG').hidden = button('copyLink').hidden = personal;
+				? 'Your photo is the cover. ' +
+					title() +
+					' supplies the voice. Write a line to make a talking postcard.'
+				: full
+					? 'Hear this card with full Caramel-2 on your GPU. Switch to Instant for the small voice in the picture.'
+					: 'Give the picture a line. A tiny speech model inside the PNG says it right here.';
+	$('hint').textContent = pocket
+		? 'Anyone with the code, link or file can reuse this robot voice. Share only with permission.'
+		: card
+			? 'Keep this PNG private. Anyone with a copy can reuse the voice.'
+			: full
+				? 'Save the WAV for this exact Caramel-2 take. Shared cards open in Instant mode.'
+				: cover
+					? 'The PNG includes the visible photo. The link and QR share only words and a public voice.'
+					: 'Share the link or tap the QR to show it full size.';
+	button('save').querySelector('span')!.textContent = card ? 'Save private PNG' : 'Save PNG';
+	button('saveSVG').hidden = button('copyLink').hidden = !!card;
+	$('scanNote').textContent = pocket
+		? 'The code includes the words and a reusable voice profile. Your photo stays out of the code.'
+		: 'Opens the exact words and Instant voice on a phone. The link omits your photo.';
 	$('count').textContent = line.value.length + ' / ' + line.maxLength;
 	const busy = !!active,
 		playing = task === 'playing';
@@ -161,9 +220,11 @@ function sync() {
 				? 'Load ' + mb(cost) + ' & speak'
 				: 'Speak';
 	button('clear').disabled = busy;
-	$('buildLabel').textContent = engines.remaining.record
-		? 'Create PNG · ' + mb(engines.remaining.record)
-		: 'Create PNG';
+	$('buildLabel').textContent = !captureFull
+		? 'Make voice QR'
+		: engines.remaining.record
+			? 'Create PNG · ' + mb(engines.remaining.record)
+			: 'Create PNG';
 }
 async function storage() {
 	await engines.check();
@@ -223,24 +284,40 @@ function select(who: Profile | 'mine', refresh = true) {
 	stop();
 	personal = who === 'mine';
 	if (!personal) profile = who as Profile;
-	full = personal;
+	full = false;
 	sync();
 	if (refresh) redraw();
 }
-function openMessage(msg: Message, art?: HTMLCanvasElement) {
+function setMessage(msg: Message, art?: HTMLCanvasElement) {
 	cover = art;
 	line.value = msg.text;
-	select(msg.profile);
+	full = false;
+	if (typeof msg.profile === 'string') {
+		profile = msg.profile;
+		personal = false;
+	} else {
+		remember({ kind: 'qr', code: msg.profile, permitted: true });
+		personal = true;
+	}
 }
 function unlink() {
-	if (parseLink(HOME + location.hash))
+	if (location.hash === '#pocket' || parseLink(HOME + location.hash))
 		history.replaceState(null, '', location.pathname + location.search);
 }
 function routed() {
-	const msg = parseLink(HOME + location.hash);
+	const msg =
+		location.hash === '#pocket'
+			? { profile: decodeVoice(pocketDemo), text: 'I live in a QR code. Give me a new line.' }
+			: parseLink(HOME + location.hash);
 	if (msg) {
-		openMessage(msg);
+		stop();
+		setMessage(msg);
+		sync();
+		redraw();
+		if (location.hash === '#pocket') window.scrollTo({ top: 0, behavior: 'instant' });
 		report('Shared line · press Speak or write your own.');
+	} else if (location.hash.startsWith('#v1=')) {
+		report('This link is damaged. Ask for the original voice QR.', undefined, true);
 	} else if (['#bench', '#html', '#control', '#run', '#demo'].includes(location.hash))
 		location.replace('lab.html' + location.hash);
 }
@@ -249,22 +326,40 @@ function edit() {
 	stop();
 	redraw();
 }
-function recordTake(pcm: Float32Array, rate: number, ms: number) {
+function recordTake(pcm: Float32Array, rate: number, ms: number, words?: WordTime[]) {
 	const seconds = (pcm.length / rate).toFixed(1);
 	const description =
 		title() +
 		' · ' +
 		seconds +
 		' s · ' +
-		(full ? 'Caramel-2' : 'Instant') +
+		(full ? 'Caramel-2' : personal ? 'Pocket' : 'Instant') +
 		' · ' +
 		(ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms') +
 		' to generate';
-	take = { pcm, rate, description };
+	take = { pcm, rate, description, words };
 	const blob = wav(pcm, rate);
 	saveWave.href = URL.createObjectURL(blob);
 	saveWave.download = title() + '.wav';
 	saveWave.hidden = false;
+}
+async function personalWeights(signal: AbortSignal) {
+	const current = custom;
+	if (!current?.permitted) throw Error('Please confirm permission to use this voice.');
+	if (current.weights) return current.weights;
+	const payload = current.code
+		? { code: current.code.bytes }
+		: current.kind === 'print'
+			? { rows: current.voice.embeddings }
+			: undefined;
+	if (!payload) throw Error('Choose a voice first.');
+	const result = await engines.pocket(payload, report);
+	signal.throwIfAborted();
+	current.code = voiceCode(result.code);
+	current.weights = result.weights;
+	sync();
+	redraw();
+	return current.weights;
 }
 async function speak() {
 	if (active) {
@@ -281,10 +376,10 @@ async function speak() {
 		await sound.unlock();
 		signal.throwIfAborted();
 		if (!take) {
-			report('Opening ' + title() + '.png…');
+			report(personal && !full ? 'Opening the small voice engine…' : 'Opening ' + title() + '.png…');
 			let result;
 			if (full) {
-				const voice = personal ? custom!.voice : (await cardData(profile, signal)).voice;
+				const voice = personal ? original()!.voice : (await cardData(profile, signal)).voice;
 				signal.throwIfAborted();
 				result = await engines.speak(
 					text,
@@ -301,13 +396,17 @@ async function speak() {
 					signal,
 				);
 			} else {
-				const card = await cardData(profile, signal);
+				const weights = personal
+					? await personalWeights(signal)
+					: (await cardData(profile, signal)).weights;
 				signal.throwIfAborted();
-				report('Generating with the model in the PNG…');
-				result = await engines.instant(text, card.weights, report);
+				report(
+					personal ? 'Generating speech from the QR profile…' : 'Generating with the model in the PNG…',
+				);
+				result = await engines.instant(text, weights, report);
 			}
 			signal.throwIfAborted();
-			recordTake(result.pcm, result.sampleRate ?? 48000, result.ms);
+			recordTake(result.pcm, result.sampleRate ?? 48000, result.ms, result.words);
 		}
 		const { pcm, rate, description } = take!;
 		task = 'playing';
@@ -322,10 +421,10 @@ async function speak() {
 async function install(voice: VoicePrint, permitted: boolean, signal: AbortSignal) {
 	const blob = await createCard(voice);
 	signal.throwIfAborted();
-	if (custom) URL.revokeObjectURL(custom.url);
-	custom = { voice, permitted, blob, url: URL.createObjectURL(blob) };
-	personal = full = true;
-	input('allowed').checked = permitted;
+	remember({ kind: 'print', voice, permitted, blob, url: URL.createObjectURL(blob) });
+	personal = true;
+	full = permitted;
+	cover = undefined;
 	redraw();
 	sync();
 }
@@ -360,13 +459,13 @@ async function read(file: File) {
 				note = 'Personal voice loaded locally. Confirm permission below the editor.';
 			}
 		} else if (message) {
-			profile = message.profile;
-			line.value = message.text;
-			personal = full = false;
-			cover = art;
+			setMessage(message, art);
 			note = 'Recovered the voice and words from the QR code.';
 		} else {
-			personal = full = false;
+			if (original()) {
+				if (!custom?.code) throw Error('Press Speak in Pocket before adding a photo.');
+				full = false;
+			}
 			cover = art;
 			note = 'New cover · the speaker is ' + title() + '.';
 		}
@@ -389,6 +488,20 @@ async function encode(name: string, pcm: Float32Array) {
 	unlink();
 	const signal = begin('recording');
 	try {
+		if (!captureFull) {
+			report('Opening the small voice engine…', 0);
+			const result = await engines.pocket({ pcm }, report);
+			signal.throwIfAborted();
+			remember({ kind: 'qr', code: voiceCode(result.code), permitted: true, weights: result.weights });
+			personal = true;
+			full = false;
+			if (line.value === starter || !line.value.trim())
+				line.value = 'I live in a QR code. Give me a new line.';
+			redraw();
+			finish(signal, 'Your voice QR is ready. Press Speak to hear your robot.');
+			focusEditor();
+			return;
+		}
 		report('Preparing the encoder…', 0);
 		const { voice } = await engines.encode(pcm, name, report);
 		signal.throwIfAborted();
@@ -403,6 +516,22 @@ async function encode(name: string, pcm: Float32Array) {
 }
 
 let recorder: ReturnType<typeof import('../recorder').recorder> | undefined;
+function captureMode(useCaramel: boolean) {
+	captureFull = useCaramel;
+	pressed('quickCapture', !useCaramel);
+	pressed('fullCapture', useCaramel);
+	$('nameField').hidden = !useCaramel;
+	$('recordNote').textContent = useCaramel
+		? 'The encoder loads up to 275 MB. Playback needs desktop WebGPU and up to 535 MB more with the encoder cached. Keep voice prints private.'
+		: 'Make an 88-byte robot voice based on pitch and tone. Anyone with the QR can reuse it. The small model loads about 1.7 MB. Your recording stays on this device.';
+	if (!useCaramel && input('name').getAttribute('aria-invalid') === 'true') {
+		input('name').value = 'pilot';
+		input('name').dispatchEvent(new Event('input'));
+	}
+	sync();
+}
+button('quickCapture').onclick = () => captureMode(false);
+button('fullCapture').onclick = () => captureMode(true);
 button('captureVoice').onclick = async () => {
 	stop(false);
 	try {
@@ -411,6 +540,7 @@ button('captureVoice').onclick = async () => {
 			const module = (await import(src)) as typeof import('../recorder');
 			recorder = module.recorder(encode);
 		}
+		captureMode(false);
 		recorder(!!custom);
 	} catch {
 		report('Could not open the recorder. Reconnect and try again.', undefined, true);
@@ -437,27 +567,53 @@ button('mine').onclick = () => {
 	}
 };
 button('tiny').onclick = () => {
-	if (!personal && full) {
+	if (full) {
 		stop();
 		full = false;
 		sync();
+		redraw();
 	}
 };
 button('full').onclick = () => {
-	if (!full) {
+	if (!full && (!personal || custom?.kind === 'print')) {
 		stop();
 		full = true;
 		sync();
+		redraw();
 		void storage();
 	}
 };
 button('speak').onclick = speak;
 button('facePlay').onclick = () => button('speak').click();
+button('showCode').onclick = () => button('enlarge').click();
+button('saveQR').onclick = async () => {
+	try {
+		const bytes = await raster($<HTMLCanvasElement>('code'));
+		download(new Blob([bytes], { type: 'image/png' }), title() + '-QR.png');
+	} catch (e) {
+		$('scanError').textContent = describe(e);
+	}
+};
+button('printCard').onclick = () => {
+	dialog('scan').close();
+	stop(false);
+	window.print();
+};
+button('shareQR').onclick = async () => {
+	try {
+		await navigator.share({ title: 'Voice.png', url: link({ profile: speaker(), text: line.value }) });
+	} catch (e) {
+		if (!(e instanceof DOMException && e.name === 'AbortError'))
+			$('scanError').textContent = 'Could not share. Close this panel and use Copy link.';
+	}
+};
 button('enlarge').onclick = () => {
 	try {
 		const text = checkedText(line.value);
-		showQR($<HTMLCanvasElement>('code'), profile, text);
+		showQR($<HTMLCanvasElement>('code'), speaker(), text);
 		$('summary').textContent = title() + ' · ' + text;
+		$('scanError').textContent = '';
+		button('shareQR').hidden = typeof navigator.share !== 'function';
 		dialog('scan').showModal();
 	} catch (e) {
 		report(describe(e), undefined, true);
@@ -527,38 +683,58 @@ button('tryOld').onclick = async () => {
 async function save(kind: 'save' | 'saveSVG') {
 	const b = button(kind);
 	b.disabled = true;
+	let pending: AbortSignal | undefined;
 	try {
-		if (personal) {
-			if (kind === 'save') download(custom!.blob, title() + '.png');
+		const originalCard = original();
+		if (originalCard) {
+			if (kind === 'save') download(originalCard.blob, title() + '.png');
 			return;
 		}
-		const who = profile,
+		const who = speaker(),
 			name = title(),
 			text = checkedText(line.value),
 			art = cover;
 		if (kind === 'save') {
 			await document.fonts.ready;
-			const card = await cardData(who);
 			const picture = await raster(cardFace(who, text, art));
-			const data = await pack(picture, { ...card, text, cover: !!art });
+			const data =
+				typeof who === 'string'
+					? await pack(picture, { ...(await cardData(who)), text, cover: !!art })
+					: picture;
 			download(new Blob([data], { type: 'image/png' }), name + '.png');
 			report('PNG saved · drop the original back here to edit it.');
 		} else {
 			// This is a known local template. Never parse or run an uploaded SVG.
-			const response = await fetch(demo(who) + '.svg');
+			let weights: Uint8Array | undefined;
+			if (typeof who !== 'string') {
+				weights = custom?.weights;
+				if (!weights) {
+					if (active) throw Error('Finish preparing this voice before saving an SVG.');
+					pending = begin('generating');
+					weights = await personalWeights(pending);
+					pending.throwIfAborted();
+				}
+			}
+			const response = await fetch(typeof who === 'string' ? demo(who) + '.svg' : 'Pocket.txt', {
+				signal: pending,
+			});
 			if (!response.ok) throw Error('Reconnect to get the standalone player.');
-			const out = prefillSVG(await response.text(), text);
+			const template = await response.text();
+			pending?.throwIfAborted();
+			const out = prefillSVG(weights ? pocketPlayer(template, weights) : template, text);
 			download(
 				new Blob([art ? albumCover(out, art) : out], { type: 'image/svg+xml;charset=utf-8' }),
 				name + '.svg',
 			);
+			if (pending) finish(pending, '');
 			report(
 				'Open the SVG in a browser tab to speak offline.' +
 					(art ? ' Its record label includes a crop of your photo.' : ''),
 			);
 		}
 	} catch (e) {
-		report(describe(e), undefined, true);
+		if (pending) failed(pending, e);
+		else report(describe(e), undefined, true);
 	} finally {
 		b.disabled = false;
 	}
@@ -567,10 +743,10 @@ button('save').onclick = () => save('save');
 button('saveSVG').onclick = () => save('saveSVG');
 let copied = 0;
 button('copyLink').onclick = async () => {
-	if (personal) return;
+	if (original()) return;
 	let url;
 	try {
-		url = link({ profile, text: line.value });
+		url = link({ profile: speaker(), text: line.value });
 	} catch (e) {
 		report(describe(e), undefined, true);
 		return;

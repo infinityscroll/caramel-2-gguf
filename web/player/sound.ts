@@ -10,8 +10,9 @@ export class Player {
 	private end = 0;
 	private mode: 'wait' | 'live' | 'buffer' = 'wait';
 	private complete?: () => void;
-	private level: (openness: number) => void;
-	constructor(level: (openness: number) => void) {
+	private origin = 0;
+	private level: (openness: number, seconds: number) => void;
+	constructor(level: (openness: number, seconds: number) => void) {
 		this.level = level;
 	}
 	async unlock() {
@@ -33,7 +34,7 @@ export class Player {
 			node.disconnect();
 		}
 		this.sources.clear();
-		this.level(0);
+		this.level(0, -1);
 		this.queue = [];
 		this.end = this.start = 0;
 		this.mode = 'wait';
@@ -41,8 +42,7 @@ export class Player {
 	}
 	private animate() {
 		const values = new Float32Array(1024);
-		let now = -99,
-			prior = -1;
+		let now = -99;
 		const next = (t: number) => {
 			this.frame = requestAnimationFrame(next);
 			if (t - now < 60) return;
@@ -51,8 +51,7 @@ export class Player {
 			let sum = 0;
 			for (const v of values) sum += v * v;
 			const shape = Math.min(3, Math.floor((sum / values.length) ** 0.33 * 10 + 0.35));
-			if (prior !== shape) this.level(shape);
-			prior = shape;
+			this.level(shape, this.ctx!.currentTime - this.origin);
 		};
 		this.frame = requestAnimationFrame(next);
 	}
@@ -65,6 +64,7 @@ export class Player {
 		source.connect(this.analyser!);
 		this.sources.add(source);
 		const at = Math.max(this.end, ctx.currentTime + 0.008);
+		if (!this.end) this.origin = at;
 		this.end = at + buffer.duration;
 		source.onended = () => {
 			this.sources.delete(source);

@@ -1,0 +1,38 @@
+Pocket, an English speech model for Voice.png
+
+The shared acoustic model and the individual voices compiled with Pocket
+were developed for this project. Its neural network was trained on synthetic
+English speech rendered by Hexgrad's Apache-2.0 Kokoro-82M via thewh1teagle's
+kokoro-onnx, using 44 preset speakers, 200 seeded blends and the Captain
+and Ada blends described below. No microphone recordings, Caramel-2 model
+parameters or tiny-voca speech samples were used to train this network.
+A compiled Pocket voice also reflects the acoustic profile supplied when
+the voice was created. Treat it as personal data.
+
+Captain blends 68% am_fenrir with 32% am_puck at 1.03 speed.
+Ada blends 72% af_bella with 28% af_nicole at 1.04 speed.
+The compiled voice contains neither Kokoro nor Caramel model weights.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1
+
+The runtime adapts TinyVoice's temporal convolution model, quantization and
+English frontend. Acoustic training and synthesis are changed. Training uses
+the WORLD speech analysis package through PyWORLD. The JavaScript synthesizer
+uses a new implementation of pulse-synchronous filtering and noise excitation.
+https://github.com/mmorise/World
+https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder
+
+Vocabulary and pronunciation table from Muhammed Nazeem's Apache-2.0
+tiny-voca and Dizione, front-coded with changed pronunciations. Upstream
+credits CMUdict and Wikipedia Homograph Data. No tiny-voca speech examples
+or neural weights were used to train these voices.
+https://huggingface.co/n4ze3m/tiny-voca/tree/5fe06641d0afecb3c04bc9faca2cf64d9b2b1600
+https://github.com/n4ze3m/dizione
+https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690
+
+CMUdict copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+Keep LICENSE.cmudict, LICENSE and this notice with redistributions.
+
+Training text came from public-domain English literature, using Project
+Gutenberg eBooks 11, 35, 36, 46, 74, 76, 84, 98, 174, 345, 1260, 1342,
+1400, 1661 and 2701 as reference editions.

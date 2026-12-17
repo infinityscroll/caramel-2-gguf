@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TINY_SHA = "fd9fc8130fe93291440e2f7d3ddd91a4cde7082d715ddc30dc6e68080a2a9be1"
-VOICES = ("TinyVoice", "Captain", "Ada")
+VOICES = ("TinyVoice", "Captain", "Ada", "Pocket")
 
 
 def text(path):
@@ -38,6 +38,13 @@ def voice_model(voice, lite, weights):
             [f"TinyVoice runtime SHA256 {TINY_SHA}"],
         )
 
+    if voice == "Pocket":
+        source = text(lite / "decoder.js")
+        if "var size = 745776;" not in source or source.count("var text = null;") != 1:
+            raise ValueError("Expected the uninitialized Pocket decoder.")
+        runtime = source + "\n" + text(HERE / "pocket-loader.js")
+        return lite, runtime, "PocketVoice", [f"Decoder SHA256 {sha(source.encode())}"]
+
     # The shared decoder stores the neural net separately on the website.
     # Fill its existing lazy initializer with this voice's base64 weight bytes.
     raw = (weights / f"{voice.lower()}.bin").read_bytes()
@@ -55,7 +62,9 @@ def voice_model(voice, lite, weights):
 
 def build(voice, lite, weights, fonts):
     folder, runtime, symbol, credits = voice_model(voice, lite, weights)
-    licenses = [folder / name for name in ("NOTICE", "LICENSE", "LICENSE.cmudict")]
+    pocket = voice == "Pocket"
+    notice = HERE / "POCKET-NOTICE" if pocket else folder / "NOTICE"
+    licenses = [notice, folder / "LICENSE", folder / "LICENSE.cmudict"]
     for path in [*licenses, fonts / "OFL.txt"]:
         credits.append(f"{path.name}\n{text(path)}")
     font = b64((fonts / "geist.woff2").read_bytes())
@@ -64,6 +73,13 @@ def build(voice, lite, weights, fonts):
     script = text(HERE / "prefill.js") + text(HERE / "player.js")
     parts = {
         "BRAND": brand,
+        "MODEL": '<metadata id="pocket-model" data-bytes="745776"/>\n  ' if pocket else "",
+        "CAPTION": "Personal · synthetic" if pocket else f"{voice} · English · 24 kHz",
+        "TIP": (
+            "Anyone with this file can reuse your private voice."
+            if pocket
+            else "Save SVG keeps your text and voice in a new image."
+        ),
         "ENGINE": voice,
         "LICENSES": "\n\n".join(credits),
         "GROOVES": "".join(
@@ -94,7 +110,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="Verify exact output without writing files")
     args = parser.parse_args()
     for voice in VOICES if args.voice == "all" else (args.voice,):
-        target = args.docs / ("Voice.svg" if voice == "TinyVoice" else f"cards/{voice}.svg")
+        names = {"TinyVoice": "Voice.svg", "Pocket": "Pocket.txt"}
+        target = args.docs / names.get(voice, f"cards/{voice}.svg")
         data = build(voice, args.lite_dir, args.weights_dir, args.fonts)
         if args.check:
             if target.read_bytes() != data:

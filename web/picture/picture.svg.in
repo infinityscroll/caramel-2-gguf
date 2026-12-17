@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1120" height="690" viewBox="0 0 1120 690" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="title">
   <title id="title">@BRAND@.svg · A talking picture</title>
   <desc>Open the SVG file directly in a browser tab. Type a short English line, then press Play. The @ENGINE@ model generates speech on this device.</desc>
-  <metadata id="licenses"><![CDATA[@LICENSES@]]></metadata>
+  @MODEL@<metadata id="licenses"><![CDATA[@LICENSES@]]></metadata>
   <defs>
     <linearGradient id="edge" x1="0" x2=".03" y1="0" y2="1">
       <stop stop-color="#df5a1e"/><stop offset=".7" stop-color="#b93811"/><stop offset="1" stop-color="#8b310f"/>
@@ -70,7 +70,7 @@
           <button id="save" type="button" title="Save a new talking picture with this message and voice settings"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13M6.5 9.5 12 15l5.5-5.5M3 15.5V21h18v-5.5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" fill="none"/></svg>Save SVG</button>
           <button id="wav" type="button" title="Save speech as a 24 kHz mono WAV file">WAV</button>
         </div>
-        <div class="tip" id="tip">Save SVG keeps your text and voice in a new image.</div>
+        <div class="tip" id="tip">@TIP@</div>
       </div>
     </foreignObject>
   </g>
@@ -132,7 +132,7 @@
   </g>
   <g id="bottom" transform="translate(55 623)">
     <path d="M0 0H1010" id="bottomline" stroke="#d4d0c4"/>
-    <text y="37" class="keyline">@ENGINE@ · English · 24 kHz</text>
+    <text y="37" class="keyline">@CAPTION@</text>
     <text y="37" id="mark" text-anchor="end" x="1010" class="keyline">Model inside · No network</text>
   </g>
   <script><![CDATA[

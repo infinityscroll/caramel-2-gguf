@@ -23,6 +23,10 @@ const mic = local('recorder.ts').replace(
 const variants = {
 	name: 'studio',
 	setup(b) {
+		b.onLoad({ filter: /\/pocket\/transfer\.js$/ }, () => ({
+			contents: local('pocket/transfer.js') + '\nexport {VoiceTransfer}',
+			loader: 'js',
+		}));
 		b.onLoad({ filter: /\/picture\/prefill\.js$/ }, () => ({
 			contents: local('picture/prefill.js') + '\nexport {prefillSVG}',
 			loader: 'js',
@@ -55,7 +59,16 @@ const script = (source, file) =>
 		stdin: { contents: source, loader: 'ts', resolveDir: join(base, 'player') },
 		outfile: join(target, file),
 	});
+const digest = (file) =>
+	JSON.stringify(
+		createHash('sha256')
+			.update(readFileSync(join(base, '../docs', file)))
+			.digest('hex'),
+	);
 await Promise.all([
+	bundle('player/pocket.ts', 'pocket.js', {
+		define: { TRANSFER_SHA: digest('transfer.bin'), ROWS_SHA: digest('rows.bin') },
+	}),
 	bundle('player/app.ts', 'player.js', {
 		banner: { js: '/*! Includes qr by Paul Miller\n' + local('player/LICENSE.qr') + '*/' },
 		format: 'esm',
@@ -68,6 +81,9 @@ await Promise.all([
 
 const template = local('player/offline.js');
 const licenses = [
+	'profile/LICENSE.world',
+	'profile/LICENSE.wasm',
+	'picture/POCKET-NOTICE',
 	'../NOTICE',
 	'../LICENSE',
 	'../LICENSE.ggml',
@@ -87,7 +103,14 @@ writeFileSync(
 		'\n',
 );
 const hash = createHash('sha256').update(template);
-for (const filename of ['player.js', 'instant.js', 'recorder.js', 'encode.js', 'caramel.js'])
+for (const filename of [
+	'player.js',
+	'instant.js',
+	'recorder.js',
+	'encode.js',
+	'caramel.js',
+	'pocket.js',
+])
 	hash.update(readFileSync(join(target, filename)));
 for (const filename of [
 	'index.html',
@@ -95,6 +118,7 @@ for (const filename of [
 	'mark.svg',
 	'fonts/geist.woff2',
 	'Voice.svg',
+	'Pocket.txt',
 	'Captain.png',
 	'cards/Ada.png',
 	'cards/Captain.png',

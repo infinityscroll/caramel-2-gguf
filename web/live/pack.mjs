@@ -96,6 +96,9 @@ function pack(entries) {
 
 	function flush() {
 		const bytes = gzipSync(part.subarray(0, used), { level: 1, strategy: constants.Z_HUFFMAN_ONLY });
+		// Keep the gzip OS field identical to the published Linux build on
+		// every host. A single platform byte would invalidate every cache key.
+		bytes[9] = 3;
 		const hash = sha(bytes);
 		writeFileSync(join(out, hash + '.bin'), bytes);
 		parts.push({ hash, size: bytes.length, raw: used });

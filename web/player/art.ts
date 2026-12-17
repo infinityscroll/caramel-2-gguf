@@ -1,5 +1,6 @@
+import { robot } from './robot';
 import encodeQR from 'qr';
-import { type Profile, SIZE, ART, link, clean } from './codec';
+import { type Speaker, SIZE, ART, link, clean } from './codec';
 
 // Original 100×61 pixel portraits. Work on a logical grid so a PNG export,
 // the live playhead and a phone all get exactly the same illustration.
@@ -8,7 +9,8 @@ const N = 100,
 const ink = '#201d26',
 	paper = '#fff9e8',
 	plum = '#413054';
-export function portrait(profile: Profile, mouth = 0, blink = false) {
+export function portrait(profile: Speaker, mouth = 0, blink = false) {
+	if (typeof profile !== 'string') return robot(profile, mouth, blink);
 	const c = document.createElement('canvas');
 	c.width = N;
 	c.height = H;
@@ -379,8 +381,9 @@ export function renderArt(g: Ctx, art: CanvasImageSource) {
 	g.restore();
 }
 
-function drawLine(g: Ctx, text: string) {
-	const width = 788;
+export type WordTime = { word: string; start: number; end: number };
+export type Highlight = (timing: WordTime[] | undefined, seconds: number) => void;
+function drawLine(g: Ctx, text: string, width = 788): Highlight {
 	let rows: string[] = [],
 		size = 78;
 	for (; size > 15; size -= 2) {
@@ -403,15 +406,68 @@ function drawLine(g: Ctx, text: string) {
 	}
 	const h = size * 1.06,
 		top = ART + 177 - ((rows.length - 1) * h) / 2 + size * 0.32;
-	rows.forEach((row, i) => g.fillText(row, 48, top + i * h, width));
+	const draw = () => rows.forEach((row, i) => g.fillText(row, 48, top + i * h, width));
+	draw();
+	// Index the words by character position, so the exact timestamps from
+	// decoder.js also work for digits, repeated words and wrapped lines.
+	const source = clean(text).replace(/[‘’]/g, "'");
+	const spans = Array.from(source.matchAll(/[A-Za-z]+(?:'[A-Za-z]+)*|[0-9]+(?:\.[0-9]+)?/g), (m) => ({
+		word: m[0],
+		start: m.index,
+		end: m.index + m[0].length,
+	}));
+	const font = g.font,
+		spacing = g.letterSpacing;
+	let offset = 0,
+		prior = -1;
+	const bounds = rows.map((row, i) => {
+		if (source[offset] === ' ') offset++;
+		const start = offset;
+		offset += row.length;
+		return { row, start, end: offset, y: top + i * h };
+	});
+	return (timing, seconds) => {
+		const active = timing?.findIndex((w) => seconds >= w.start && seconds < w.end) ?? -1;
+		const span = spans[active];
+		const index = span && span.word === timing?.[active]?.word ? active : -1;
+		if (prior === index) return;
+		prior = index;
+		g.save();
+		g.font = font;
+		g.letterSpacing = spacing;
+		g.fillStyle = paper;
+		g.fillRect(0, ART, width + 52, 342);
+		g.fillStyle = ink;
+		draw();
+		if (index >= 0) {
+			g.beginPath();
+			for (const { row, start, end, y } of bounds) {
+				if (span.start >= end || span.end <= start) continue;
+				const x = (pos: number) => 48 + g.measureText(row.slice(0, Math.max(pos - start, 0))).width;
+				const left = x(span.start);
+				g.rect(left - 1, y - size, x(span.end) - left + 2, size * 1.3);
+			}
+			g.clip();
+			g.fillStyle = '#d94715';
+			draw();
+		}
+		g.restore();
+	};
 }
 
-export function printCaption(g: Ctx, profile: Profile, text: string) {
+// Percent encoding triples non-ASCII byte counts in URLSearchParams.
+// A QR has a UTF-8 byte mode. Preserve the escapes on ASCII delimiters so
+// a question, a plus sign and an ampersand still round-trip as text.
+function matrixFor(profile: Speaker, text: string) {
+	const url = link({ profile, text }).replace(/(?:%[89A-F][0-9A-F])+/g, (s) => decodeURIComponent(s));
+	return encodeQR(url, 'raw', { ecc: 'medium', border: 4 });
+}
+export function printCaption(g: Ctx, profile: Speaker, text: string) {
 	g.save();
 	g.fillStyle = paper;
 	g.fillRect(0, ART, SIZE, SIZE - ART);
 	g.fillStyle = ink;
-	drawLine(g, text);
+	const highlight = drawLine(g, text);
 	g.letterSpacing = '0px';
 	g.fillRect(48, ART + 345, SIZE - 96, 3);
 	const x = 48,
@@ -423,7 +479,15 @@ export function printCaption(g: Ctx, profile: Profile, text: string) {
 	g.fillText('Voice.png', 125, y + 11);
 	g.letterSpacing = '3px';
 	g.font = '650 25px ' + family;
-	g.fillText(profile === 'captain' ? 'CAPTAIN' : 'ADA', 350, y + 10);
+	g.fillText(
+		typeof profile !== 'string'
+			? 'BOT ' + profile.serial.slice(0, 4) + '  /  88 B'
+			: profile === 'captain'
+				? 'CAPTAIN'
+				: 'ADA',
+		350,
+		y + 10,
+	);
 	g.fillText('SCAN TO PLAY', 875, y + 10);
 	g.letterSpacing = '0px';
 	g.beginPath();
@@ -436,9 +500,9 @@ export function printCaption(g: Ctx, profile: Profile, text: string) {
 	g.lineWidth = 4;
 	g.stroke();
 	if (/[a-z0-9]/i.test(text)) {
-		const matrix = encodeQR(link({ profile, text }), 'raw', { ecc: 'medium', border: 4 });
+		const matrix = matrixFor(profile, text);
 		// Pixel-aligned edges, 4-module quiet zone, never smoothed or stretched.
-		const step = Math.floor(325 / matrix.length);
+		const step = Math.floor(345 / matrix.length);
 		const x = Math.floor(1008 - (step * matrix.length) / 2),
 			y = Math.floor(ART + 174 - (step * matrix.length) / 2);
 		g.fillStyle = '#16151a';
@@ -446,9 +510,10 @@ export function printCaption(g: Ctx, profile: Profile, text: string) {
 			for (const [i, on] of row.entries()) if (on) g.fillRect(x + i * step, y + j * step, step, step);
 	}
 	g.restore();
+	return highlight;
 }
 
-export function cardFace(profile: Profile, text: string, art?: CanvasImageSource) {
+export function cardFace(profile: Speaker, text: string, art?: CanvasImageSource) {
 	const canvas = document.createElement('canvas');
 	canvas.width = canvas.height = SIZE;
 	const g = canvas.getContext('2d')!;
@@ -462,8 +527,8 @@ export async function raster(canvas: HTMLCanvasElement) {
 	);
 	return new Uint8Array(await png.arrayBuffer());
 }
-export function showQR(canvas: HTMLCanvasElement, profile: Profile, text: string) {
-	const matrix = encodeQR(link({ profile, text }), 'raw', { ecc: 'medium', border: 4 });
+export function showQR(canvas: HTMLCanvasElement, profile: Speaker, text: string) {
+	const matrix = matrixFor(profile, text);
 	const step = Math.max(3, Math.floor(1024 / matrix.length));
 	canvas.width = canvas.height = matrix.length * step;
 	const ctx = canvas.getContext('2d')!;

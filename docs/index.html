@@ -20,6 +20,8 @@
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h2v2h-2zm6 0v2m-6 4h2m4 0h.01"/></symbol>
+ <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></symbol>
  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.2a1.6 1.6 0 0 1 2.4-1.4L21 10.6a1.6 1.6 0 0 1 0 2.8L7.4 21.2A1.6 1.6 0 0 1 5 19.8z"/></symbol>
  <symbol id="stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" stroke="none" fill="currentColor"/></symbol>
  <symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
@@ -35,7 +37,7 @@
  <symbol id="repeat" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></symbol>
  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7C5.6.7.5 5.9.5 12.3c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1a11.3 11.3 0 0 1 5.8 0c2.2-1.3 3.2-1 3.2-1 .6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.1c0 .4.2.7.8.6a11.5 11.5 0 0 0 7.8-10.9C23.5 5.9 18.4.7 12 .7Z"/></symbol>
 </svg>
-<div class="wrap">
+<div class="wrap" id="pocket">
 <header class="bar">
  <a class="logo" href="./"><img src="mark.svg" width="36" height="36" alt="">Voice<span>.png</span></a>
  <nav aria-label="Main">
@@ -47,7 +49,7 @@
 <main>
 <section class="desk" aria-labelledby="title">
  <div class="heading">
-  <h1 id="title">This PNG <em>talks.</em></h1>
+  <h1 id="title"><span id="lead">This PNG </span><em id="emphasis">talks.</em></h1>
   <p id="intro">Give the picture a line. A tiny speech model inside the PNG says it right here.</p>
  </div>
  <div class="exhibit">
@@ -60,7 +62,8 @@
   </div>
   <div class="below">
    <input id="file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
-   <button id="open"><svg><use href="#upload"/></svg><span>Drop a PNG here <u>or open a photo</u></span></button>
+   <button id="open"><svg><use href="#upload"/></svg><span class="desktopOpen">Drop a PNG here <u>or open a photo</u></span><span class="touchOpen">Open PNG or photo</span></button>
+   <button id="showCode" class="touchOpen"><svg><use href="#qr"/></svg>Show QR</button>
   </div>
  </div>
  <div class="controls">
@@ -68,7 +71,7 @@
    <button id="captain" class="chip" aria-pressed="true"><canvas id="pilot" width="44" height="44" aria-hidden="true"></canvas>Captain</button>
    <button id="ada" class="chip" aria-pressed="false"><canvas id="dj" width="44" height="44" aria-hidden="true"></canvas>Ada</button>
    <button id="mine" class="chip" aria-pressed="false" hidden><svg><use href="#sound"/></svg><span></span></button>
-   <button id="captureVoice" class="add"><svg><use href="#mic"/></svg><span>My voice</span></button>
+   <button id="captureVoice" class="add" aria-label="Make voice QR" title="Record a voice or open audio"><svg><use href="#mic"/></svg><span>Make voice QR</span></button>
   </div>
   <label for="message" class="sr">Enter a short English line</label>
   <div class="editor">
@@ -79,10 +82,11 @@
    </div>
   </div>
   <div class="engine row strip">
-   <div class="seg" role="group" aria-label="Speech model">
+   <div class="seg" id="models" role="group" aria-label="Speech model">
     <button aria-pressed="true" id="tiny">Instant</button>
     <button aria-pressed="false" id="full">Caramel-2</button>
    </div>
+   <span id="botInfo" hidden><svg><use href="#sound"/></svg>Pocket robot</span>
    <span id="engineInfo">Small model · CPU</span>
   </div>
   <p class="info" id="engineNote" hidden></p>
@@ -120,20 +124,22 @@
    <a href="Voice.svg" target="_blank" rel="noopener">Open Voice.svg <svg><use href="#up"/></svg></a>
   </article>
   <article>
-   <h3>Bring your own voice</h3>
-   <p>Record 2–12 seconds or open an existing Caramel PNG. Full Caramel-2 uses WebGPU in desktop Chrome or Edge. You choose when to load the larger models. Keep personal cards private.</p>
-   <button id="tryOld">Try the original 98 kB card <svg><use href="#next"/></svg></button>
+   <h3>Put a voice on paper</h3>
+   <p>Record 2–12 seconds or open a Caramel PNG. Pocket turns the pitch and tone into a little robot. Its 88-byte voice profile fits inside the QR. Print it and scan to write new lines.</p>
+   <a href="#pocket">Try the robot <svg><use href="#next"/></svg></a>
   </article>
  </div>
  <details>
   <summary>Which model am I hearing?</summary>
   <p>Instant reads a small neural model from the Captain or Ada PNG. Each learned from a synthetic Kokoro voice. These voices have a distinct electronic sound. The separate Voice.svg example runs TinyVoice. Both options work on a CPU.</p>
-  <p>Caramel-2 runs Cloudy’s larger network with the PNG’s speaker data. The browser loads up to 649 MB for speech or 275 MB to create a personal card. They share 113 MB. Your browser can reuse verified files until site data is cleared or evicted. An original personal Caramel PNG requires this engine.</p>
+  <p>Pocket uses a shared model of about 1.5 MB to turn an 88-byte profile into a synthetic voice. Think of it as a robot with your pitch. It rarely captures a person’s exact sound. Original Caramel prints work in Pocket too.</p>
+  <p>For a closer match, choose Caramel-2. It runs Cloudy’s larger network on WebGPU in desktop Chrome or Edge. The browser loads up to 649 MB for speech or 275 MB to create an original voice print. They share 113 MB. Your browser can reuse verified files until site data is cleared or evicted.</p>
   <p>Short English lines work best. Check names and numbers by ear. Save the WAV for the exact take. The public demo PNG, QR, link and SVG start in the small voice when reopened.</p>
+  <button id="tryOld" class="text">Try the original 98 kB Caramel voice card</button>
  </details>
  <details>
   <summary>What gets shared?</summary>
-  <p>Your browser processes the audio, photo and text locally. The site fetches static assets and models from GitHub Pages. A link or QR contains readable text and a public voice name after the #. Anyone with it can read the message. The link leaves out your photo.</p>
+  <p>This player processes your recording, photo and text in your browser. It loads static files from GitHub Pages. A link or QR carries readable words and either a preset name or a reusable Pocket voice profile after the #. The link leaves out your photo. Anyone with it can read the message and make new speech, including people who see it in your history.</p>
   <p>Saving a photo postcard includes the visible crop and your words in the file. A private Caramel PNG carries reusable voice features. It leaves out your recording and typed text. Only use voices and images you have permission to share.</p>
   <button id="clear">Remove cached Caramel-2 models</button><span id="cleared" role="status"></span>
  </details>
@@ -148,6 +154,10 @@
 <dialog id="capture" aria-labelledby="createTitle">
  <div class="row strip"><span class="label">On this device · 2–12 seconds</span><button class="x" aria-label="Close recorder"><svg><use href="#close"/></svg></button></div>
  <h2 id="createTitle">Add a voice<span>.</span></h2>
+ <div class="seg" role="group" aria-label="Voice format">
+  <button id="quickCapture" aria-pressed="true">Pocket QR</button>
+  <button id="fullCapture" aria-pressed="false">Caramel-2 PNG</button>
+ </div>
  <p id="suggestion">Read a short line at a natural pace. Try “Good morning. I saved you a seat by the window so you could see the mountains.”</p>
  <div class="recorder">
   <div class="row strip"><strong id="clipName">Ready to record</strong><span id="duration" class="mono">0.0 s</span></div>
@@ -156,19 +166,25 @@
  </div>
  <div class="trim" id="trim" hidden><label>Start <output id="left"></output><input id="from" type="range" min="0" max="1" step="0.01"></label><label>End <output id="right"></output><input id="to" type="range" min="0" max="1" step="0.01"></label></div>
  <button class="text" id="sample">Try the 5-second Captain sample <svg><use href="#next"/></svg></button>
- <div class="field"><label for="name">Voice name</label><input id="name" type="text" spellcheck="false" autocomplete="off" maxlength="24" autocapitalize="none" placeholder="pilot" value="pilot"></div>
- <label class="permission"><input type="checkbox" id="agree"><span>I have permission to use this voice and will keep its files private.</span></label>
+ <div class="field" id="nameField" hidden><label for="name">Voice name</label><input id="name" type="text" spellcheck="false" autocomplete="off" maxlength="24" autocapitalize="none" placeholder="pilot" value="pilot"></div>
+ <label class="permission"><input type="checkbox" id="agree"><span>I have permission to use this voice and create a reusable profile.</span></label>
  <p id="fixture" hidden>Using the built-in synthetic recording. No microphone needed.</p>
  <p id="replace" hidden>Adding a voice replaces your last custom voice in this tab. Save it first if you want to keep it.</p>
  <div id="clipError" role="alert" class="error"></div>
- <button id="build" class="key primary wide" disabled><span id="buildLabel">Create PNG · 275 MB</span> <svg><use href="#next"/></svg></button>
- <p class="small">Your recording stays here. The encoder loads up to 275 MB. To speak from your own card, Caramel-2 needs desktop WebGPU and up to 535 MB more if the encoder files are cached.</p>
+ <p class="small" id="recordNote"></p>
+ <button id="build" class="key primary wide" disabled><span id="buildLabel">Make voice QR</span> <svg><use href="#next"/></svg></button>
 </dialog>
 <dialog id="scan" aria-labelledby="scanTitle">
  <div class="row strip"><h2 id="scanTitle">Scan to play.</h2><button id="exitScan" class="x" aria-label="Close QR code"><svg><use href="#close"/></svg></button></div>
  <canvas id="code" role="img" aria-label="QR code for this line and voice"></canvas>
  <p id="summary"></p>
- <p class="small">Opens the exact words and Instant voice on a phone. The link omits your photo.</p>
+ <p class="small" id="scanNote">Opens the exact words and Instant voice on a phone. The link omits your photo.</p>
+ <div class="row scanActions">
+  <button class="key" id="saveQR"><svg><use href="#down"/></svg>Save QR</button>
+  <button class="key" id="printCard">Print card</button>
+  <button class="key" id="shareQR" hidden><svg><use href="#share"/></svg>Share link</button>
+ </div>
+ <div id="scanError" class="error" role="alert"></div>
 </dialog>
 </body>
 </html>
